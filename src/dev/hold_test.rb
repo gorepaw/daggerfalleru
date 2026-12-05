@@ -48,6 +48,9 @@ module DF
         log("HOLD FAIL: new game doesn't start in #{MAP_NAME} (run tools/data/make_privateers_hold.rb)")
         return SceneManager.exit
       end
+      a = $game_party.leader
+      wid = DF::Character.career_classes.find { |cid, name| name == "Warrior" }
+      DF::Character.apply_class(a, wid[0]) if wid
       @gold0 = $game_party.gold
       log("hold: map #{id} start (#{$game_player.x},#{$game_player.y}), #{DF.cal.date_string} #{DF.cal.time_string}")
       start_route
