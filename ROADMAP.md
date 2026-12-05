@@ -1,21 +1,13 @@
-# Roadmap: Daggerfall-Inspired JRPG (RPG Maker VX Ace)
+# Roadmap: Daggerfall JRPG Demake
 
-Working title: **Daggerfalleru** (pick a final, original title before Phase 5)
-Last updated: 2026-12-04
+Working title: **Daggerfalleru** 
+Last updated: 2026-12-05
 
 ---
 
 ## 0. Direction
 
-This is an **original JRPG that captures what made Daggerfall special**: a huge open-ended
-world, political intrigue, guilds and factions, build-your-own character, use-based skill
-growth, procedural quests, and multiple endings. Those are all things you can borrow freely.
-
-The **world, names, characters, plot and art are our own.** We don't reuse Daggerfall's
-provinces, cities, NPCs, story or assets. This keeps the project shippable, since fan
-remakes of a big publisher's property get taken down, and it gives you room to design.
-Current maps named after places in the original (Privateer's Hold, Gothway Garden) are
-placeholders to rename during Phase 1.
+This is a noncommercial fangame that will require the user supply legally obtained Daggerfall game copy, following the same legal model as Daggerfall Unity/OpenMW.
 
 ### Design pillars
 1. **Freedom over railroad.** The main quest exists, but the player can ignore it for hours and still have things to do.
@@ -168,13 +160,13 @@ Passed 2026-12-05 in map 8 "DEV: Test Room" (`bash tools/roomtest.sh`). Level-up
 
 ### Phase 3: Vertical slice (L)
 Real content, final-ish quality.
-- [ ] Opening: intro, class pick, starting dungeon (the remade "Privateer's Hold" slot)
+- [ ] Opening: intro, class pick, starting dungeon ("Privateer's Hold")
   - [x] Class pick scene: `df_choose_class` script command (`src/systems/character.rb`)
   - [ ] Intro and starting dungeon (your content)
-- [ ] One town: inn, shops, temple, guild hall, about 10 NPCs with dialogue
+- [ ] Gothway Garden: inn, shops, temple, guild hall, about 10 NPCs with dialogue
 - [ ] One guild with 3 handmade quests and 2 ranks
 - [ ] One side dungeon
-- [ ] First main-quest beat (a letter, a mysterious contact, a hook)
+- [ ] First main-quest beat (the letter, mysterious contact, a hook)
 - [ ] Save/load, menus, title screen
   - [x] Character sheet in the menu (attributes, 35 skills, level progress, guilds) and the Journal
   - [ ] Title screen, save file contents check
@@ -268,8 +260,8 @@ failure:   rep loss; some quests fail if target dies
 
 ## 6. Art and audio
 
-- **Start with RTP** (already in place). Don't commission art before Phase 5. Systems and maps come first.
-- Settle the style during Phase 5: RTP plus compatible packs, or a custom look. Mixing styles is the most common VX Ace art mistake.
+- **Start with RTP** (already in place). Don't worry about art extraction from game files before Phase 5. Systems and maps come first.
+- Settle the style during Phase 5: Daggerfall assets + compatible free asset packs. Mixing styles is the most common VX Ace art mistake.
 - Battle-system choice (front vs side view) decides whether you need animated battlers, which is a large art cost. Decide in Phase 0.
 - Track every asset and its license in `docs/credits.md` from day one.
 
