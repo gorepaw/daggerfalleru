@@ -1,0 +1,9 @@
+* text=auto eol=lf
+*.rvdata2 binary
+*.exe binary
+*.dll binary
+*.rgss3a binary
+*.png binary
+*.ogg binary
+*.wav binary
+*.mid binary

@@ -1,0 +1,12 @@
+# Save files
+Save*.rvdata2
+
+# Dev logs and flags
+logs/
+
+# Local backups
+backup/
+
+# Encrypted release archives / build output
+*.rgss3a
+Release/
