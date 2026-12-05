@@ -40,6 +40,8 @@ script calls (`DF.cal.advance(min)`, `DF.cal.rest_until(hour)`), not by setting 
 | 21–32 | Reputation mirror (−100…100): 21 Fighters, 22 Mages, 23 Thieves, 24 Dark Brotherhood, 25 Akatosh, 26 Arkay, 27 Dibella, 28 Julianos, 29 Kynareth, 30 Mara, 31 Stendarr, 32 Zenithar | `systems/factions.rb` |
 | 101–112 | Guild rank mirror (−1 = not a member, 0–9), same order as 21–32 | `systems/factions.rb` |
 
+| 401 | Scratch: troop id for the test room's random fight | `tools/data/make_test_room.rb` |
+
 Faction mirrors are **read-only** too: use `DF.change_rep(id, n)` and `df_guildmaster(id)`.
 Every other faction's rep lives only in the script (`DF.rep(id)` in a conditional branch).
 

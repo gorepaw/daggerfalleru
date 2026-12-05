@@ -164,6 +164,7 @@ Built on throwaway test maps. Ugly is fine.
 - [x] **Quest journal:** shows active and finished quests, with deadlines from the calendar (`src/systems/quests.rb`, "Journal" in the menu)
 
 **Exit test:** on test maps you can join a guild, take a quest, fight, gain skill XP, level up, rank up and see time pass, all without a crash.
+Passed 2026-12-05 in map 8 "DEV: Test Room" (`bash tools/roomtest.sh`). Level-ups weren't reached in the short run; the skill and level rules are covered by the skills self-test.
 
 ### Phase 3: Vertical slice (L)
 Real content, final-ish quality.

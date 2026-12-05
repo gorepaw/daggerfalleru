@@ -87,7 +87,26 @@ Test runs are silent. The log also has `sample:` lines with hit chance and damag
 and the skill test (`src/dev/skills_test.rb`), and fails on any `CALENDAR FAIL` / `SKILLS FAIL` line. Keep the game window focused while it runs: RGSS pauses
 when the window loses focus, which shows up as a timeout.
 
+## Test room (Phase 2 exit test)
+Map 8 "DEV: Test Room" is a small Fighters Guild hall. It has a guildmaster, a contract clerk with a
+3-day rat contract, a rat nest (battle), a training post (random tier 1 fight, or drill Long Blade for 2
+hours), a bed (rest until dawn / 1 day / 28 days), a notice with your level, rep, rank and guild skills,
+and a clock. To get there, start a new game: the crystal next to the start spot in Gothway Inn warps you in.
+
+The map is generated: edit `tools/data/make_test_room.rb` and rerun it (editor closed) instead of editing
+the map by hand. It rebuilds map 8 and the crystal in place.
+
+```
+bash tools/datatool.sh tools/data/make_test_room.rb
+bash tools/roomtest.sh
+```
+`tools/roomtest.sh` plays the room by itself (`src/dev/room_test.rb`). It joins the guild, takes and finishes
+the contract, fights, drills, waits 28 days, gets promoted, opens the journal and walks out. It ends with
+`ROOM PASS`. Screenshots go to `logs/room_*.png` (`DF::Shot.save(path)` in `src/dev/screenshot.rb`
+works anywhere).
+
 ## Release (Phase 8)
 Encrypted builds don't include `src/`. Before encrypting, the `src/` files must be
 baked into the Script Editor (a `bake` command for rvscripts.py is planned), and the
-`dev/` scripts removed from the load order.
+`dev/` scripts removed from the load order. Also delete map 8 "DEV: Test Room" and the
+"DEV: Test Room crystal" event in Gothway Inn.

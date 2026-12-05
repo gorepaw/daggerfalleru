@@ -16,11 +16,13 @@
 #        rep when the quest ends. Returns false if the key was already used
 #        (pass :restart => true to start a finished quest again).
 #    DF.quest_note("fg_rats", "The innkeeper says they came from the sewer.")
+#    DF.quest_set_stage("fg_rats", 1)      progress marker for your events (starts 0)
 #    DF.quest_done("fg_rats")              optional text: DF.quest_done(k, "...")
 #    DF.quest_fail("fg_rats")
 #  Conditional branch (Script):
 #    DF.quest_active?("fg_rats")   DF.quest_done?("fg_rats")
 #    DF.quest_failed?("fg_rats")   DF.quest_days_left("fg_rats") <= 2
+#    DF.quest_stage("fg_rats") == 1
 #  Menu: "Journal" (added to Yanfly's menu, or the default menu without it).
 #  Open from an event:  SceneManager.call(Scene_DFJournal)
 #==============================================================================
@@ -83,6 +85,14 @@ module DF
     end
 
     def state(key);  (q = get(key)) ? q[:state] : nil; end
+    def stage(key);  (q = get(key)) ? (q[:stage] || 0) : 0; end
+
+    def set_stage(key, n)
+      q = get(key)
+      return false unless q
+      q[:stage] = n.to_i
+      true
+    end
 
     # Whole days left before the deadline (0 = due today), or nil.
     def days_left(key)
@@ -120,6 +130,8 @@ module DF
   def self.quest_done?(key);                   Quests.state(key) == :done;           end
   def self.quest_failed?(key);                 Quests.state(key) == :failed;         end
   def self.quest_days_left(key);               Quests.days_left(key);                end
+  def self.quest_stage(key);                   Quests.stage(key);                    end
+  def self.quest_set_stage(key, n);            Quests.set_stage(key, n);             end
 end
 
 class Game_Party

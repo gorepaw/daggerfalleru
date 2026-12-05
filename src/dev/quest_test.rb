@@ -22,6 +22,9 @@ module DF
       check("3 days left", DF.quest_days_left("t_rats"), 3)
       DF.quest_note("t_rats", "They came from the sewer.")
       check("log entries", DF::Quests.get("t_rats")[:log].size, 2)
+      check("stage starts 0", DF.quest_stage("t_rats"), 0)
+      DF.quest_set_stage("t_rats", 2)
+      check("stage set", DF.quest_stage("t_rats"), 2)
 
       DF.cal.advance(2 * day + 12 * 60)
       check("due today", DF.quest_days_left("t_rats"), 0)

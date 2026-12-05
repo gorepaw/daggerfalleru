@@ -23,6 +23,7 @@ systems/quests.rb
 # --- Dev ---
 dev/error_log.rb
 dev/data_tool.rb
+dev/screenshot.rb
 dev/boot_check.rb
 dev/calendar_test.rb
 dev/skills_test.rb
@@ -30,4 +31,5 @@ dev/combat_test.rb
 dev/party_test.rb
 dev/faction_test.rb
 dev/quest_test.rb
+dev/room_test.rb
 dev/autotest.rb
