@@ -1,12 +1,15 @@
 # Builds the Phase 2 test room: a Fighters Guild hall (map "DEV: Test Room")
 # where you can pick a class, join the guild, take a contract with a 3-day deadline, fight
 # the rat nest, collect the fee, spar, drill a skill, wait for the 28-day rank
-# check, and get promoted. Adds a crystal next to the new-game start spot in
-# Gothway Inn that warps there. Rerunnable: rebuilds the room and the crystal
-# in place. Backs up MapInfos and the start map. Editor must be closed.
+# check, and get promoted. Adds a crystal next to INN_SPOT in Gothway Inn that
+# warps there. Rerunnable: rebuilds the room and the crystal in place. Backs up
+# MapInfos and the inn map. Editor must be closed.
 #   bash tools/datatool.sh tools/data/make_test_room.rb
 
+eval(File.open("tools/data/map_lib.rb", "r:UTF-8") { |f| f.read }, TOPLEVEL_BINDING, "tools/data/map_lib.rb")
 L = DF::DataTool
+INN_NAME    = "Gothway Inn"
+INN_SPOT    = [8, 14]              # the room's door leads here; the crystal goes next to it
 ROOM_NAME   = "DEV: Test Room"
 PORTAL_NAME = "DEV: Test Room crystal"
 W, H = 20, 13                      # one 640x416 screen
@@ -21,111 +24,11 @@ WALL_FACE = 104                    # wood wall face
 B = { :bed => [[80, 81], [88, 89]], :clock => [160, 168], :notice => 162,
       :shield => 192, :swords => 193, :pot => 200, :hole => [229, 237] }
 
-#--- autotile shapes (RPG Maker's 48-shape floor and 16-shape wall rules) ----
-def autotile_id(kind, shape); 2048 + kind * 48 + shape; end
-
-# same?(dx, dy) -> true when that neighbour joins this autotile.
-def floor_shape(same)
-  l, r, u, d = same.call(-1, 0), same.call(1, 0), same.call(0, -1), same.call(0, 1)
-  tl, tr = same.call(-1, -1), same.call(1, -1)
-  bl, br = same.call(-1, 1), same.call(1, 1)
-  open = (l ? 0 : 1) | (u ? 0 : 2) | (r ? 0 : 4) | (d ? 0 : 8)
-  case open
-  when 0  then (tl ? 0 : 1) | (tr ? 0 : 2) | (br ? 0 : 4) | (bl ? 0 : 8)
-  when 1  then 16 + (tr ? 0 : 1) + (br ? 0 : 2)
-  when 2  then 20 + (br ? 0 : 1) + (bl ? 0 : 2)
-  when 4  then 24 + (bl ? 0 : 1) + (tl ? 0 : 2)
-  when 8  then 28 + (tl ? 0 : 1) + (tr ? 0 : 2)
-  when 5  then 32
-  when 10 then 33
-  when 3  then 34 + (br ? 0 : 1)
-  when 6  then 36 + (bl ? 0 : 1)
-  when 12 then 38 + (tl ? 0 : 1)
-  when 9  then 40 + (tr ? 0 : 1)
-  when 7  then 42
-  when 11 then 43
-  when 13 then 44
-  when 14 then 45
-  else 46
-  end
-end
-
-def wall_shape(same)
-  (same.call(-1, 0) ? 0 : 1) | (same.call(0, -1) ? 0 : 2) |
-    (same.call(1, 0) ? 0 : 4) | (same.call(0, 1) ? 0 : 8)
-end
-
-#--- event command builder ---------------------------------------------------
-class EventList
-  attr_reader :list
-  def initialize; @list = []; @indent = 0; end
-  def cmd(code, params = []); @list << RPG::EventCommand.new(code, @indent, params); self; end
-  def text(*lines); cmd(101, ["", 0, 0, 2]); lines.each { |l| cmd(401, [l]) }; self; end
-  def script(code)
-    lines = code.split("\n")
-    cmd(355, [lines.shift])
-    lines.each { |l| cmd(655, [l]) }
-    self
-  end
-  def block; @indent += 1; yield; cmd(0); @indent -= 1; end
-  def if_script(cond, otherwise = nil, &yes)
-    cmd(111, [12, cond])
-    block(&yes)
-    if otherwise
-      cmd(411)
-      block(&otherwise)
-    end
-    cmd(412)
-  end
-  # The last choice doubles as cancel.
-  def choices(names)
-    cmd(102, [names, names.size])
-    names.each_with_index { |n, i| cmd(402, [i, n]); block { yield i } }
-    cmd(404)
-  end
-  # Battle that can be lost (no game over). troop: id, or [:var, id].
-  def battle(troop, win, lose)
-    by_var = troop.is_a?(Array)
-    cmd(301, [by_var ? 1 : 0, by_var ? troop[1] : troop, false, true])
-    cmd(601); block(&win)
-    cmd(603); block(&lose)
-    cmd(604)
-  end
-  def recover_all; cmd(314, [0, 0]); end
-  def gold(n); cmd(125, [0, 0, n]); end
-  def transfer(map, x, y, dir = 2); cmd(201, [0, map, x, y, dir, 0]); end
-  def finish; @list << RPG::EventCommand.new(0, 0, []); @list; end
-end
-
-def make_event(id, name, x, y, opts = {})
-  e = RPG::Event.new(x, y)
-  e.id, e.name = id, name
-  pg = e.pages[0]
-  pg.priority_type = 1
-  pg.trigger = 0
-  if opts[:char]
-    pg.graphic.character_name = opts[:char]
-    pg.graphic.character_index = opts[:index] || 0
-    pg.graphic.direction = opts[:dir] || 2
-    pg.graphic.pattern = opts[:pattern] || 1
-  end
-  pg.step_anime = !!opts[:step]
-  pg.direction_fix = !!opts[:fix]
-  el = EventList.new
-  yield el
-  pg.list = el.finish
-  e
-end
-
 #--- load, back up -----------------------------------------------------------
 infos = load_data("Data/MapInfos.rvdata2")
-sys = load_data("Data/System.rvdata2")
-start_file = sprintf("Data/Map%03d.rvdata2", sys.start_map_id)
-Dir.mkdir("backups") unless File.directory?("backups")
-["Data/MapInfos.rvdata2", start_file].each do |f|
-  next if File.exist?("backups/#{File.basename(f, '.rvdata2')}.before-test-room.rvdata2")   # keep the first, untouched copy
-  File.open("backups/#{File.basename(f, '.rvdata2')}.before-test-room.rvdata2", "wb") { |o| o.write(File.binread(f)) }
-end
+inn_id = infos.keys.find { |k| infos[k].name == INN_NAME } or raise "no map named #{INN_NAME}"
+inn_file = sprintf("Data/Map%03d.rvdata2", inn_id)
+backup_once(["Data/MapInfos.rvdata2", inn_file], "before-test-room")
 
 room_id = infos.keys.find { |k| infos[k].name == ROOM_NAME } || (infos.keys.max + 1)
 unless infos[room_id]
@@ -171,7 +74,7 @@ put.call(16, 9, B[:hole][0]); put.call(16, 10, B[:hole][1])
 Q = '"test_rats"'
 events = []
 events << make_event(1, "Door: back to the inn", 10, 2, :char => "!Door1", :index => 4, :pattern => 0, :fix => true) do |e|
-  e.transfer(sys.start_map_id, sys.start_x, sys.start_y, 2)
+  e.transfer(inn_id, INN_SPOT[0], INN_SPOT[1], 2)
 end
 events << make_event(2, "Guildmaster (df_guildmaster)", 4, 5, :char => "People1", :index => 0) do |e|
   e.text("The Guildmaster looks you over.")
@@ -264,15 +167,15 @@ save_data(map, sprintf("Data/Map%03d.rvdata2", room_id))
 save_data(infos, "Data/MapInfos.rvdata2")
 L.log("room: map #{room_id} #{ROOM_NAME} #{W}x#{H}, #{events.size} events")
 
-#--- crystal in the start map ------------------------------------------------
-smap = load_data(start_file)
+#--- crystal in the inn ------------------------------------------------
+smap = load_data(inn_file)
 sts = load_data("Data/Tilesets.rvdata2")[smap.tileset_id]
 old = smap.events.values.find { |e| e.name == PORTAL_NAME }
 smap.events.delete(old.id) if old
 taken = smap.events.values.map { |e| [e.x, e.y] }
 walkable = lambda do |x, y|
   next false if x < 0 || y < 0 || x >= smap.width || y >= smap.height
-  next false if taken.include?([x, y]) || [x, y] == [sys.start_x, sys.start_y]
+  next false if taken.include?([x, y]) || [x, y] == INN_SPOT
   ids = [0, 1, 2].map { |z| smap.data[x, y, z] }
   next false if ids[0] == 0
   ids.all? { |t| t == 0 || sts.flags[t] & 0x10 != 0 || sts.flags[t] & 0x0f == 0 }
@@ -281,22 +184,22 @@ end
 open_floor = lambda do |x, y|
   walkable.call(x, y) && [[1, 0], [-1, 0], [0, 1], [0, -1]].all? do |dx, dy|
     nx, ny = x + dx, y + dy
-    [nx, ny] == [sys.start_x, sys.start_y] || walkable.call(nx, ny)
+    [nx, ny] == INN_SPOT || walkable.call(nx, ny)
   end
 end
 spot = nil
 (1..6).each do |r|
   cands = []
-  (-r..r).each { |dx| (-r..r).each { |dy| cands << [sys.start_x + dx, sys.start_y + dy] if [dx.abs, dy.abs].max == r } }
-  spot = cands.sort_by { |x, y| (x - sys.start_x).abs + (y - sys.start_y).abs }.find { |x, y| open_floor.call(x, y) }
+  (-r..r).each { |dx| (-r..r).each { |dy| cands << [INN_SPOT[0] + dx, INN_SPOT[1] + dy] if [dx.abs, dy.abs].max == r } }
+  spot = cands.sort_by { |x, y| (x - INN_SPOT[0]).abs + (y - INN_SPOT[1]).abs }.find { |x, y| open_floor.call(x, y) }
   break if spot
 end
-raise "no free floor next to the start position" unless spot
+raise "no free floor next to INN_SPOT" unless spot
 pid = (smap.events.keys.max || 0) + 1
 smap.events[pid] = make_event(pid, PORTAL_NAME, spot[0], spot[1], :char => "!Crystal", :index => 0, :step => true) do |e|
   e.text("(Dev) Warp to the Phase 2 test room?")
   e.choices(["Warp", "Stay"]) { |i| e.transfer(room_id, ROOM_START[0], ROOM_START[1], 2) if i == 0 }
 end
-save_data(smap, start_file)
-L.log("crystal: event #{pid} at (#{spot[0]},#{spot[1]}) on map #{sys.start_map_id}, start is (#{sys.start_x},#{sys.start_y})")
+save_data(smap, inn_file)
+L.log("crystal: event #{pid} at (#{spot[0]},#{spot[1]}) on map #{inn_id} #{INN_NAME}")
 L.log("backups in backups/*.before-test-room.rvdata2")

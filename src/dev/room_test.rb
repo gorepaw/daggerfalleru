@@ -7,6 +7,7 @@
 #  choices: join the Fighters Guild, take the rat contract, fight the nest,
 #  collect the fee, drill, spar, wait 28 days, get promoted, open the journal,
 #  walk out. Screenshots go to logs/room_*.png. Ends with ROOM PASS / ROOM FAIL.
+#  Keyboard, battle and scene hooks are shared with the hold test (walk_test.rb).
 #==============================================================================
 
 module DF
@@ -63,6 +64,7 @@ module DF
     end
 
     def self.battle_started; @battles += 1; end
+    def self.battle_ended(result); end
 
     def self.shot(name)
       @shots += 1
@@ -131,99 +133,11 @@ module DF
         ["fee paid", $game_party.gold >= @gold0 + 50],
         ["28+ days passed", DF.cal.day_count - @day0 >= 28],
         ["fought", @battles >= 2],
-        ["walked out to the inn", $game_map.map_id == $data_system.start_map_id],
+        ["walked out to the inn", $data_mapinfos[$game_map.map_id].name == "Gothway Inn"],
       ]
       checks.each { |name, ok| log(ok ? "room ok: #{name}" : "ROOM FAIL: #{name}") }
       log(checks.all? { |_, ok| ok } ? "ROOM PASS (#{@battles} battles)" : "ROOM FAIL")
       SceneManager.exit
-    end
-  end
-end
-
-if File.exist?("logs/autotest.flag") && (File.read("logs/autotest.flag").strip == "room" rescue false)
-  class Scene_Map
-    alias df_room_update update
-    def update
-      df_room_update
-      DF::RoomTest.update if SceneManager.scene.equal?(self)
-    end
-  end
-
-  # Choices are answered from the step's list instead of the keyboard.
-  class Window_ChoiceList
-    def start
-      pick = DF::RoomTest.next_choice
-      DF::AutoTest.log("  choice: #{$game_message.choices[pick]}")
-      $game_message.choice_proc.call(pick)
-    end
-  end
-
-  # Log every message box.
-  class Window_Message
-    alias df_room_process_all_text process_all_text
-    def process_all_text
-      DF::AutoTest.log("  msg: #{$game_message.all_text.gsub("\n", ' / ')}")
-      df_room_process_all_text
-    end
-  end
-
-  # Faster battles: no pauses between battle log lines.
-  class Window_BattleLog
-    def wait; @num_wait += 1; end   # wait_and_clear counts these
-  end
-
-  module BattleManager
-    class << self
-      alias df_room_battle_start battle_start
-      def battle_start
-        DF::RoomTest.battle_started
-        DF::AutoTest.log("  battle: #{$game_troop.members.map { |e| e.name }.join(', ')}")
-        df_room_battle_start
-      end
-    end
-  end
-
-  # The class pick shows the list, moves to Warrior, confirms.
-  class Scene_DFClassPick
-    alias df_room_update update
-    def update
-      df_room_update
-      @df_t = (@df_t || 0) + 1
-      case @df_t
-      when 15 then DF::RoomTest.shot("class_pick")
-      when 16
-        i = @list.instance_variable_get(:@data).index { |_, n| n == "Warrior" }
-        @list.select(i)
-        @list.update_help
-      when 25 then DF::RoomTest.shot("class_warrior"); on_list_ok
-      when 40 then DF::RoomTest.shot("class_confirm"); on_confirm_yes
-      end
-    end
-  end
-
-  # The character sheet screenshots both pages, then closes.
-  class Scene_DFCharacter
-    alias df_room_update update
-    def update
-      df_room_update
-      @df_t = (@df_t || 0) + 1
-      DF::RoomTest.shot("sheet_attributes") if @df_t == 15
-      @page.page += 1 if @df_t == 16
-      DF::RoomTest.shot("sheet_skills") if @df_t == 30
-      return_scene if @df_t == 31
-    end
-  end
-
-  # The journal screenshots itself on both tabs, then closes.
-  class Scene_DFJournal
-    alias df_room_update update
-    def update
-      df_room_update
-      @df_t = (@df_t || 0) + 1
-      DF::RoomTest.shot("journal_active") if @df_t == 20
-      next_tab if @df_t == 21
-      DF::RoomTest.shot("journal_finished") if @df_t == 40
-      return_scene if @df_t == 41
     end
   end
 end

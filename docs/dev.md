@@ -91,7 +91,8 @@ when the window loses focus, which shows up as a timeout.
 Map 8 "DEV: Test Room" is a small Fighters Guild hall. It has a class registrar (class pick), a guildmaster, a contract clerk with a
 3-day rat contract, a rat nest (battle), a training post (random tier 1 fight, or drill Long Blade for 2
 hours), a bed (rest until dawn / 1 day / 28 days), a notice with your level, rep, rank and guild skills,
-and a clock. To get there, start a new game: the crystal next to the start spot in Gothway Inn warps you in.
+and a clock. To get there, walk into Gothway Inn (or start a new game and leave Privateer's Hold): the crystal
+next to the inn's entrance warps you in.
 
 The map is generated: edit `tools/data/make_test_room.rb` and rerun it (editor closed) instead of editing
 the map by hand. It rebuilds map 8 and the crystal in place.
@@ -104,6 +105,26 @@ bash tools/roomtest.sh
 the contract, fights, drills, waits 28 days, gets promoted, opens the journal and the character sheet, and walks out. It ends with
 `ROOM PASS`. Screenshots go to `logs/room_*.png` (`DF::Shot.save(path)` in `src/dev/screenshot.rb`
 works anywhere).
+
+## Privateer's Hold (starting dungeon)
+Map 3 "Privateer's Hold" is where a new game starts. The intro runs (storm, name, class pick), then the player climbs
+from a wreck cove through the caves and the old privateer hold, gets the captain's key past an imp, opens the gate and
+leaves for Gothway Garden (west gate). Five visible enemies (2 rats, 2 giant bats, the imp), five chests, a bed.
+Losing a fight sends you back to the cove with full HP; you can run from any fight.
+
+The map is generated from the ASCII plan at the top of `tools/data/make_privateers_hold.rb`. Edit the plan (rooms,
+decor, event letters) or the event code there and rerun it (editor closed); don't edit the map in the editor. It
+rebuilds the map, sets the new-game start, and checks that every event and floor tile can be reached on foot and
+that the player can't walk onto walls or water. It also owns the Captain's Key item and the `PH:` troops (found by name).
+Shared generator helpers (autotile shapes, event commands, reachability) are in `tools/data/map_lib.rb`.
+
+```
+bash tools/datatool.sh tools/data/make_privateers_hold.rb
+bash tools/holdtest.sh
+```
+`tools/holdtest.sh` plays it by itself (`src/dev/hold_test.rb`): Warrior, every chest and note, all five fights
+(retried after a loss), key, gate, exit. It ends with `HOLD PASS`. Screenshots go to `logs/hold_*.png`.
+Both walkthroughs share their keyboard/battle hooks in `src/dev/walk_test.rb`.
 
 ## Release (Phase 8)
 Encrypted builds don't include `src/`. Before encrypting, the `src/` files must be

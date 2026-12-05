@@ -16,6 +16,8 @@ module DF
     TROOP_ID = (File.read(FLAG).to_i rescue 0).nonzero? || 1
     # "room" in the flag file runs the test-room walkthrough instead (room_test.rb).
     ROOM = (File.read(FLAG).strip == "room" rescue false)
+    # "hold" runs the Privateer's Hold walkthrough (hold_test.rb).
+    HOLD = (File.read(FLAG).strip == "hold" rescue false)
 
     def self.enabled?; File.exist?(FLAG); end
 
@@ -79,6 +81,7 @@ if DF::AutoTest.enabled?
       super
       DataManager.setup_new_game
       return DF::RoomTest.begin if DF::AutoTest::ROOM
+      return DF::HoldTest.begin if DF::AutoTest::HOLD
       if defined?(DF::CalendarTest)
         DF::CalendarTest.run[1].each { |l| DF::AutoTest.log(l) }
       end
@@ -111,7 +114,7 @@ if DF::AutoTest.enabled?
 
   module BattleManager
     class << self
-      unless DF::AutoTest::ROOM
+      unless DF::AutoTest::ROOM || DF::AutoTest::HOLD
       def process_victory; DF::AutoTest.finish(:victory); true; end
       def process_defeat;  DF::AutoTest.finish(:defeat);  true; end
       def process_abort;   DF::AutoTest.finish(:abort);   true; end

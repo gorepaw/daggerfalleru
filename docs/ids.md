@@ -42,6 +42,16 @@ script calls (`DF.cal.advance(min)`, `DF.cal.rest_until(hour)`), not by setting 
 
 | 401 | Scratch: troop id for the test room's random fight | `tools/data/make_test_room.rb` |
 
+### Database entries made by scripts
+Generators find these by name, so reruns reuse the same slot. Don't rename them in the editor.
+
+| Kind | ID | Name | Made by |
+|------|----|------|---------|
+| Item | 2 | Captain's Key (key item) | `tools/data/make_privateers_hold.rb` |
+| Troops | 26–28 | PH: Rat, PH: Giant Bat, PH: Imp | `tools/data/make_privateers_hold.rb` |
+
+The hold's events track their state with self switches (and the key item), so they use no global switches or variables.
+
 Faction mirrors are **read-only** too: use `DF.change_rep(id, n)` and `df_guildmaster(id)`.
 Every other faction's rep lives only in the script (`DF.rep(id)` in a conditional branch).
 
