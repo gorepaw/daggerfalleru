@@ -19,7 +19,8 @@
 #               among the guild's skills one at RANK_HIGH[r] and another at
 #               RANK_LOW[r] or better (party leader's skills). Joining = rank 0.
 #               Rank changes are checked at most every 28 days, when you talk
-#               to the guildmaster: promotion, demotion or expulsion.
+#               to the guildmaster: promotion, demotion or expulsion. Finishing
+#               a quest for the guild makes the check due at once (review_due).
 #  Event use    Script command:  df_guildmaster(41)   (full join/promotion talk)
 #               Conditions:      DF.member?(41)   DF.guild_rank(41) >= 3
 #               Mirrors: variables 21-32 = rep, 101-112 = rank (-1 = not a
@@ -229,6 +230,15 @@ module DF
       g = guild_id(x)
       return false unless g && guilds.delete(g)
       sync(g)
+      true
+    end
+
+    # Makes the next rank check happen now instead of RANK_DAYS after the last
+    # one (finishing a quest for the guild does this; see quests.rb).
+    def self.review_due(x)
+      g = guild_id(x)
+      return false unless g && guilds[g]
+      guilds[g][1] = [guilds[g][1], today - RANK_DAYS].min
       true
     end
 

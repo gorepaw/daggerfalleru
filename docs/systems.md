@@ -155,6 +155,55 @@ Record each system decision here with the date, so the spec stays the source of 
     with a sign. Inn and temple are always open. This settles "real shop hours" for town buildings.
   - The smithy doesn't sell Steel Helm/Cuirass until their database types are fixed (`docs/editor_todo.md`).
 
+- **2026-12-05 — Guild contracts** (`src/systems/contracts.rb`, content in `src/content/gothway_contracts.rb`).
+  - Handmade contracts per guild, offered one at a time on the guild's board to members of high enough rank. Taking one
+    starts a journal quest with a deadline; the targets are events shown only while the contract's switch is on (new
+    `:switch` quest option). Beat them all (and hold the hand-in item, if any), then report to the guildmaster for gold and
+    rep. A failed (expired) contract is posted again and keeps the kills already made. Losing a contract fight wakes you
+    in the temple, not a game over.
+  - Gothway Fighters Guild: Rats in the Store Cellar (Apprentice, 3 days, 30 gold, +5), An Orc in the Orchard (Apprentice,
+    5 days, 60 gold, +5), Smugglers in the Hold (Journeyman, 7 days, 120 gold, +8, bring the ledger). Two contracts give the
+    10 rep that Journeyman needs.
+  - Change from Daggerfall: finishing a quest for your guild makes the rank review due at once
+    (`DF::Factions.review_due`), instead of waiting out the 28 days. Without it the slice's second rank is out of reach.
+  - The orchard was first meant for spriggans. A level 1 Warrior with steel won 1 fight in 16 (armor −4 means hits rarely land), so the
+    contract uses an orc. Spriggans are for later, or for players with good weapon skills.
+  - Smugglers are the first `<df_class>` human enemies used in content (Burglar and Rogue, at the player's level).
+
+- **2026-12-05 — Main quest arc** (`src/systems/main_quest.rb`, content in `src/content/main_quest.rb`).
+  Adapted from Daggerfall's S0000xxx.QRC quest files (read from the Steam install) with original dialogue
+  rewritten to match the JRPG format.  The game's binary QRC message blocks provided the authentic NPC
+  speech, letter text, and quest journal entries that were adapted here.
+  - **Structure: 3 acts, 27 arc stages, 7 endings.**
+    - Act 1 "The Ghost of Lysandus" (stages 0–11): Privateer's Hold escape → Brisienna briefing →
+      three parallel court quests (Lhotun/Sentinel, Morgiah/Wayrest, Aubk-i/Daggerfall) → Medora's
+      curse → Mynisera and the Emperor's letter.
+    - Act 2 "The Murder" (stages 12–19): Underking's agents → Barenziah's biography → the Dust of
+      Restful Death → Lysandus' true tomb → Lysandus names Lord Woodborne → confront Woodborne.
+    - Act 3 "The Totem" (stages 20–26): recover the Emperor's letter from Gortwog → Brisienna asks
+      for the Totem → Castle Daggerfall treasury → choose who gets the Totem (7 factions) →
+      Nulfaga sends you to the Mantellan Crux → touch the Mantella → ending.
+  - **Seven endings** (who you give the Totem to): Emperor (Brisienna/the Empire), Gortwog (Orsinium),
+    Queen Akorithi (Sentinel), King Gothryd (Daggerfall), King Eadwyre (Wayrest), Mannimarco
+    (King of Worms), The Underking.  Each has unique ending text.  Lore note: in Daggerfall canon
+    all endings happen simultaneously via the "Warp in the West" Dragon Break.
+  - **State machine:** `DF::MainQuest.stage` / `.advance(sym)` / `.past?(sym)` / `.totem_holder`.
+    Switch 21 = arc active; variable 8 = numeric stage index.
+  - **NPC dialogue:** `df_mq_talk(:npc)` runs the talk block for each main-quest NPC.  The block checks
+    the arc stage and runs the right dialogue path, using the standard `df_say`/`df_choose` helpers.
+    Letters are delivered with `df_mq_letter(:key)`.
+  - **Quest journal:** each major beat starts a standard `DF.quest_start` quest with journal text.
+    Deadlines are set where appropriate (Morgiah's letter: 30 days, Lhotun: 60 days, etc.).
+  - **Locations needed** (hand-built maps, Phase 5+): Castle Daggerfall (interior, treasury), Castle
+    Wayrest, Castle Sentinel, Orsinium Hall, Shedungent, Direnni Tower, Scourg Barrow, Castle Llugwych,
+    Woodborne Hall, Lysandus' true tomb (Menevia), the Mantellan Crux.  The Gothway Garden inn works
+    for the Brisienna meeting (Phase 3).
+  - **Adaptation from Daggerfall:** some quests were trimmed (Elysana's robe/trap, the painting fetch)
+    or folded into other beats to avoid fetch-quest padding.  The core mystery, political intrigue and
+    all 7 endings are preserved.  Dialogue is rewritten but keeps the original tone; several key lines
+    are taken directly from the QRC files (Nulfaga's mad ramblings, the Totem's speech, Gortwog's
+    letter, Lysandus' "WOODBORNE...").
+
 ## Open
 - Monster special attacks (poison/disease/paralysis on hit), monster spells, human enemy equipment
 - Daggerfall's spell/magic formulas (magic skills still use VX Ace formulas)

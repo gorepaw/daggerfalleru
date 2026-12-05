@@ -6,7 +6,7 @@
 #  then talks to everyone and uses every service in route order
 #  (route_test.rb): store and smithy shops, temple healing, donation and
 #  joining, the Fighters Guild, the inn's room and rumors, a locked house,
-#  the store locked at night, both road exits. Ends with TOWN PASS / TOWN FAIL.
+#  the store locked at night, the east road to the orchard and back, the west road. Ends with TOWN PASS / TOWN FAIL.
 #  Screenshots: logs/town_*.png.
 #==============================================================================
 
@@ -49,7 +49,7 @@ module DF
       [:guild,          :shot],
       [:join_guild,     "GG: Guildmaster",             [0]],
       [:member,         "GG: Guild member"],
-      [:board,          "GG: Contract board"],
+      [:board,          "GG: Contract board",          [1]],
       [:drill,          "GG: Training post",           [0]],
       [:guild_exit,     "GG: Exit"],
       [:inn_door,       "GG: Door: Gothway Inn"],
@@ -64,6 +64,9 @@ module DF
       [:after_shut,     proc { DF::TownTest.note_shut }],
       [:house,          "GG: Door: House (Aldane)"],
       [:east_road,      "GG: Road east"],
+      [:orchard,        :shot],
+      [:orchard_east,   "GG: Orchard road east"],
+      [:orchard_west,   "GG: Orchard road west (to town)"],
       [:stay,           "GG: Road west (to the hold)", [1]],
       [:to_hold,        "GG: Road west (to the hold)", [0]],
     ]
@@ -76,6 +79,7 @@ module DF
       end
       warrior = $data_classes.compact.find { |c| c.name == "Warrior" }
       DF::Character.apply_class($game_party.leader, warrior.id) if warrior
+      skip_hold_intro
       $game_map.setup(id)
       $game_player.moveto(*ARRIVAL)
       $game_player.set_direction(6)

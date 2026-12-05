@@ -1,7 +1,9 @@
 # Builds Gothway Garden: the town map (hedge-walled, square with a well, roads to
 # the west and east gates) and five interiors (inn, general store, smithy, temple
-# of Arkay, Fighters Guild hall), with their doors, shops, services and townsfolk.
-# Rerunnable: rebuilds all six maps. The inn is the existing "Gothway Inn" map;
+# of Arkay, Fighters Guild hall), with their doors, shops, services and townsfolk,
+# plus the places of the guild's town contracts (src/content/gothway_contracts.rb):
+# the store cellar (rats) and the orchard outside the east gate (an orc), and
+# troops "GG: Rat" and "GG: Orc". Rerunnable: rebuilds all eight maps. The inn is the existing "Gothway Inn" map;
 # the other interiors are made (or found by name) under the town in the map tree.
 # Editor must be closed. Afterwards rerun make_test_room.rb (it puts the dev
 # crystal back in the inn):
@@ -15,6 +17,8 @@ HOLD_NAME = "Privateer's Hold"
 ARRIVAL   = [5, 18, 6]             # inside the west gate, facing east (the hold's exit leads here)
 TEMPLE    = 21                     # Arkay
 GUILD     = 41                     # Fighters Guild
+CELLAR    = ["fg_cellar", 401]     # contract key and switch (docs/ids.md)
+ORCHARD   = ["fg_orchard", 402]
 
 infos = load_data("Data/MapInfos.rvdata2")
 town_id = infos.keys.find { |k| infos[k].name == TOWN_NAME } or raise "no map named #{TOWN_NAME}"
@@ -33,8 +37,28 @@ INTERIORS.each do |name|
   infos[id].parent_id = town_id
   interior_ids[name] = id
 end
+# Contract places: the cellar (under the store in the map tree) and the orchard.
+CELLAR_NAME, ORCHARD_NAME = "Gothway Store Cellar", "Gothway Orchard"
+[[CELLAR_NAME, interior_ids["Gothway General Store"]], [ORCHARD_NAME, town_id]].each do |name, parent|
+  id = infos.keys.find { |k| infos[k].name == name }
+  unless id
+    id = infos.keys.max + 1
+    info = RPG::MapInfo.new
+    info.name = name
+    info.order = infos.values.map { |i| i.order }.max + 1
+    infos[id] = info
+  end
+  infos[id].parent_id = parent
+  interior_ids[name] = id
+end
 backup_once(["Data/MapInfos.rvdata2"] + ([town_id] + interior_ids.values).map { |i| sprintf("Data/Map%03d.rvdata2", i) }, "before-gothway")
+backup_once(["Data/Troops.rvdata2", "Data/Map009.rvdata2", "Data/Map012.rvdata2", sprintf("Data/Map%03d.rvdata2", town_id)], "before-gothway-contracts")
 save_data(infos, "Data/MapInfos.rvdata2")
+cellar_id, orchard_id = interior_ids[CELLAR_NAME], interior_ids[ORCHARD_NAME]
+troops, enemies = load_data("Data/Troops.rvdata2"), load_data("Data/Enemies.rvdata2")
+RAT_TROOP = solo_troop(troops, enemies, "GG: Rat", "Rat")
+ORC_TROOP = solo_troop(troops, enemies, "GG: Orc", "Orc")
+save_data(troops, "Data/Troops.rvdata2")
 items, weapons, armors = load_data("Data/Items.rvdata2"), load_data("Data/Weapons.rvdata2"), load_data("Data/Armors.rvdata2")
 find_id = lambda { |list, name| (1...list.size).find { |k| list[k] && list[k].name == name } or raise "no #{name}" }
 POTION = find_id.call(items, "Potion of Minor Health")
@@ -95,6 +119,9 @@ end
 #=====================================================================================
 WOOD_FLOOR  = a5_id(16)
 STONE_FLOOR = a5_id(20)
+CELLAR_FLOOR = a5_id(21)           # grey flagstones
+WOOD_STAIRS = a5_id(64)
+STONE_STAIRS = a5_id(72)
 RUG         = 18                   # Inside_A2 Rug (autotile)
 TABLE       = 23                   # Inside_A2 Table (layer-1 autotile; counters too)
 IN_WALLS = { :wood => [96, 104, 2],     # Inside_A4 Wall (Wood)
@@ -127,7 +154,7 @@ interiors["Gothway Inn"] = {
     "####################",
     "#bb...K.....#.....c#",
     "#...ttttt...#.m..m.#",
-    "#...........#......#",
+    "#.......L...#......#",
     "#.stts..stts.......#",
     "#..tt....tt.#......#",
     "#...........#.m..m.#",
@@ -136,12 +163,12 @@ interiors["Gothway Inn"] = {
     "#####X##############",
   ] }
 interiors["Gothway General Store"] = {
-  :walls => :wood, :floors => { "." => [WOOD_FLOOR, :wood] }, :display => "Gothway General Store",
+  :walls => :wood, :floors => { "." => [WOOD_FLOOR, :wood], "D" => [WOOD_STAIRS, :wood] }, :display => "Gothway General Store",
   :plan => [
     "    ############    ",
     "    ############    ",
     "    ############    ",
-    "    #hjhk...lh.#    ",
+    "    #hjhk...lhD#    ",
     "    #..K.......#    ",
     "    #.tttt...xx#    ",
     "    #..........#    ",
@@ -196,6 +223,25 @@ interiors["Gothway Fighters Guild"] = {
     "#b.................#",
     "#..................#",
     "#########X##########",
+  ] }
+
+# Store cellar (contract "Rats in the Store Cellar"): U = stairs up to the store, A B C rats.
+interiors[CELLAR_NAME] = {
+  :walls => :stone, :floors => { "." => [CELLAR_FLOOR, :stone], "U" => [STONE_STAIRS, :stone] },
+  :display => "Store Cellar", :entry => "U",
+  :plan => [
+    "####################",
+    "####################",
+    "####################",
+    "#xbb.U.......bx.b.c#",
+    "#..................#",
+    "#..A......c.....B..#",
+    "#c...x........c....#",
+    "#b.........x.......#",
+    "#....b...........cb#",
+    "#..........C.......#",
+    "#cb..x.....bb.....c#",
+    "####################",
   ] }
 
 # Wall-hung extras (layer 2 on the face row): [x, y, tile]
@@ -342,16 +388,19 @@ hold_exit = hold.events.values.find { |e| e.name == "PH: Exit stairs" } or raise
     end
   end)
   add_town.call(make_event(town_events.size + 1, "GG: Road east", TW - 1, gy, :priority => 0, :trigger => 1) do |e|
-    e.text("The road east winds off into the hills.", "(Travel to other places isn't built yet.)")
-    e.route(-1, [[2]], true, true)
+    e.transfer(orchard_id, 1, gy - 7, 6, 0)
   end)
 end
 
 say = lambda { |name, l, char, idx, lines, opts = {}, &blk| x, y = SPOTS[l]; add_town.call(npc_event(town_events.size + 1, "GG: #{name}", x, y, char, idx, lines, opts, &blk)) }
 say.call("Gate guard (west)", "G", "People4", 6, [["Welcome to Gothway Garden. Keep your blade", "sheathed inside the hedge and we'll get along."],
   ["The inn's north of the road. Temple's in the", "north-east corner, guild hall's to the south."]])
-say.call("Gate guard (east)", "H", "People4", 7, [["East road's open, but I'd not walk it alone.", "Wolves in the hills this time of year."]])
-say.call("Farmer", "F", "People3", 5, [["Best soil on the coast, this.", "The hedge keeps the salt wind off the beans."]])
+say.call("Gate guard (east)", "H", "People4", 7, [["East road runs past the Ostler orchard and on", "into the hills. I'd not walk it alone."]])
+say.call("Farmer", "F", "People3", 5, [["Oswin Ostler. Best soil on the coast, this.", "The hedge keeps the salt wind off the beans."]]) do |e|
+  e.if_script("DF.quest_done?(#{ORCHARD[0].inspect}) || DF.quest_stage(#{ORCHARD[0].inspect}) >= 1", lambda {
+    e.text("Our orchard's out past the east gate. Or it was,", "till that orc moved in. I've asked the guild", "for help.")
+  }) { e.text("The guild ran that orc off. The orchard's", "ours again. Come autumn, the cider's on me.") }
+end
 say.call("Child", "C", "People5", 0, [["Are you from the shipwreck? Did you see a sea", "serpent? I bet you saw a sea serpent."]], :wander => true)
 say.call("Beggar", "B", "People5", 6, [["Spare a coin for an old sailor?"]]) do |e|
   e.choices(["Give 1 gold", "Not today"]) do |i|
@@ -371,6 +420,17 @@ add_town.call(make_event(town_events.size + 1, "GG: Town notice", nx, ny) do |e|
   e.text("TOWN NOTICE", "The Fighters Guild seeks able hands.", "Inquire at the guild hall, south of the square.")
   e.text("By order of the warden: no brawling, no", "livestock in the square, no fires in the hedge.")
 end)
+# Brisienna's letter: a page delivers it shortly after arriving from the hold.
+letter_ev = make_event(town_events.size + 1, "GG: Brisienna's letter",
+                       ARRIVAL[0], ARRIVAL[1], :priority => 0, :trigger => 4) do |e|
+  e.if_script("DF::MainQuest.past?(:hold_escaped) && !DF::MainQuest.letter_received?(:brisienna)") do
+    e.wait(60)
+    e.script("df_mq_letter(:brisienna)")
+    e.self_switch("A")
+  end
+end
+add_page(letter_ev, :self_switch => "A", :priority => 0)
+add_town.call(letter_ev)
 town.events = {}
 town_events.each { |e| town.events[e.id] = e }
 
@@ -424,6 +484,11 @@ end
 iadd.call(inn, "Traveler", "Q", :char => "People2", :index => 2) do |e|
   e.text("I'm bound inland come morning. The east road's", "no place to walk alone after dark.")
 end
+# Lady Brisienna — invisible until her letter is received (switch 21 ON).
+bris = iadd.call(inn, "Lady Brisienna", "L", :priority => 0)
+add_page(bris, :switch => 21, :char => "People1", :index => 7, :dir => 2) do |e|
+  e.script("df_mq_talk(:brisienna)")
+end
 
 store = "Gothway General Store"
 iadd.call(store, "Shopkeeper", "K", :char => "People1", :index => 3) do |e|
@@ -476,14 +541,14 @@ end
 
 guild = "Gothway Fighters Guild"
 iadd.call(guild, "Guildmaster", "G", :char => "Actor3", :index => 6) do |e|
-  e.text("The guildmaster sizes you up.")
-  e.script("df_guildmaster(#{GUILD})")
+  e.text("Guildmaster Brannoc Hale sizes you up.")
+  e.script("df_contract_report(#{GUILD}) || df_guildmaster(#{GUILD})")
 end
 iadd.call(guild, "Guild member", "M", :char => "People4", :index => 4) do |e|
   e.text("Contracts come and go. Watch the board,", "and keep your blade oiled.")
 end
 iadd.call(guild, "Contract board", "N") do |e|
-  e.text("The contract board is bare. A note pinned to it:", "\"New work posted soon. - The Guildmaster\"")
+  e.script("df_contract_board(#{GUILD})")
 end
 iadd.call(guild, "Training post", "D", :char => "!Other1", :index => 0, :pattern => 0, :fix => true) do |e|
   e.text("A battered training post. Drill for two hours?")
@@ -497,14 +562,102 @@ iadd.call(guild, "Training post", "D", :char => "!Other1", :index => 0, :pattern
   end
 end
 
+#--- contract places ------------------------------------------------------------------
+# Losing a contract fight isn't the end: you wake in the temple.
+tx, ty = exits["Gothway Temple of Arkay"]
+wake_in_temple = lambda do |el|
+  el.recover_all
+  el.text("The world goes grey, then black.")
+  el.text("You wake on a cot in the Temple of Arkay,", "bandaged. Someone carried you in.")
+  el.transfer(interior_ids["Gothway Temple of Arkay"], tx, ty - 2, 8, 0)
+end
+
+# Store cellar: stairs down behind the counter (only with the contract), rats.
+sx, sy = interior_maps[store][1][:pos]["D"]
+ux, uy = interior_maps[CELLAR_NAME][1][:pos]["U"]
+iadd.call(store, "Cellar stairs", "D", :priority => 0, :trigger => 1) do |e|
+  e.if_script("DF.quest_state(#{CELLAR[0].inspect})", lambda {
+    e.text("Stairs down to the cellar. The shopkeeper", "waves you off: \"Not down there. Not with what's",
+           "been at the grain. I've sent to the guild.\"")
+    e.route(-1, [[1]], true, true)
+  }) do
+    e.se("Move", 60)
+    e.transfer(cellar_id, ux, uy + 1, 2, 0)
+  end
+end
+iadd.call(CELLAR_NAME, "Stairs up", "U", :priority => 0, :trigger => 1) do |e|
+  e.se("Move", 60)
+  e.transfer(interior_ids[store], sx, sy + 1, 2, 0)
+end
+%w(A B C).each_with_index do |l, i|
+  x, y = interior_maps[CELLAR_NAME][1][:pos][l]
+  ievents[CELLAR_NAME] << contract_enemy(ievents[CELLAR_NAME].size + 1, "GG: Cellar rat #{i + 1}", x, y,
+    :key => CELLAR[0], :switch => CELLAR[1], :troop => RAT_TROOP, :char => "Monster3", :index => 4,
+    :wander => true, :lose => wake_in_temple)
+end
+
+# Orchard: outside the east gate. Road west back to town, road east (travel not built
+# yet), apple trees north of the road (the orc, A), field and an orchard hand south.
+OW, OH = 40, 24
+ogrid = Array.new(OH) { Array.new(OW, ".") }
+ofill = lambda { |x0, y0, x1, y1, ch| (y0..y1).each { |y| (x0..x1).each { |x| ogrid[y][x] = ch } } }
+ofill.call(0, 0, OW - 1, 1, "#"); ofill.call(0, OH - 2, OW - 1, OH - 1, "#")
+ofill.call(0, 0, 1, OH - 1, "#"); ofill.call(OW - 2, 0, OW - 1, OH - 1, "#")
+ofill.call(0, 11, OW - 1, 12, "=")                       # the east road
+ofill.call(6, 15, 21, 19, "_")                           # field
+[5, 9].each { |y| [4, 9, 14, 19, 24, 29, 33].each { |x| ogrid[y][x] = "o" } }   # apple trees (2x2)
+[[6, 16], [8, 16], [10, 16], [12, 16], [6, 18], [8, 18], [10, 18], [16, 16], [18, 16], [20, 16], [16, 18], [18, 18], [20, 18]].each { |x, y| ogrid[y][x] = "p" }
+ogrid[17][14] = "s"
+[[24, 14], [25, 14]].each { |x, y| ogrid[y][x] = "b" }
+[[26, 14]].each { |x, y| ogrid[y][x] = "c" }
+[[30, 17], [3, 19], [35, 20], [27, 19]].each { |x, y| ogrid[y][x] = "j" }
+[[23, 18], [32, 15], [5, 13], [36, 3]].each { |x, y| ogrid[y][x] = "f" }
+[[3, 3], [36, 14]].each { |x, y| ogrid[y][x] = "u" }
+OSPOTS = { "A" => [27, 7], "O" => [8, 13] }
+OSPOTS.each { |l, (x, y)| ogrid[y][x] = l }
+orchard = map_for(OW, OH, 2, "Ostler Orchard", "<outdoor> Built by tools/data/make_gothway.rb; rerun it instead of editing by hand.")
+orchard.autoplay_bgm = true
+orchard.bgm = RPG::BGM.new("Field1", 80, 100)
+orchard.specify_battleback = true
+orchard.battleback1_name, orchard.battleback2_name = "Grassland", "Grassland"
+oplan = paint_plan(orchard, ogrid.map { |r| r.join }, :floors => { "." => [GRASS, :hedge], "=" => [[:auto, ROAD], :hedge], "_" => [FIELD, :hedge] },
+                   :walls => { :hedge => HEDGE }, :decor => OUT_DECOR.merge("o" => [:big, 112, 113, 120, 121]))
+orchard_events = []
+oadd = lambda { |e| orchard_events << e; e }
+[11, 12].each do |oy|
+  oadd.call(make_event(orchard_events.size + 1, "GG: Orchard road west (to town)", 0, oy, :priority => 0, :trigger => 1) do |e|
+    e.transfer(town_id, TW - 2, oy + 7, 4, 0)
+  end)
+  oadd.call(make_event(orchard_events.size + 1, "GG: Orchard road east", OW - 1, oy, :priority => 0, :trigger => 1) do |e|
+    e.text("The road east winds off into the hills.", "(Travel to other places isn't built yet.)")
+    e.route(-1, [[2]], true, true)
+  end)
+end
+%w(A).each_with_index do |l, i|
+  x, y = OSPOTS[l]
+  oadd.call(contract_enemy(orchard_events.size + 1, "GG: Orc", x, y,
+    :key => ORCHARD[0], :switch => ORCHARD[1], :troop => ORC_TROOP, :char => "Monster1", :index => 2,
+    :wander => true, :lose => wake_in_temple))
+end
+hx, hy = OSPOTS["O"]
+oadd.call(npc_event(orchard_events.size + 1, "GG: Orchard hand", hx, hy, "People3", 6, []) do |e|
+  e.if_script("DF.quest_done?(#{ORCHARD[0].inspect}) || DF.quest_stage(#{ORCHARD[0].inspect}) >= 1", lambda {
+    e.text("Don't go in among the trees. There's an orc", "sleeping under them, big as a door.")
+  }) { e.text("Picking again, thanks to the guild.", "Have an apple. Go on, take two.") }
+end)
+orchard.events = {}
+orchard_events.each { |e| orchard.events[e.id] = e }
+
 #--- checks -------------------------------------------------------------------------
 problems = []
 problems += check_plan(town, tplan, town_events, ARRIVAL[0, 2], [], []).map { |p| "town: #{p}" }
-interiors.each_key do |name|
+interiors.each do |name, d|
   m, ip = interior_maps[name]
-  ex, ey = ip[:pos]["X"]
-  problems += check_plan(m, ip, ievents[name], [ex, ey - 1]).map { |p| "#{name}: #{p}" }
+  start = d[:entry] ? [ip[:pos][d[:entry]][0], ip[:pos][d[:entry]][1] + 1] : [ip[:pos]["X"][0], ip[:pos]["X"][1] - 1]
+  pass = ievents[name].select { |e| e.pages.any? { |pg| pg.trigger == 2 } }.map { |e| [e.x, e.y] }
+  problems += check_plan(m, ip, ievents[name], start, pass).map { |p| "#{name}: #{p}" }
 end
+problems += check_plan(orchard, oplan, orchard_events, [1, 11], orchard_events.select { |e| e.pages.any? { |pg| pg.trigger == 2 } }.map { |e| [e.x, e.y] }).map { |p| "orchard: #{p}" }
 raise "checks failed:\n  " + problems.join("\n  ") unless problems.empty?
 
 save_data(town, sprintf("Data/Map%03d.rvdata2", town_id))
@@ -514,8 +667,10 @@ interiors.each_key do |name|
   ievents[name].each { |e| m.events[e.id] = e }
   save_data(m, sprintf("Data/Map%03d.rvdata2", interior_ids[name]))
 end
+save_data(orchard, sprintf("Data/Map%03d.rvdata2", orchard_id))
 L.log("town: map #{town_id} #{TW}x#{TH}, #{town_events.size} events")
-interiors.each_key { |n| L.log("  #{n}: map #{interior_ids[n]}, #{ievents[n].size} events, enter at #{exits[n][0]},#{exits[n][1] - 1}") }
+interiors.each_key { |n| L.log("  #{n}: map #{interior_ids[n]}, #{ievents[n].size} events" + (exits[n] ? ", enter at #{exits[n][0]},#{exits[n][1] - 1}" : "")) }
+L.log("  #{ORCHARD_NAME}: map #{orchard_id}, #{orchard_events.size} events; troops rat #{RAT_TROOP}, orc #{ORC_TROOP}")
 L.log("arrival from the hold: #{ARRIVAL.inspect}")
 hx = hold_exit.pages[0].list.find { |c| c.code == 201 }
 L.log(hx && hx.parameters[1] == town_id && hx.parameters[2, 2] == ARRIVAL[0, 2] ? "hold exit leads to the arrival spot" :

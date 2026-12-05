@@ -8,8 +8,9 @@
 #                                      map, facing it, and start it
 #    [label, :shot]                    screenshot logs/<prefix>_N_<label>.png
 #    [label, proc]                     call it (set time, remember something)
-#  Fights (event touch events) are retried until beaten; in battle it runs
-#  below FLEE_HP and drinks potions before the retry. Keyboard, battle and
+#  Fights (events with an event-touch page) are retried until beaten; in
+#  battle it runs below FLEE_HP and drinks potions before the retry. A lost
+#  fight that wakes you on another map (the temple) walks back first. Keyboard, battle and
 #  scene hooks are in walk_test.rb.
 #==============================================================================
 
@@ -85,9 +86,17 @@ module DF
     end
     def fight?(name)
       ev = event(name)
-      ev && rpg(ev).pages[0].trigger == 2
+      ev && rpg(ev).pages.any? { |pg| pg.trigger == 2 }
     end
+    def step_cleared?; $game_self_switches[[@step_map, @step_ev, "A"]]; end
     def visited?(name); @visited[map_id(name)]; end
+
+    # For tests that start past the hold: its intro (autorun) counts as seen.
+    def skip_hold_intro
+      hold = map_id("Privateer's Hold")
+      intro = hold && load_data(sprintf("Data/Map%03d.rvdata2", hold)).events.values.find { |e| e.name == "PH: Intro" }
+      $game_self_switches[[hold, intro.id, "A"]] = true if intro
+    end
 
     # Called every Scene_Map frame.
     def update
@@ -98,7 +107,12 @@ module DF
       if @current
         log("  after #{@current[0]}: #{state}")
         name = @current[1]
-        if name.is_a?(String) && fight?(name) && !cleared?(name)
+        if name.is_a?(String) && @step_fight && !step_cleared?
+          if $game_map.map_id != @step_map
+            log("  back to map #{@step_map} for #{name}")
+            $game_player.reserve_transfer(@step_map, @step_xy[0], @step_xy[1], 2)
+            return @wait = 20
+          end
           if (@tries += 1) >= FIGHT_TRIES
             log("#{tag} FAIL: #{name} not beaten in #{FIGHT_TRIES} tries")
             return finish
@@ -125,6 +139,7 @@ module DF
       return step[1].call if step[1].is_a?(Proc)
       ev = event(step[1])
       return log("#{tag} FAIL: no event #{step[1]} on #{map_name}") unless ev
+      @step_map, @step_ev, @step_xy, @step_fight = $game_map.map_id, ev.id, [ev.x, ev.y], fight?(step[1])
       approach(ev)
       ev.start
     end

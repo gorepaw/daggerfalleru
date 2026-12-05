@@ -13,8 +13,11 @@
 #                   :done_rep => 5, :fail_rep => -5)
 #        All options are optional. :faction is an id or name (rep changes
 #        and the journal line); :done_rep / :fail_rep change that faction's
-#        rep when the quest ends. Returns false if the key was already used
-#        (pass :restart => true to start a finished quest again).
+#        rep when the quest ends. :switch => 401 turns that switch ON while
+#        the quest is active (OFF when it ends), for event page conditions.
+#        Returns false if the key was already used (pass :restart => true to
+#        start a finished quest again). Finishing a quest for a guild you
+#        belong to makes the guildmaster's rank review due at once.
 #    DF.quest_note("fg_rats", "The innkeeper says they came from the sewer.")
 #    DF.quest_set_stage("fg_rats", 1)      progress marker for your events (starts 0)
 #    DF.quest_done("fg_rats")              optional text: DF.quest_done(k, "...")
@@ -58,10 +61,12 @@ module DF
       q = { :title => title.to_s, :giver => opts[:giver], :faction => fac,
             :state => :active, :start => now, :finish => nil,
             :deadline => opts[:days] ? now + (opts[:days] * MINUTES_PER_DAY).round : nil,
-            :done_rep => opts[:done_rep].to_i, :fail_rep => opts[:fail_rep].to_i, :log => [] }
+            :done_rep => opts[:done_rep].to_i, :fail_rep => opts[:fail_rep].to_i, :log => [],
+            :switch => opts[:switch] }
       q[:log] << [now, opts[:text].to_s] if opts[:text]
       all.delete(key)
       all[key] = q
+      $game_switches[q[:switch]] = true if q[:switch]
       DF::Skills.popup(sprintf(MSG_NEW, q[:title]))
       true
     end
@@ -78,8 +83,10 @@ module DF
       return false unless q && q[:state] == :active
       q[:log] << [now, text.to_s] if text
       q[:state], q[:finish] = state, now
+      $game_switches[q[:switch]] = false if q[:switch]
       rep = state == :done ? q[:done_rep] : q[:fail_rep]
       DF::Factions.change_rep(q[:faction], rep, true) if q[:faction] && rep != 0
+      DF::Factions.review_due(q[:faction]) if q[:faction] && state == :done
       DF::Skills.popup(sprintf(state == :done ? MSG_DONE : MSG_FAILED, q[:title]))
       true
     end

@@ -20,7 +20,13 @@ systems/combat.rb
 systems/party.rb
 systems/factions.rb
 systems/quests.rb
+systems/contracts.rb
+systems/main_quest.rb
 systems/character.rb
+
+# --- Content (handmade quests and places) ---
+content/gothway_contracts.rb
+content/main_quest.rb
 
 # --- Dev ---
 dev/error_log.rb
@@ -38,5 +44,6 @@ dev/room_test.rb
 dev/route_test.rb
 dev/hold_test.rb
 dev/town_test.rb
+dev/guild_test.rb
 dev/walk_test.rb
 dev/autotest.rb

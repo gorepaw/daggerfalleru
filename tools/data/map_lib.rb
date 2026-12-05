@@ -111,7 +111,7 @@ end
 # Fills an event page. opts: :char, :index, :dir, :pattern, :step, :fix, :walk,
 # :priority (0 below, 1 same, 2 above; default 1), :trigger (0 action, 1 player
 # touch, 2 event touch, 3 autorun), :move (0 fixed, 1 random), :speed, :freq,
-# :self_switch ("A".."D" condition), :item (item id condition).
+# :self_switch ("A".."D" condition), :item (item id condition), :switch (switch id condition).
 def fill_page(pg, opts)
   pg.priority_type = opts.fetch(:priority, 1)
   pg.trigger = opts[:trigger] || 0
@@ -130,6 +130,10 @@ def fill_page(pg, opts)
   if opts[:self_switch]
     pg.condition.self_switch_valid = true
     pg.condition.self_switch_ch = opts[:self_switch]
+  end
+  if opts[:switch]
+    pg.condition.switch1_valid = true
+    pg.condition.switch1_id = opts[:switch]
   end
   if opts[:item]
     pg.condition.item_valid = true
@@ -154,6 +158,51 @@ def add_page(event, opts = {}, &blk)
   fill_page(pg, opts, &blk)
   event.pages << pg
   pg
+end
+
+# Contract target (systems/contracts.rb): hidden until the contract's switch is ON,
+# touch to fight. Win: counts the kill and stays gone (self switch A). Run: step back.
+# opts: :switch :key :troop :char :index :wander :flyer, :lose (proc(el): wake
+# somewhere), :win (optional proc(el), after the kill is counted).
+def contract_enemy(id, name, x, y, opts)
+  e = make_event(id, name, x, y, :priority => 0)
+  add_page(e, :switch => opts[:switch], :char => opts[:char], :index => opts[:index] || 0, :trigger => 2,
+           :step => opts[:flyer], :move => opts[:wander] ? 1 : 0) do |el|
+    el.battle(opts[:troop],
+      lambda {
+        el.script("DF::Contracts.kill(#{opts[:key].inspect})")
+        opts[:win].call(el) if opts[:win]
+        el.self_switch("A")
+      },
+      lambda { opts[:lose].call(el) },
+      lambda { el.route(-1, [[13]], true, true) })
+  end
+  add_page(e, :self_switch => "A", :priority => 0)
+  e
+end
+
+#--- database slots ------------------------------------------------------------
+# Slot holding an entry with this name, else the first blank one, else a new one.
+def db_slot(list, name)
+  (1...list.size).find { |k| list[k] && list[k].name == name } ||
+    (1...list.size).find { |k| list[k].nil? || list[k].name.empty? } || list.size
+end
+
+# Troop tname with one enemy (found by name, from slot 25 up: the Daggerfall
+# monsters and later). Keeps troops 1-25 for the tier troops. Returns its id.
+def solo_troop(troops, enemies, tname, ename)
+  eid = (25...enemies.size).find { |k| enemies[k] && enemies[k].name == ename } or raise "no enemy #{ename}"
+  id = db_slot(troops, tname)
+  id = troops.size if id <= 25 && !(troops[id] && troops[id].name == tname)
+  tpl = troops[13] && troops[13].members[0]      # position of a lone front-view enemy
+  t = RPG::Troop.new
+  t.id, t.name = id, tname
+  m = RPG::Troop::Member.new
+  m.enemy_id = eid
+  m.x, m.y = tpl ? [tpl.x, tpl.y] : [272, 252]
+  t.members = [m]
+  troops[id] = t
+  id
 end
 
 #--- backups -------------------------------------------------------------------
@@ -209,6 +258,7 @@ end
 #                 id                       layer 2
 #                 [:tall, top, bottom]     2 tiles: top one above (y - 1), layer 2
 #                 [:wide, left, right]     2 tiles: right one at x + 1, layer 2
+#                 [:big, tl, tr, bl, br]   2x2 tiles anchored bottom-left, layer 2
 #                 [:auto1, kind]           layer-1 autotile joining the same char (tables, counters)
 #   :blank  => " "                         left empty (tile 0, black, impassable)
 #   :pad    => "#"                         short rows are padded with this (or the row's last char if water)
@@ -297,6 +347,8 @@ def paint_plan(map, plan, spec)
       if d.is_a?(Integer) then map.data[x, y, 2] = d
       elsif d[0] == :tall then map.data[x, y - 1, 2] = d[1]; map.data[x, y, 2] = d[2]
       elsif d[0] == :wide then map.data[x, y, 2] = d[1]; map.data[x + 1, y, 2] = d[2]
+      elsif d[0] == :big                            # 2x2, anchored bottom-left: [:big, tl, tr, bl, br]
+        map.data[x, y - 1, 2], map.data[x + 1, y - 1, 2], map.data[x, y, 2], map.data[x + 1, y, 2] = d[1], d[2], d[3], d[4]
       elsif d[0] == :auto1
         map.data[x, y, 1] = autotile_id(d[1], floor_shape(lambda { |dx, dy| inside.call(x + dx, y + dy) && grid[y + dy][x + dx] == ch }))
       end

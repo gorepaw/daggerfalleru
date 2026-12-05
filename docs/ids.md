@@ -23,6 +23,10 @@ so events and scripts never collide. Scripts should read IDs from constants
 |----|------|---------|
 | 1  | Clock paused (ON = time stops) | `systems/calendar.rb` |
 | 2  | Night (mirror, 18:00–05:59) | `systems/calendar.rb` |
+| 21 | Main quest active (ON once Brisienna's letter is received) | `systems/main_quest.rb` |
+| 401 | FG contract "Rats in the Store Cellar" active (shows the cellar rats) | `content/gothway_contracts.rb`, `make_gothway.rb` |
+| 402 | FG contract "An Orc in the Orchard" active (shows the orc) | `content/gothway_contracts.rb`, `make_gothway.rb` |
+| 403 | FG contract "Smugglers in the Hold" active (shows the smugglers) | `content/gothway_contracts.rb`, `make_privateers_hold.rb` |
 
 ### Variables
 Calendar variables are **read-only mirrors** of `DF.cal`. Change time with
@@ -37,6 +41,7 @@ script calls (`DF.cal.advance(min)`, `DF.cal.rest_until(hour)`), not by setting 
 | 5  | Year | `systems/calendar.rb` |
 | 6  | Weekday (0 = Morndas … 6 = Sundas) | `systems/calendar.rb` |
 | 7  | Days since game start (deadlines) | `systems/calendar.rb` |
+| 8  | Main quest stage index (0–26, numeric mirror) | `systems/main_quest.rb` |
 | 21–32 | Reputation mirror (−100…100): 21 Fighters, 22 Mages, 23 Thieves, 24 Dark Brotherhood, 25 Akatosh, 26 Arkay, 27 Dibella, 28 Julianos, 29 Kynareth, 30 Mara, 31 Stendarr, 32 Zenithar | `systems/factions.rb` |
 | 101–112 | Guild rank mirror (−1 = not a member, 0–9), same order as 21–32 | `systems/factions.rb` |
 
@@ -49,9 +54,13 @@ Generators find these by name, so reruns reuse the same slot. Don't rename them 
 |------|----|------|---------|
 | Item | 2 | Captain's Key (key item) | `tools/data/make_privateers_hold.rb` |
 | Troops | 26–28 | PH: Rat, PH: Giant Bat, PH: Imp | `tools/data/make_privateers_hold.rb` |
+| Item | 3 | Smuggler's Ledger (key item) | `tools/data/make_privateers_hold.rb` |
+| Enemies | 66–67 | Smuggler (`<df_class: Burglar>`), Smuggler Chief (`<df_class: Rogue>`) | `tools/data/make_privateers_hold.rb` |
+| Troops | 29–30 | GG: Rat, GG: Orc | `tools/data/make_gothway.rb` |
+| Troops | 31–32 | PH: Smuggler, PH: Smuggler Chief | `tools/data/make_privateers_hold.rb` |
 
 The hold's events track their state with self switches (and the key item), so they use no global switches or variables.
-Gothway Garden (`tools/data/make_gothway.rb`) makes no database entries and uses no switches or variables either.
+Contract switches (401–403) are turned on and off by the quest system (`:switch` in `DF.quest_start`); don't set them in events.
 
 Faction mirrors are **read-only** too: use `DF.change_rep(id, n)` and `df_guildmaster(id)`.
 Every other faction's rep lives only in the script (`DF.rep(id)` in a conditional branch).

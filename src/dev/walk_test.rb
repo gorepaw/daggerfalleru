@@ -10,7 +10,7 @@
 
 module DF
   module Walk
-    MODES = { "room" => :RoomTest, "hold" => :HoldTest, "town" => :TownTest }
+    MODES = { "room" => :RoomTest, "hold" => :HoldTest, "town" => :TownTest, "guild" => :GuildTest }
     MODE = (File.read("logs/autotest.flag").strip rescue nil)
     def self.active?; !!MODES[MODE]; end
     def self.test; DF.const_get(MODES[MODE]); end

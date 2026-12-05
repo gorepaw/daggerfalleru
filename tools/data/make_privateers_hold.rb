@@ -3,6 +3,9 @@
 # makes it the new-game start, and adds what it needs to the database: the
 # Captain's Key item and troops "PH: Rat", "PH: Giant Bat", "PH: Imp" (found by
 # name, so reruns reuse them). Rerunnable: rebuilds the whole map. Editor must be closed.
+# Also the targets of the Fighters Guild contract "Smugglers in the Hold"
+# (src/content/gothway_contracts.rb): enemies "Smuggler" / "Smuggler Chief",
+# troops "PH: Smuggler" / "PH: Smuggler Chief", key item "Smuggler's Ledger".
 #   bash tools/datatool.sh tools/data/make_privateers_hold.rb
 #
 # Route: wake in the wreck cove (intro, name, class pick) -> sea chest (a weapon
@@ -16,12 +19,14 @@ MAP_NAME  = "Privateer's Hold"
 TOWN_NAME = "Gothway Garden"
 TOWN_SPOT = [5, 18, 6]             # inside the west gate, facing east (make_gothway.rb ARRIVAL)
 QUEST     = '"ph_escape"'
+TEMPLE_NAME = "Gothway Temple of Arkay"   # losing a contract fight: wake there (make_gothway.rb)
+SMUGGLERS = ["fg_smugglers", 403]         # contract key and switch (docs/ids.md)
 
 # Legend
 #   #  rock / wall (tops and faces are worked out from the floor around them)
 #   .  cave floor       ,  hold floor (cobblestones)      ~  sea water
 #   b  barrel  c  crate  x  bones  w  wreckage            (decor on the floor)
-#   Upper case: events, see EVENTS below. Rows are padded with # (or ~ after water).
+#   Upper case: events (V W K: smugglers, Fighters Guild contract "fg_smugglers"). Rows are padded with # (or ~ after water).
 PLAN = <<'END'.split("\n")
 #
 #
@@ -29,7 +34,7 @@ PLAN = <<'END'.split("\n")
 ######################,,,,,,,,,,,
 #####################,,,,,E,,,,,,,
 #####################,b,,,,,,,,,c,
-#####################,,,,,,,,,,,,,
+#####################,,,,,,,,,V,,,
 ######################,,,,,,,,,,,
 ###########################,
 ###########################,
@@ -40,7 +45,7 @@ PLAN = <<'END'.split("\n")
 #####,,,,,,,,,,,,#########,,,########,,,,,,,,,
 #####,cc,,,,B,,b,########,,,,,#######,,,,,,,,,,
 #####,F,,,,,,,,M,#######,,,,,,,######,,cc,,H,,,
-#####,,,,,,,,,,,,#######,,,,,,,,#####,,,,,,,,,,
+#####,,,,,,,,,,,,#######,,,,W,,,#####,,,,,,,,,,
 ######,,,,,,,,,,########,,,,,,,,,,,,,,,,b,,,,,,
 ##########,,############,,,,,,,,,,,,,,,,,,U,,,,
 ##########,#############,,,,,,,,,#####,,,,,,,,
@@ -62,7 +67,7 @@ PLAN = <<'END'.split("\n")
 ############.##########.....
 ############.#########.......
 #########..........##.........
-########....w...........w....
+########....w.......K...w....
 #######....b.....S..........~~
 ######...w.....x.....C....~~~~~
 #####~~~~.............~~~~~~~~~~
@@ -90,14 +95,9 @@ troops = load_data("Data/Troops.rvdata2")
 enemies = load_data("Data/Enemies.rvdata2")
 backup_once(["Data/Items.rvdata2", "Data/Troops.rvdata2", "Data/System.rvdata2",
              "Data/MapInfos.rvdata2", "Data/Map003.rvdata2"], "before-privateers-hold")
+backup_once(["Data/Items.rvdata2", "Data/Troops.rvdata2", "Data/Enemies.rvdata2", "Data/Map003.rvdata2"], "before-smugglers")
 
-def slot_for(list, name)
-  i = (1...list.size).find { |k| list[k] && list[k].name == name } ||
-      (1...list.size).find { |k| list[k].nil? || list[k].name.empty? } || list.size
-  i
-end
-
-key_id = slot_for(items, "Captain's Key")
+key_id = db_slot(items, "Captain's Key")
 key = items[key_id] || RPG::Item.new
 key.id, key.name = key_id, "Captain's Key"
 key.icon_index = 242
@@ -107,24 +107,46 @@ key.price, key.consumable, key.occasion = 0, false, 3
 items[key_id] = key
 potion_id = (1...items.size).find { |k| items[k] && items[k].name == "Potion of Minor Health" } or raise "no Potion of Minor Health"
 
-tpl = troops[13] && troops[13].members[0]      # position of a lone front-view enemy
-troop_ids = {}
-[["PH: Rat", "Rat"], ["PH: Giant Bat", "Giant Bat"], ["PH: Imp", "Imp"]].each do |tname, ename|
-  eid = (25...enemies.size).find { |k| enemies[k] && enemies[k].name == ename } or raise "no enemy #{ename}"
-  id = slot_for(troops, tname)
-  id = troops.size if id <= 25 && !(troops[id] && troops[id].name == tname)   # keep 1-25 for the tier troops
-  t = RPG::Troop.new
-  t.id, t.name = id, tname
-  m = RPG::Troop::Member.new
-  m.enemy_id = eid
-  m.x, m.y = tpl ? [tpl.x, tpl.y] : [272, 252]
-  t.members = [m]
-  troops[id] = t
-  troop_ids[ename] = id
+ledger_id = db_slot(items, "Smuggler's Ledger")
+ledger = items[ledger_id] || RPG::Item.new
+ledger.id, ledger.name = ledger_id, "Smuggler's Ledger"
+ledger.icon_index = 229
+ledger.description = "A smuggler chief's ledger: cargoes, dates and names."
+ledger.itype_id = 2
+ledger.price, ledger.consumable, ledger.occasion = 0, false, 3
+items[ledger_id] = ledger
+
+# Smugglers are human enemies (<df_class>): they fight at the player's level, with
+# that career's HP per level and attributes (combat.rb). One cutlass attack each.
+[["Smuggler", "Burglar", "1-6", "Thief_m", 15], ["Smuggler Chief", "Rogue", "2-8", "Warrior_m", 40]].each do |name, career, dmg, battler, gold|
+  id = (25...enemies.size).find { |k| enemies[k] && enemies[k].name == name } ||
+       (66...enemies.size).find { |k| enemies[k].nil? || enemies[k].name.empty? } || enemies.size
+  e = enemies[id] || RPG::Enemy.new
+  e.id, e.name = id, name
+  e.battler_name, e.battler_hue = battler, 0
+  e.params = [20, 0, 50, 50, 40, 40, 50, 50]
+  e.exp, e.gold = 0, gold
+  e.drop_items = Array.new(3) { RPG::Enemy::DropItem.new }
+  a = RPG::Enemy::Action.new
+  a.skill_id, a.rating = 1, 5
+  e.actions = [a]
+  f = RPG::BaseItem::Feature
+  e.features = [f.new(22, 0, 0.95), f.new(22, 1, 0.05), f.new(31, 1, 0)]
+  e.note = "<df_class: #{career}>
+<df_damage: #{dmg}>
+Smuggler in Privateer's Hold (make_privateers_hold.rb)."
+  enemies[id] = e
 end
+
+troop_ids = {}
+[["PH: Rat", "Rat"], ["PH: Giant Bat", "Giant Bat"], ["PH: Imp", "Imp"],
+ ["PH: Smuggler", "Smuggler"], ["PH: Smuggler Chief", "Smuggler Chief"]].each do |tname, ename|
+  troop_ids[ename] = solo_troop(troops, enemies, tname, ename)
+end
+save_data(enemies, "Data/Enemies.rvdata2")
 save_data(items, "Data/Items.rvdata2")
 save_data(troops, "Data/Troops.rvdata2")
-L.log("item #{key_id} #{key.name}; troops #{troop_ids.inspect}")
+L.log("items #{key_id} #{key.name}, #{ledger_id} #{ledger.name}; troops #{troop_ids.inspect}")
 
 #--- tiles ------------------------------------------------------------------------
 map = RPG::Map.new(W, H)
@@ -358,10 +380,41 @@ add.call("Exit stairs", "E", :priority => 0, :trigger => 1) do |e|
   e.choices(["Climb out", "Not yet"]) do |i|
     next unless i == 0
     e.script("DF.quest_done(#{QUEST}, \"Climbed out of the hold into daylight.\")")
+    e.script("DF::MainQuest.advance(:hold_escaped)")
     e.text("You climb into grey daylight and salt wind.", "A walled town stands a short walk inland.")
     e.transfer(town_id, TOWN_SPOT[0], TOWN_SPOT[1], TOWN_SPOT[2], 0)
   end
 end
+
+#--- Fighters Guild contract: smugglers (hidden until the contract is taken) --------
+temple_id = infos.keys.find { |k| infos[k].name == TEMPLE_NAME } or raise "no map #{TEMPLE_NAME} (run make_gothway.rb first)"
+temple = load_data(sprintf("Data/Map%03d.rvdata2", temple_id))
+texit = temple.events.values.find { |e| e.name == "GG: Exit" } or raise "temple has no exit"
+wake_in_temple = lambda do |el|
+  el.recover_all
+  el.text("A cudgel across the skull, and the world goes out.")
+  el.text("You wake in the Temple of Arkay, bandaged and",
+          "sore. Fishermen found you on the shingle and",
+          "carried you up the road.")
+  el.transfer(temple_id, texit.x, texit.y - 2, 8, 0)
+end
+smuggler = lambda do |name, letter, troop, char, index, opts = {}|
+  raise "no #{letter} in the plan" unless pos[letter]
+  x, y = pos[letter]
+  e = contract_enemy(events.size + 1, "PH: #{name}", x, y,
+                     { :key => SMUGGLERS[0], :switch => SMUGGLERS[1], :troop => troop, :char => char, :index => index,
+                       :lose => wake_in_temple }.merge(opts))
+  events << e
+  e
+end
+smuggler.call("Smuggler (stair hall)", "V", troop_ids["Smuggler"], "Evil", 0)
+smuggler.call("Smuggler (hub)", "W", troop_ids["Smuggler"], "Evil", 0)
+smuggler.call("Smuggler Chief (cove)", "K", troop_ids["Smuggler Chief"], "Evil", 1,
+  :win => lambda { |el|
+    el.se("Item1")
+    el.item(ledger_id, 1)
+    el.text("The chief drops a fat, oilskin-wrapped book.", "You take the Smuggler's Ledger.")
+  })
 
 map.events = {}
 events.each { |e| map.events[e.id] = e }
