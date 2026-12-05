@@ -23,6 +23,7 @@ systems/quests.rb
 systems/contracts.rb
 systems/main_quest.rb
 systems/character.rb
+systems/title.rb
 
 # --- Content (handmade quests and places) ---
 content/gothway_contracts.rb

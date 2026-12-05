@@ -174,7 +174,7 @@ Real content, final-ish quality.
 - [x] First main-quest beat: letter delivered on arriving in Gothway Garden, Lady Brisienna in the inn gives the briefing (`make_gothway.rb`, `content/main_quest.rb`)
 - [ ] Save/load, menus, title screen
   - [x] Character sheet in the menu (attributes, 35 skills, level progress, guilds) and the Journal
-  - [ ] Title screen, save file contents check
+  - [x] Title screen with starfield and gold title (`src/systems/title.rb`), save file contents via Yanfly Save Engine
 - [ ] **Playtest with 2–3 people** and write down where they got lost or bored
 
 **Exit test:** 45–90 minutes of play that testers say they'd keep playing.
