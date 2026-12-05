@@ -11,3 +11,6 @@ backups/
 # Encrypted release archives / build output
 *.rgss3a
 Release/
+
+# Python bytecode
+__pycache__/

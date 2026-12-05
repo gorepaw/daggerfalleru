@@ -44,6 +44,15 @@ backs up to `backups/`).
 bash tools/datatool.sh tools/data/make_classes.rb
 ```
 
+## tools/bake_monsters.py
+Regenerates `src/data/df_monsters.rb` from `MONSTER.BSA` plus Daggerfall Unity's `EnemyBasics.cs`
+(download it once). `tools/data/make_monsters.rb` then writes enemies 25–65 and troops 11–25.
+
+```
+python -X utf8 tools/bake_monsters.py "<...>/ARENA2" path/to/EnemyBasics.cs
+bash tools/datatool.sh tools/data/make_monsters.rb
+```
+
 ## tools/bake_careers.py
 Regenerates `src/data/df_careers.rb` (the 18 Daggerfall careers: skills, HP per level,
 advancement multiplier, attributes) from `CLASS*.CFG` in your Daggerfall install.
@@ -65,7 +74,8 @@ python -X utf8 tools/bake_careers.py "C:/Program Files (x86)/Steam/steamapps/com
 ```
 touch logs/autotest.flag && ./Game.exe test; cat logs/autotest.log; rm logs/autotest.flag
 ```
-Or run `tools/autotest.sh`. It also runs the calendar self-test (`src/dev/calendar_test.rb`)
+Or run `tools/autotest.sh [troop ids]` (default `1 11 14`: troop 1 must be won, the others must finish).
+Test runs are silent. The log also has `sample:` lines with hit chance and damage numbers. It also runs the calendar self-test (`src/dev/calendar_test.rb`)
 and the skill test (`src/dev/skills_test.rb`), and fails on any `CALENDAR FAIL` / `SKILLS FAIL` line. Keep the game window focused while it runs: RGSS pauses
 when the window loses focus, which shows up as a timeout.
 

@@ -78,7 +78,27 @@ Record each system decision here with the date, so the spec stays the source of 
     Fire/Frost/Shock/Magic → Fire/Ice/Lightning/Arcane elements; Poison/Paralysis → states 2/7.
     Disease has no state yet (note tag).
 
+- **2026-12-04 — Combat uses Daggerfall's formulas** (`src/systems/combat.rb`; full rules in its header).
+  Applies to every physical HP-damage skill; the skill's formula box is ignored (`<df_damage_mult: x>` scales).
+  Magic and items keep VX Ace formulas for now.
+  - To hit = weapon skill + target armor at a random body part + LUC/AGI differences/10 − target Dodging/4
+    + Critical Strike bonus + expert level + material×10 + 40 vs monsters − 50, clamped 3–97%.
+  - Damage = weapon dice + (STR−50)/5 + material + expert bonus; monsters roll 1–3 attacks at 50% each.
+    Weapons below a monster's minimum material (silver for ghosts, etc.) do 0. VX guard/PDR still apply.
+  - Actor armor: 100 per body part minus 5 × armor value; helm = head, body armor = arms/chest/legs/feet,
+    shields by type. Dice/material/armor come from item names (`Iron Longsword`), overridable by note tags.
+    Equipment ATK/DEF/AGI params don't affect physical combat; STR/LUC come from the class's base params.
+  - Enemies: `<df_monster: Name>` (41 Daggerfall monsters in `src/data/df_monsters.rb`, baked by
+    `tools/bake_monsters.py` from MONSTER.BSA + Daggerfall Unity's EnemyBasics.cs), `<df_class: Name>`
+    (human enemy at the leader's level), or untagged (derived from params: damage 1..ATK/4, armor 60−DEF).
+  - Database: Daggerfall monsters in enemy slots 25–65 (RTP battlers as placeholders), tier troops 11–25
+    (T1 lv1–3 … T5 lv16+). Your enemies 1–24 and troops 1–10 are unchanged and use the untagged rules.
+  - Feel at level 1 (iron bow, Archery 19, untagged Advisor class): 18% to hit a Rat, 3–15 damage; a Rat
+    lands ~1 damage per attack. Two rats took 74 turns; two Orcs won. That is Daggerfall's early game.
+
 ## Open
+- Monster special attacks (poison/disease/paralysis on hit), monster spells, human enemy equipment
+- Daggerfall's spell/magic formulas (magic skills still use VX Ace formulas)
 - Holidays (FALL.EXE has a holiday name table next to the month names; pull it when needed)
 - Real shop hours per building type
 - Damage formulas and economy targets

@@ -12,7 +12,8 @@ module DF
   module AutoTest
     FLAG     = "logs/autotest.flag"
     LOG      = "logs/autotest.log"
-    TROOP_ID = 1
+    # Troop to fight: the flag file's first line if it's a number, else 1.
+    TROOP_ID = (File.read(FLAG).to_i rescue 0).nonzero? || 1
 
     def self.enabled?; File.exist?(FLAG); end
 
@@ -34,6 +35,42 @@ end
 if DF::AutoTest.enabled?
   File.open(DF::AutoTest::LOG, "w") { |f| f.puts("Daggerfalleru auto battle test") }
 
+  # Silent test runs: no music, sound effects or jingles.
+  module Audio
+    class << self
+      [:bgm_play, :bgs_play, :me_play, :se_play].each do |m|
+        define_method(m) { |*args| }
+      end
+    end
+  end
+
+  # Watchdog: if frames stop advancing, say whether the game is stuck inside
+  # Graphics.update (window lost focus, RGSS pauses) or in Ruby code (a hang).
+  module Graphics
+    class << self
+      attr_accessor :df_frames, :df_in_update
+      alias df_autotest_update update
+      def update
+        @df_in_update = true
+        df_autotest_update
+        @df_in_update = false
+        @df_frames = (@df_frames || 0) + 1
+      end
+    end
+  end
+  Thread.new do
+    last = -1
+    loop do
+      sleep 10
+      f = Graphics.df_frames || 0
+      if f == last
+        where = Graphics.df_in_update ? "inside Graphics.update (window unfocused?)" : "in Ruby code (hang?)"
+        DF::AutoTest.log("WATCHDOG: no frames for 10s, stuck #{where}")
+      end
+      last = f
+    end
+  end
+
   # Replaces the title screen as the first scene.
   class Scene_AutoTest < Scene_Base
     def start
@@ -43,6 +80,7 @@ if DF::AutoTest.enabled?
         DF::CalendarTest.run[1].each { |l| DF::AutoTest.log(l) }
       end
       DF::SkillsTest.run.each { |l| DF::AutoTest.log(l) } if defined?(DF::SkillsTest)
+      DF::CombatTest.run.each { |l| DF::AutoTest.log(l) } if defined?(DF::CombatTest)
       names = $game_party.members.map { |a| a.name }
       DF::AutoTest.log("party: #{names.inspect}")
       DF::AutoTest.log("troop #{DF::AutoTest::TROOP_ID}: #{$data_troops[DF::AutoTest::TROOP_ID].name}")

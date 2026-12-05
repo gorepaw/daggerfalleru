@@ -48,7 +48,10 @@ def flags(value, table):
 
 
 def parse(path):
-    d = open(path, "rb").read()
+    return parse_bytes(open(path, "rb").read())
+
+
+def parse_bytes(d):
     name = d[28:44].split(b"\0")[0].decode("latin1")
     hp = struct.unpack_from("<H", d, 52)[0]
     adv = struct.unpack_from("<I", d, 54)[0]

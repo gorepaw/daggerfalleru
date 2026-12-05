@@ -158,7 +158,7 @@ Built on throwaway test maps. Ugly is fine.
 - [x] **Calendar:** time advances while walking, resting and traveling; day/night tint; weekday names; shop hours (`src/systems/calendar.rb`; fast-travel UI comes in Phase 4, real shop hours with towns)
 - [x] **Skill-use progression:** skills gain XP on use, and the character levels up from total skill gains (`src/systems/skills.rb`, Daggerfall's rules)
 - [x] **Premade classes:** all 18 Daggerfall classes in database slots 2–19 (`tools/data/make_classes.rb`)
-- [ ] **Combat tuning:** 10 enemies across tiers, 3 troops per tier, damage formulas that match the spec
+- [x] **Combat tuning:** Daggerfall's to-hit/damage formulas, 41 Daggerfall monsters, 3 troops per tier × 5 tiers (`src/systems/combat.rb`)
 - [ ] **Party:** protagonist plus recruitable companions, with a hireling wage charged per day
 - [ ] **Faction core:** rep variables, rank-up checks, a "talk to guildmaster" flow
 - [ ] **Quest journal:** shows active and finished quests, with deadlines from the calendar
