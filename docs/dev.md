@@ -101,7 +101,7 @@ bash tools/datatool.sh tools/data/make_test_room.rb
 bash tools/roomtest.sh
 ```
 `tools/roomtest.sh` plays the room by itself (`src/dev/room_test.rb`). It picks Warrior, joins the guild, takes and finishes
-the contract, fights, drills, waits 28 days, gets promoted, opens the journal and opens the character sheet and walks out. It ends with
+the contract, fights, drills, waits 28 days, gets promoted, opens the journal and the character sheet, and walks out. It ends with
 `ROOM PASS`. Screenshots go to `logs/room_*.png` (`DF::Shot.save(path)` in `src/dev/screenshot.rb`
 works anywhere).
 
