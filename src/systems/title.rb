@@ -135,8 +135,7 @@ class Scene_Title < Scene_Base
   def command_new_game
     DataManager.setup_new_game
     close_command_window
-    $game_map.autoplay
-    SceneManager.goto(Scene_Map)
+    SceneManager.goto(Scene_DFCharGen)
   end
 
   def command_continue

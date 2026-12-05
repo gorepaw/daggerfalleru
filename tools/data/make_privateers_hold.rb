@@ -263,10 +263,6 @@ intro = add.call("Intro", "S", :priority => 0, :trigger => 3) do |e|
   e.se("Thunder3", 70)
   e.text("The storm caught your ship two days from port.", "By nightfall the mast was gone.")
   e.text("Then the hull struck rock, and the sea pulled", "you under.")
-  e.text("...You remember your name, at least.")
-  e.name_input(1, 16)
-  e.text("And what you were trained for.")
-  e.script("df_choose_class")
   e.se("Water1", 70)
   e.tint(0, 0, 0, 0, 60)
   e.text("You wake on wet stone, coughing up seawater.",
