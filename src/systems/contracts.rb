@@ -76,6 +76,7 @@ module DF
                      :text => c[:text], :done_rep => c[:done_rep], :fail_rep => c[:fail_rep],
                      :switch => c[:switch], :restart => true)
       DF.quest_set_stage(c[:key], kills)
+      DF::QuestGen.on_accept(c) if c[:qgen] && defined?(DF::QuestGen)
     end
 
     # A target beaten. Returns the kills so far.
@@ -108,6 +109,10 @@ class Game_Interpreter
       return df_say(sprintf(m[:holding], c[:title], due))
     end
     c, rank_ok = DF::Contracts.next_open(g)
+    unless c
+      DF::QuestGen.maybe_generate(g) if defined?(DF::QuestGen)
+      c, rank_ok = DF::Contracts.next_open(g)
+    end
     return df_say(m[:bare]) unless c
     unless rank_ok
       return df_say(sprintf(m[:need_rank], DF::Factions.title(g, c[:rank]), DF::Factions.title(g)))

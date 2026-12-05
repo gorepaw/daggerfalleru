@@ -48,8 +48,8 @@ Priority: **P0** = slice, **P1** = Region 1, **P2** = full game, **P3** = stretc
 | Factions and ranks | Guilds, temples, knightly orders, noble courts. Rep from −100 to +100, ranks unlock services and quests | Variables plus faction script and common events | P0 (1 guild), P1 (all) |
 | Procedural quests | Guild quest boards build quests from templates (fetch, slay, escort, rescue, deliver) with random target, location, reward and deadline | Quest generator script plus a journal | P1 |
 | Dialogue "ask about" | NPCs answer topics: directions, rumors, people, work | Custom topic menu (script) or choice-list common events | P1 |
-| Enormous dungeons | **Hand-built** main-quest dungeons. Guild-quest dungeons draw from a **pool of reusable maps** with randomized enemies, loot and target placement | Map pool plus event randomizer. Room-chunk stitching later | P0 (handmade), P1 (pool), P3 (stitching) |
-| Travel | Walkable overworld per region plus a fast-travel map between discovered places. Fast travel costs days and gold and can be ambushed | World map plus a fast-travel scene | P1 |
+| Enormous dungeons | **Hand-built** main-quest dungeons. Guild quests reuse existing dungeons with pre-placed quest spots that the generator activates | Quest spot events plus the quest generator | P0 (handmade), P1 (quest spots), P3 (room-chunk stitching) |
+| Travel | Walkable overworld per region (320×160 tiles). Each step costs time based on climate. No fast travel — the overworld IS the travel system | World map with climate-based time per step | P0 (done) |
 | Calendar and time | Day/night, 12 months, holidays, shop hours, quest deadlines | Time script plus screen tint | P0 (basic), P1 (full) |
 | Spellmaking | Combine effect, element, power and target into custom spells | Custom scene that creates skills at runtime | P2 |
 | Enchanting / item crafting | Add properties to gear (unique per item) | Instance-items script plus custom scene | P2 |
@@ -101,7 +101,7 @@ Pick a small, compatible set and **read each script's terms of use** (some forbi
 | Message improvements | Yanfly Ace Message System |
 
 Custom scripts we write ourselves: **skill-use progression, class builder, factions, quest generator,
-calendar, fast travel, dialogue topics, dungeon randomizer, spellmaker.**
+calendar, dialogue topics, spellmaker.**
 
 ### 3.3 ID reservations (keeps events sane at scale)
 Reserve ranges now and record them in `docs/ids.md`:
@@ -181,11 +181,9 @@ Real content, final-ish quality.
 
 ### Phase 4: Content-generating systems (L)
 These multiply content, so they matter most for a game like this.
-- [ ] **Quest generator:** templates × targets × locations × rewards, deadlines, failure states, rep effects
-- [ ] **Dungeon pool:** 6–10 reusable dungeon maps with randomized spawns, loot and quest-target spots
+- [ ] **Quest generator:** templates × targets × dungeon quest spots × rewards, deadlines, failure states, rep effects. Generated quests reuse existing dungeons (hold, crypt, future main-quest dungeons) with pre-placed quest spots — no separate dungeon pool
 - [ ] **Dialogue topics:** directions to known places, rumors pulled from active world state, "any work?"
 - [ ] **Crime:** stealing from shops/houses, guards, bounty, pay or jail, regional legal rep
-- [ ] **Fast travel:** discovered-locations map, travel cost in days and gold, ambush chance
 - [ ] **Shops and economy pass:** prices per town, buy/sell ratios that match faction standing
 
 **Exit test:** you can play 2 hours of generated guild work in the slice town without seeing obvious repeats or soft-locks.

@@ -27,6 +27,10 @@ so events and scripts never collide. Scripts should read IDs from constants
 | 401 | FG contract "Rats in the Store Cellar" active (shows the cellar rats) | `content/gothway_contracts.rb`, `make_gothway.rb` |
 | 402 | FG contract "An Orc in the Orchard" active (shows the orc) | `content/gothway_contracts.rb`, `make_gothway.rb` |
 | 403 | FG contract "Smugglers in the Hold" active (shows the smugglers) | `content/gothway_contracts.rb`, `make_privateers_hold.rb` |
+| 404 | Quest spot "QS: Hold vermin" (Privateer's Hold, rats) | `content/quest_spots.rb`, `make_quest_spots.rb` |
+| 405 | Quest spot "QS: Hold bat" (Privateer's Hold, giant bat) | `content/quest_spots.rb`, `make_quest_spots.rb` |
+| 406 | Quest spot "QS: Crypt skeleton" (Barrowmere Crypt, skeletal warrior) | `content/quest_spots.rb`, `make_quest_spots.rb` |
+| 407 | Quest spot "QS: Crypt undead" (Barrowmere Crypt, zombie) | `content/quest_spots.rb`, `make_quest_spots.rb` |
 
 ### Variables
 Calendar variables are **read-only mirrors** of `DF.cal`. Change time with

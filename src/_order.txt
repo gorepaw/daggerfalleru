@@ -21,6 +21,7 @@ systems/party.rb
 systems/factions.rb
 systems/quests.rb
 systems/contracts.rb
+systems/quest_gen.rb
 systems/main_quest.rb
 systems/character.rb
 systems/chargen.rb
@@ -28,6 +29,7 @@ systems/title.rb
 
 # --- Content (handmade quests and places) ---
 content/gothway_contracts.rb
+content/quest_spots.rb
 content/main_quest.rb
 
 # --- Dev ---
