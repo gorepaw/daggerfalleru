@@ -170,7 +170,7 @@ Real content, final-ish quality.
   - [x] Guild contract board
   - [ ] Real travel on the east road (Phase 4)
 - [x] One guild with 3 handmade quests and 2 ranks: Fighters Guild contracts (`src/content/gothway_contracts.rb`): store cellar rats, orchard orc, and smugglers in the hold at Journeyman; automated walkthrough `tools/guildtest.sh`
-- [ ] One side dungeon
+- [x] One side dungeon: Barrowmere Crypt east of the orchard (`tools/data/make_barrowmere.rb`), skeletal warriors + zombie, loot chests, defeat → Temple of Arkay
 - [x] First main-quest beat: letter delivered on arriving in Gothway Garden, Lady Brisienna in the inn gives the briefing (`make_gothway.rb`, `content/main_quest.rb`)
 - [ ] Save/load, menus, title screen
   - [x] Character sheet in the menu (attributes, 35 skills, level progress, guilds) and the Journal

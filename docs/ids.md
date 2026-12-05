@@ -58,6 +58,7 @@ Generators find these by name, so reruns reuse the same slot. Don't rename them 
 | Enemies | 66–67 | Smuggler (`<df_class: Burglar>`), Smuggler Chief (`<df_class: Rogue>`) | `tools/data/make_privateers_hold.rb` |
 | Troops | 29–30 | GG: Rat, GG: Orc | `tools/data/make_gothway.rb` |
 | Troops | 31–32 | PH: Smuggler, PH: Smuggler Chief | `tools/data/make_privateers_hold.rb` |
+| Troops | 33–34 | BM: Skeletal Warrior, BM: Zombie | `tools/data/make_barrowmere.rb` |
 
 The hold's events track their state with self switches (and the key item), so they use no global switches or variables.
 Contract switches (401–403) are turned on and off by the quest system (`:switch` in `DF.quest_start`); don't set them in events.
