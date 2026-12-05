@@ -16,6 +16,7 @@ systems/skills.rb
 
 # --- Dev ---
 dev/error_log.rb
+dev/data_tool.rb
 dev/boot_check.rb
 dev/calendar_test.rb
 dev/skills_test.rb
