@@ -14,7 +14,7 @@ eval(File.open("tools/data/map_lib.rb", "r:UTF-8") { |f| f.read }, TOPLEVEL_BIND
 L = DF::DataTool
 MAP_NAME  = "Privateer's Hold"
 TOWN_NAME = "Gothway Garden"
-TOWN_SPOT = [15, 28, 6]            # outside the west gate, facing east
+TOWN_SPOT = [5, 18, 6]             # inside the west gate, facing east (make_gothway.rb ARRIVAL)
 QUEST     = '"ph_escape"'
 
 # Legend
@@ -126,60 +126,6 @@ save_data(items, "Data/Items.rvdata2")
 save_data(troops, "Data/Troops.rvdata2")
 L.log("item #{key_id} #{key.name}; troops #{troop_ids.inspect}")
 
-#--- plan -> cells ----------------------------------------------------------------
-grid = PLAN.map do |row|
-  pad = row[-1, 1] == "~" ? "~" : "#"
-  (row + pad * W)[0, W].chars.to_a
-end
-raise "plan has #{grid.size} rows" unless grid.size == H
-FLOOR_CH = { "." => :cave, "," => :hold }
-# Floor kind under a decor or event letter: most of its floor neighbours.
-floor_at = Array.new(H) { Array.new(W) }
-H.times do |y|
-  W.times do |x|
-    ch = grid[y][x]
-    floor_at[y][x] = if FLOOR_CH[ch] then FLOOR_CH[ch]
-                     elsif ch == "E" then :hold
-                     elsif ch =~ /[A-Zbcxw]/
-                       n = [[1, 0], [-1, 0], [0, 1], [0, -1]].map { |dx, dy| FLOOR_CH[(grid[y + dy] || [])[x + dx]] }.compact
-                       n.count(:hold) > n.count(:cave) ? :hold : :cave
-                     end
-  end
-end
-open_at  = lambda { |x, y| x >= 0 && y >= 0 && x < W && y < H && (floor_at[y][x] || grid[y][x] == "~") }
-water_at = lambda { |x, y| x < 0 || y < 0 || x >= W || y >= H ? true : grid[y][x] == "~" }
-
-# Wall style of each rock cell: the nearest open cell's (water counts as cave).
-style = Array.new(H) { Array.new(W) }
-queue = []
-H.times { |y| W.times { |x| if open_at.call(x, y) then style[y][x] = floor_at[y][x] || :cave; queue << [x, y]; end } }
-until queue.empty?
-  x, y = queue.shift
-  [[1, 0], [-1, 0], [0, 1], [0, -1]].each do |dx, dy|
-    nx, ny = x + dx, y + dy
-    next if nx < 0 || ny < 0 || nx >= W || ny >= H || style[ny][nx]
-    style[ny][nx] = style[y][x]
-    queue << [nx, ny]
-  end
-end
-
-# Wall faces: rock directly above open ground, 1 tile tall in the cave, 2 in the hold.
-face = Array.new(H) { Array.new(W, false) }
-H.times do |y|
-  W.times do |x|
-    next if open_at.call(x, y)
-    face[y][x] = style[y + 1][x] || :cave if open_at.call(x, y + 1)
-  end
-end
-# Upper row of the 2-tall hold faces (bottom-up, so the row below is final).
-(H - 1).downto(0) do |y|
-  W.times do |x|
-    next if open_at.call(x, y) || face[y][x]
-    face[y][x] = :hold if y + 2 < H && face[y + 1][x] == :hold && open_at.call(x, y + 2)
-  end
-end
-top_at = lambda { |x, y| x < 0 || y < 0 || x >= W || y >= H || (!open_at.call(x, y) && !face[y][x]) }
-
 #--- tiles ------------------------------------------------------------------------
 map = RPG::Map.new(W, H)
 map.tileset_id = 4
@@ -192,25 +138,10 @@ map.bgs = RPG::BGS.new("Drips", 60, 100)
 map.specify_battleback = true
 map.battleback1_name = "RockCave1"
 map.battleback2_name = "RockCave"
-H.times do |y|
-  W.times do |x|
-    ch = grid[y][x]
-    map.data[x, y, 0] =
-      if ch == "~"
-        autotile_id(WATER, floor_shape(lambda { |dx, dy| water_at.call(x + dx, y + dy) }))
-      elsif ch == "E" then STAIRS
-      elsif floor_at[y][x] then floor_at[y][x] == :hold ? HOLD_FLOOR : CAVE_FLOOR
-      elsif face[y][x]
-        same = lambda { |dx, dy| xx, yy = x + dx, y + dy; xx >= 0 && yy >= 0 && xx < W && yy < H && face[yy][xx] }
-        autotile_id(WALLS[face[y][x]][1], wall_shape(same))
-      else
-        autotile_id(WALLS[style[y][x]][0], floor_shape(lambda { |dx, dy| top_at.call(x + dx, y + dy) }))
-      end
-    map.data[x, y, 2] = DECOR[ch] if DECOR[ch]
-  end
-end
-pos = {}
-H.times { |y| W.times { |x| pos[grid[y][x]] = [x, y] if grid[y][x] =~ /[A-Z]/ } }
+raise "plan has #{PLAN.size} rows" unless PLAN.size == H
+plan = paint_plan(map, PLAN, :floors => { "." => [CAVE_FLOOR, :cave], "," => [HOLD_FLOOR, :hold], "E" => [STAIRS, :hold] },
+                             :water => { "~" => [WATER, :cave] }, :walls => WALLS, :decor => DECOR)
+pos = plan[:pos]
 bx, by = pos["B"]; map.data[bx, by - 1, 2] = BED[0]; map.data[bx, by, 2] = BED[1]
 map.data[pos["M"][0], pos["M"][1], 2] = TABLE
 map.data[pos["P"][0], pos["P"][1], 2] = BONES
@@ -436,25 +367,8 @@ map.events = {}
 events.each { |e| map.events[e.id] = e }
 
 #--- checks: every event reachable from the start --------------------------------
-flags = load_data("Data/Tilesets.rvdata2")[map.tileset_id].flags
 fights = events.select { |e| e.pages[0].trigger == 2 }.map { |e| [e.x, e.y] }
-furniture = [[bx, by - 1]]
-blocking = events.select { |e| e.pages[0].priority_type == 1 }.map { |e| [e.x, e.y] } - fights - [pos["G"]]
-seen = reachable_from(map, flags, sx, sy, lambda { |x, y| blocking.include?([x, y]) })
-problems = []
-events.each do |e|
-  spots = [[e.x, e.y]] + [[1, 0], [-1, 0], [0, 1], [0, -1]].map { |dx, dy| [e.x + dx, e.y + dy] }
-  spots = [[e.x, e.y]] if e.pages[0].priority_type == 0 && e.pages[0].trigger != 0
-  problems << "#{e.name} at (#{e.x},#{e.y}) unreachable" unless spots.any? { |s| seen[s] }
-end
-floor_total = 0
-walk_floor = lambda { |x, y| floor_at[y][x] && !blocking.include?([x, y]) && !DECOR[grid[y][x]] && !furniture.include?([x, y]) }
-H.times { |y| W.times { |x| floor_total += 1 if walk_floor.call(x, y) } }
-unseen = []
-H.times { |y| W.times { |x| unseen << [x, y] if walk_floor.call(x, y) && !seen[[x, y]] } }
-problems << "#{unseen.size} floor tiles unreachable: #{unseen.first(8).inspect}" unless unseen.empty?
-leaks = seen.keys.reject { |x, y| floor_at[y][x] }
-problems << "player can walk onto walls/water at #{leaks.first(8).inspect}" unless leaks.empty?
+problems = check_plan(map, plan, events, [sx, sy], fights + [pos["G"]], [[bx, by - 1]])
 town = load_data(sprintf("Data/Map%03d.rvdata2", town_id))
 tflags = load_data("Data/Tilesets.rvdata2")[town.tileset_id].flags
 tx, ty = TOWN_SPOT
@@ -465,6 +379,6 @@ save_data(map, sprintf("Data/Map%03d.rvdata2", hold_id))
 sys = load_data("Data/System.rvdata2")
 sys.start_map_id, sys.start_x, sys.start_y = hold_id, sx, sy
 save_data(sys, "Data/System.rvdata2")
-L.log("hold: map #{hold_id} #{W}x#{H}, #{events.size} events, #{floor_total} floor tiles, all reachable")
+L.log("hold: map #{hold_id} #{W}x#{H}, #{events.size} events, all reachable")
 L.log("new game starts at (#{sx},#{sy}); exit leads to #{TOWN_NAME} (map #{town_id}) #{TOWN_SPOT.inspect}")
 L.log("backups in backups/*.before-privateers-hold.rvdata2")

@@ -51,6 +51,7 @@ Generators find these by name, so reruns reuse the same slot. Don't rename them 
 | Troops | 26–28 | PH: Rat, PH: Giant Bat, PH: Imp | `tools/data/make_privateers_hold.rb` |
 
 The hold's events track their state with self switches (and the key item), so they use no global switches or variables.
+Gothway Garden (`tools/data/make_gothway.rb`) makes no database entries and uses no switches or variables either.
 
 Faction mirrors are **read-only** too: use `DF.change_rep(id, n)` and `df_guildmaster(id)`.
 Every other faction's rep lives only in the script (`DF.rep(id)` in a conditional branch).

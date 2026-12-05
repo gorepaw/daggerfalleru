@@ -35,6 +35,8 @@ dev/faction_test.rb
 dev/quest_test.rb
 dev/character_test.rb
 dev/room_test.rb
+dev/route_test.rb
 dev/hold_test.rb
+dev/town_test.rb
 dev/walk_test.rb
 dev/autotest.rb

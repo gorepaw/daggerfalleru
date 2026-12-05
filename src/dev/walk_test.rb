@@ -1,8 +1,8 @@
 #==============================================================================
 # ** Walkthrough test hooks (dev only)
 #------------------------------------------------------------------------------
-#  Shared by the scripted walkthroughs: room_test.rb (flag "room") and
-#  hold_test.rb (flag "hold"). Only active when logs/autotest.flag holds one of
+#  Shared by the scripted walkthroughs: room_test.rb (flag "room"),
+#  hold_test.rb (flag "hold") and town_test.rb (flag "town"). Only active when logs/autotest.flag holds one of
 #  those words. The active test module answers choices (next_choice), takes
 #  screenshots (shot), counts battles, decides when to run (flee?, optional)
 #  and runs each Scene_Map frame (update).
@@ -10,7 +10,7 @@
 
 module DF
   module Walk
-    MODES = { "room" => :RoomTest, "hold" => :HoldTest }
+    MODES = { "room" => :RoomTest, "hold" => :HoldTest, "town" => :TownTest }
     MODE = (File.read("logs/autotest.flag").strip rescue nil)
     def self.active?; !!MODES[MODE]; end
     def self.test; DF.const_get(MODES[MODE]); end
@@ -119,6 +119,17 @@ if DF::Walk.active?
       @page.page += 1 if @df_t == 16
       DF::Walk.test.shot("sheet_skills") if @df_t == 30
       return_scene if @df_t == 31
+    end
+  end
+
+  # Shops screenshot themselves, then close.
+  class Scene_Shop
+    alias df_walk_update update
+    def update
+      df_walk_update
+      @df_t = (@df_t || 0) + 1
+      DF::Walk.test.shot("shop") if @df_t == 20
+      return_scene if @df_t == 21
     end
   end
 

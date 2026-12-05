@@ -9,7 +9,7 @@
 eval(File.open("tools/data/map_lib.rb", "r:UTF-8") { |f| f.read }, TOPLEVEL_BINDING, "tools/data/map_lib.rb")
 L = DF::DataTool
 INN_NAME    = "Gothway Inn"
-INN_SPOT    = [8, 14]              # the room's door leads here; the crystal goes next to it
+INN_SPOT    = [5, 10]              # the room's door leads here; the crystal goes next to it
 ROOM_NAME   = "DEV: Test Room"
 PORTAL_NAME = "DEV: Test Room crystal"
 W, H = 20, 13                      # one 640x416 screen
@@ -191,6 +191,7 @@ spot = nil
 (1..6).each do |r|
   cands = []
   (-r..r).each { |dx| (-r..r).each { |dy| cands << [INN_SPOT[0] + dx, INN_SPOT[1] + dy] if [dx.abs, dy.abs].max == r } }
+  cands.reject! { |x, y| x == INN_SPOT[0] && y < INN_SPOT[1] }   # not in the way in from the door
   spot = cands.sort_by { |x, y| (x - INN_SPOT[0]).abs + (y - INN_SPOT[1]).abs }.find { |x, y| open_floor.call(x, y) }
   break if spot
 end
