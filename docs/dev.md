@@ -88,7 +88,7 @@ and the skill test (`src/dev/skills_test.rb`), and fails on any `CALENDAR FAIL` 
 when the window loses focus, which shows up as a timeout.
 
 ## Test room (Phase 2 exit test)
-Map 8 "DEV: Test Room" is a small Fighters Guild hall. It has a guildmaster, a contract clerk with a
+Map 8 "DEV: Test Room" is a small Fighters Guild hall. It has a class registrar (class pick), a guildmaster, a contract clerk with a
 3-day rat contract, a rat nest (battle), a training post (random tier 1 fight, or drill Long Blade for 2
 hours), a bed (rest until dawn / 1 day / 28 days), a notice with your level, rep, rank and guild skills,
 and a clock. To get there, start a new game: the crystal next to the start spot in Gothway Inn warps you in.
@@ -100,8 +100,8 @@ the map by hand. It rebuilds map 8 and the crystal in place.
 bash tools/datatool.sh tools/data/make_test_room.rb
 bash tools/roomtest.sh
 ```
-`tools/roomtest.sh` plays the room by itself (`src/dev/room_test.rb`). It joins the guild, takes and finishes
-the contract, fights, drills, waits 28 days, gets promoted, opens the journal and walks out. It ends with
+`tools/roomtest.sh` plays the room by itself (`src/dev/room_test.rb`). It picks Warrior, joins the guild, takes and finishes
+the contract, fights, drills, waits 28 days, gets promoted, opens the journal and opens the character sheet and walks out. It ends with
 `ROOM PASS`. Screenshots go to `logs/room_*.png` (`DF::Shot.save(path)` in `src/dev/screenshot.rb`
 works anywhere).
 

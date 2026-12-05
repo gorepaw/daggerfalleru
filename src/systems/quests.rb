@@ -234,7 +234,7 @@ class Window_DFQuestDetail < Window_Base
       change_color(system_color)
       draw_text(0, y, contents_width, line_height, DF::Calendar.date_at(when_)); y += line_height
       change_color(normal_color)
-      wrap(text, contents_width).each do |line|
+      df_wrap(text, contents_width).each do |line|
         break if y >= contents_height
         draw_text(0, y, contents_width, line_height, line); y += line_height
       end
@@ -246,23 +246,8 @@ class Window_DFQuestDetail < Window_Base
     lw = text_size(label + " ").width
     draw_text(0, y, lw, line_height, label)
     change_color(normal_color)
-    wrap(text, contents_width - lw).each { |l| draw_text(lw, y, contents_width - lw, line_height, l); y += line_height }
+    df_wrap(text, contents_width - lw).each { |l| draw_text(lw, y, contents_width - lw, line_height, l); y += line_height }
     y
-  end
-
-  def wrap(text, width)
-    lines, cur = [], ""
-    text.to_s.split(" ").each do |w|
-      try = cur.empty? ? w : "#{cur} #{w}"
-      if !cur.empty? && text_size(try).width > width
-        lines << cur
-        cur = w
-      else
-        cur = try
-      end
-    end
-    lines << cur unless cur.empty?
-    lines
   end
 end
 

@@ -16,6 +16,7 @@ module DF
     # [label, event id (nil = screenshot, :journal = open the journal), choices]
     STEPS = [
       [:look,     nil,      []],
+      [:class,    9,        []],
       [:notice,   8,        []],
       [:clerk,    3,        []],
       [:join,     2,        [0]],
@@ -30,6 +31,7 @@ module DF
       [:notice,   8,        []],
       [:clock,    4,        []],
       [:journal,  :journal, []],
+      [:sheet,    :sheet,   []],
       [:exit,     1,        []],
     ]
     NEST_TRIES = 6
@@ -111,6 +113,7 @@ module DF
       case step[1]
       when nil      then shot("map")
       when :journal then SceneManager.call(Scene_DFJournal)
+      when :sheet   then SceneManager.call(Scene_DFCharacter)
       else
         ev = $game_map.events[step[1]]
         return log("ROOM FAIL: event #{step[1]} missing") unless ev
@@ -121,6 +124,7 @@ module DF
     def self.finish
       @done = true
       checks = [
+        ["picked Warrior", $game_party.leader.class.name == "Warrior"],
         ["joined the Fighters Guild", DF.member?(41)],
         ["promoted to rank 1+", DF.guild_rank(41) >= 1],
         ["contract completed", DF.quest_done?(QUEST)],
@@ -176,6 +180,37 @@ if File.exist?("logs/autotest.flag") && (File.read("logs/autotest.flag").strip =
         DF::AutoTest.log("  battle: #{$game_troop.members.map { |e| e.name }.join(', ')}")
         df_room_battle_start
       end
+    end
+  end
+
+  # The class pick shows the list, moves to Warrior, confirms.
+  class Scene_DFClassPick
+    alias df_room_update update
+    def update
+      df_room_update
+      @df_t = (@df_t || 0) + 1
+      case @df_t
+      when 15 then DF::RoomTest.shot("class_pick")
+      when 16
+        i = @list.instance_variable_get(:@data).index { |_, n| n == "Warrior" }
+        @list.select(i)
+        @list.update_help
+      when 25 then DF::RoomTest.shot("class_warrior"); on_list_ok
+      when 40 then DF::RoomTest.shot("class_confirm"); on_confirm_yes
+      end
+    end
+  end
+
+  # The character sheet screenshots both pages, then closes.
+  class Scene_DFCharacter
+    alias df_room_update update
+    def update
+      df_room_update
+      @df_t = (@df_t || 0) + 1
+      DF::RoomTest.shot("sheet_attributes") if @df_t == 15
+      @page.page += 1 if @df_t == 16
+      DF::RoomTest.shot("sheet_skills") if @df_t == 30
+      return_scene if @df_t == 31
     end
   end
 

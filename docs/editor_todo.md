@@ -12,4 +12,5 @@ Fixes to make by hand in the RPG Maker editor. Tick them off and delete the line
 - [ ] **Weapon 12 "Iron Battleaxe"** (and 24 "Steel Battleaxe"): both axes get Daggerfall's Battle Axe dice (2–12).
       If the Battleaxe is meant to be the heavier one, add `<df_damage: 2-16>` to its note (Daggerfall's War Axe).
 - [ ] **Class 1 "Advisor"** (Eldia's class) has no Daggerfall career, so her skills fall back to Warrior's.
-      Either give Eldia one of classes 2–19 or add `<career: Name>` to Advisor's note.
+      Either give Eldia one of classes 2–19, add `<career: Name>` to Advisor's note, or let the player pick one
+      in the opening with the `df_choose_class` script command.

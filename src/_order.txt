@@ -13,12 +13,14 @@ vendor/yanfly/Party_System.rb
 data/df_careers.rb
 data/df_monsters.rb
 data/df_factions.rb
+systems/ui.rb
 systems/calendar.rb
 systems/skills.rb
 systems/combat.rb
 systems/party.rb
 systems/factions.rb
 systems/quests.rb
+systems/character.rb
 
 # --- Dev ---
 dev/error_log.rb
@@ -31,5 +33,6 @@ dev/combat_test.rb
 dev/party_test.rb
 dev/faction_test.rb
 dev/quest_test.rb
+dev/character_test.rb
 dev/room_test.rb
 dev/autotest.rb

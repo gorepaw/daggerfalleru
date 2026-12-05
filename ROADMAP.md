@@ -169,11 +169,15 @@ Passed 2026-12-05 in map 8 "DEV: Test Room" (`bash tools/roomtest.sh`). Level-up
 ### Phase 3: Vertical slice (L)
 Real content, final-ish quality.
 - [ ] Opening: intro, class pick, starting dungeon (the remade "Privateer's Hold" slot)
+  - [x] Class pick scene: `df_choose_class` script command (`src/systems/character.rb`)
+  - [ ] Intro and starting dungeon (your content)
 - [ ] One town: inn, shops, temple, guild hall, about 10 NPCs with dialogue
 - [ ] One guild with 3 handmade quests and 2 ranks
 - [ ] One side dungeon
 - [ ] First main-quest beat (a letter, a mysterious contact, a hook)
 - [ ] Save/load, menus, title screen
+  - [x] Character sheet in the menu (attributes, 35 skills, level progress, guilds) and the Journal
+  - [ ] Title screen, save file contents check
 - [ ] **Playtest with 2–3 people** and write down where they got lost or bored
 
 **Exit test:** 45–90 minutes of play that testers say they'd keep playing.

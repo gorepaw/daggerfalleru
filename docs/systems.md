@@ -122,6 +122,14 @@ Record each system decision here with the date, so the spec stays the source of 
   rewards stay in the event. "Journal" sits before Save in the menu: Active (nearest deadline first) and
   Finished (newest first) tabs, switched with Left/Right or Q/W. Quest state lives in the save, not in switches.
 
+- **2026-12-05 — Class pick and character sheet** (`src/systems/character.rb`).
+  - `df_choose_class` (script command) lists the 18 careers with the CFG data (HP/level, advancement, attributes,
+    skills, forbidden gear, specials). Picking one changes the class (level kept), rerolls the starting skills and
+    heals. `df_choose_class(id, true)` picks for actor `id` and allows cancel.
+  - "Character" replaces Status in the menu (`REPLACE_STATUS`): header with HP/MP and progress to the next level
+    (skill points out of 15), then Attributes + guilds and Skills (primary/major/minor/misc) pages.
+  - Daggerfall's bonus-point and skill-adjust steps of character creation are left for the class builder (Phase 5).
+
 ## Open
 - Monster special attacks (poison/disease/paralysis on hit), monster spells, human enemy equipment
 - Daggerfall's spell/magic formulas (magic skills still use VX Ace formulas)

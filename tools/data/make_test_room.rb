@@ -1,5 +1,5 @@
 # Builds the Phase 2 test room: a Fighters Guild hall (map "DEV: Test Room")
-# where you can join the guild, take a contract with a 3-day deadline, fight
+# where you can pick a class, join the guild, take a contract with a 3-day deadline, fight
 # the rat nest, collect the fee, spar, drill a skill, wait for the 28-day rank
 # check, and get promoted. Adds a crystal next to the new-game start spot in
 # Gothway Inn that warps there. Rerunnable: rebuilds the room and the crystal
@@ -252,6 +252,11 @@ events << make_event(8, "Notice (status)", 5, 2) do |e|
            "df_say(sprintf(\"Fighters Guild: rep %d, %s.\", DF.rep(41),\n" \
            "  DF.member?(41) ? DF::Factions.title(41) : \"not a member\"))\n" \
            "df_say(\"Guild skills:\\n\" + sk[0, 4].join(\", \") + \"\\n\" + sk[4..-1].join(\", \"))")
+end
+events << make_event(9, "Class registrar (df_choose_class)", 11, 6, :char => "People4", :index => 2) do |e|
+  e.text("Want to change your class? Your skills will be rolled again.")
+  e.script("df_choose_class(nil, true)")
+  e.script("df_say(sprintf(\"You are a %s.\", $game_party.leader.class.name))")
 end
 map.events = {}
 events.each { |e| map.events[e.id] = e }
