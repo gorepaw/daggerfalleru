@@ -256,8 +256,12 @@ end
 #--- events -----------------------------------------------------------------------
 intro = add.call("Intro", "S", :priority => 0, :trigger => 3) do |e|
   e.tint(-255, -255, -255, 0, 0, false)
-  e.text("The storm caught your ship two days out of port.", "By nightfall the mast was gone.")
+  e.text("Three weeks ago, the Emperor called you to the", "Imperial City.")
+  e.text("Two tasks. Put the ghost of King Lysandus to", "rest. And find a letter he sent to the Queen of",
+         "Daggerfall — one that never arrived.")
+  e.text("He put you on a ship bound for the Iliac Bay.")
   e.se("Thunder3", 70)
+  e.text("The storm caught your ship two days from port.", "By nightfall the mast was gone.")
   e.text("Then the hull struck rock, and the sea pulled", "you under.")
   e.text("...You remember your name, at least.")
   e.name_input(1, 16)
@@ -270,8 +274,9 @@ intro = add.call("Intro", "S", :priority => 0, :trigger => 3) do |e|
   e.text("Old steps are cut into the rock above the tide",
          "line. Somebody built a stronghold down here", "once. There has to be a way up.")
   e.script("DF.quest_start(#{QUEST}, \"Privateer's Hold\",\n" \
-           "  :text => \"Your ship broke up on the rocks below an old privateers' \" +\n" \
-           "    \"stronghold. Find a way up and out of the caves.\")")
+           "  :text => \"The Emperor sent me to the Iliac Bay, but my ship \" +\n" \
+           "    \"sank in a storm. I washed up in a sea cave beneath an old \" +\n" \
+           "    \"privateers' stronghold. I need to find a way out.\")")
   e.self_switch("A")
 end
 add_page(intro, :self_switch => "A", :priority => 0)
