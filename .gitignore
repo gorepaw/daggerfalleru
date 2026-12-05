@@ -6,6 +6,7 @@ logs/
 
 # Local backups
 backup/
+backups/
 
 # Encrypted release archives / build output
 *.rgss3a

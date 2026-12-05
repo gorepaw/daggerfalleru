@@ -26,6 +26,14 @@ python -X utf8 tools/rvscripts.py set SrcLoader tools/loader.rb
 python -X utf8 tools/rvscripts.py roundtrip            # sanity check
 ```
 
+## tools/bake_climate.py
+Rebuilds `Data/WorldClimate.rvdata2` (the overworld's climate grid, used for travel time per step)
+from `CLIMATE.PAK` in your Daggerfall install. Rerun it if the world map size changes.
+
+```
+python -X utf8 tools/bake_climate.py "C:/Program Files (x86)/Steam/steamapps/common/The Elder Scrolls Daggerfall/DF/DAGGER/ARENA2" --size 320x160
+```
+
 ## Logs (`logs/`, not committed)
 - `logs/boot.log` — written every launch: loaded src files and detected Yanfly scripts.
 - `logs/error.log` — written on any crash (load-time or runtime) with a backtrace.
@@ -39,7 +47,9 @@ python -X utf8 tools/rvscripts.py roundtrip            # sanity check
 ```
 touch logs/autotest.flag && ./Game.exe test; cat logs/autotest.log; rm logs/autotest.flag
 ```
-Or run `tools/autotest.sh`.
+Or run `tools/autotest.sh`. It also runs the calendar self-test (`src/dev/calendar_test.rb`)
+and fails on any `CALENDAR FAIL` line. Keep the game window focused while it runs: RGSS pauses
+when the window loses focus, which shows up as a timeout.
 
 ## Release (Phase 8)
 Encrypted builds don't include `src/`. Before encrypting, the `src/` files must be

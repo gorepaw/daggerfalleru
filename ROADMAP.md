@@ -155,7 +155,7 @@ Effort is relative: S = days, M = 1–3 weeks, L = a month or more, at hobby pac
 
 ### Phase 2: Core systems prototype (L)
 Built on throwaway test maps. Ugly is fine.
-- [ ] **Calendar:** time advances while walking, resting and traveling; day/night tint; weekday names; shop hours
+- [x] **Calendar:** time advances while walking, resting and traveling; day/night tint; weekday names; shop hours (`src/systems/calendar.rb`; fast-travel UI comes in Phase 4, real shop hours with towns)
 - [ ] **Skill-use progression:** skills gain XP on use, and the character levels up from total skill gains
 - [ ] **Premade classes** (4–6) using the skill-group model
 - [ ] **Combat tuning:** 10 enemies across tiers, 3 troops per tier, damage formulas that match the spec
@@ -292,5 +292,5 @@ failure:   rep loss; some quests fail if target dies
 6. Write `docs/ids.md` with the reserved ranges
 7. Write a one-page world sketch: 3 regions, 6–10 factions, the main conflict
 8. Write the skill list and level-up rule (§5) into `docs/systems.md`
-9. Build the calendar script (the first custom system; quests and shops depend on it)
+9. ~~Build the calendar script~~ Done: `src/systems/calendar.rb`
 10. Build skill-use progression on a test map with one test troop

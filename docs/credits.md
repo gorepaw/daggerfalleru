@@ -23,3 +23,11 @@ Local changes to vendor scripts:
 | Asset | Author | Source | Terms |
 |---|---|---|---|
 | RPG Maker VX Ace RTP | Enterbrain/KADOKAWA | bundled RTP | RTP license (requires a legit copy of VX Ace) |
+| `Data/WorldClimate.rvdata2` (climate grid) | Bethesda Softworks | converted from `ARENA2/CLIMATE.PAK`, The Elder Scrolls II: Daggerfall (freeware) | Bethesda's freeware terms, noncommercial |
+| `Graphics/Pictures/WorldMap_*.png` | Bethesda Softworks | converted from the ARENA2 travel-map images (`TRAV0I00.IMG`, `TRAV0I01.IMG`) | same |
+
+## References (no code copied)
+
+| What | Source |
+|---|---|
+| Fast-travel time formula reimplemented in `calendar.rb` | Daggerfall Unity, `TravelTimeCalculator.cs` (MIT), github.com/Interkarma/daggerfall-unity |

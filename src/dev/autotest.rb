@@ -38,6 +38,9 @@ if DF::AutoTest.enabled?
     def start
       super
       DataManager.setup_new_game
+      if defined?(DF::CalendarTest)
+        DF::CalendarTest.run[1].each { |l| DF::AutoTest.log(l) }
+      end
       names = $game_party.members.map { |a| a.name }
       DF::AutoTest.log("party: #{names.inspect}")
       DF::AutoTest.log("troop #{DF::AutoTest::TROOP_ID}: #{$data_troops[DF::AutoTest::TROOP_ID].name}")

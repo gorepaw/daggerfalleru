@@ -10,4 +10,5 @@ rm -f logs/autotest.flag
 cat logs/autotest.log 2>/dev/null
 if [ -f logs/error.log ]; then echo "--- error.log ---"; cat logs/error.log; exit 1; fi
 [ $code -eq 124 ] && { echo "TIMED OUT"; exit 1; }
+grep -q "CALENDAR FAIL" logs/autotest.log && { echo "CALENDAR TEST FAILED"; exit 1; }
 grep -q "RESULT: victory" logs/autotest.log
