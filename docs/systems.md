@@ -96,6 +96,12 @@ Record each system decision here with the date, so the spec stays the source of 
   - Feel at level 1 (iron bow, Archery 19, untagged Advisor class): 18% to hit a Rat, 3–15 damage; a Rat
     lands ~1 damage per attack. Two rats took 74 turns; two Orcs won. That is Daggerfall's early game.
 
+- **2026-12-04 — Party** (`src/systems/party.rb`). Yanfly Party System keeps the 4-member battle party and
+  reserves. Story companions join free (`DF.join(id)`); hirelings cost a daily wage (`DF.hire(id, wage)`):
+  first day paid on hiring, then charged each in-game midnight for every day passed (rest and travel too),
+  cheapest first; a hireling you can't pay leaves. Max 3 hirelings; they join at the leader's level.
+  Wage amounts per guild/rank come with the faction system.
+
 ## Open
 - Monster special attacks (poison/disease/paralysis on hit), monster spells, human enemy equipment
 - Daggerfall's spell/magic formulas (magic skills still use VX Ace formulas)

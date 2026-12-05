@@ -159,7 +159,7 @@ Built on throwaway test maps. Ugly is fine.
 - [x] **Skill-use progression:** skills gain XP on use, and the character levels up from total skill gains (`src/systems/skills.rb`, Daggerfall's rules)
 - [x] **Premade classes:** all 18 Daggerfall classes in database slots 2–19 (`tools/data/make_classes.rb`)
 - [x] **Combat tuning:** Daggerfall's to-hit/damage formulas, 41 Daggerfall monsters, 3 troops per tier × 5 tiers (`src/systems/combat.rb`)
-- [ ] **Party:** protagonist plus recruitable companions, with a hireling wage charged per day
+- [x] **Party:** protagonist plus recruitable companions, with a hireling wage charged per day (`src/systems/party.rb`)
 - [ ] **Faction core:** rep variables, rank-up checks, a "talk to guildmaster" flow
 - [ ] **Quest journal:** shows active and finished quests, with deadlines from the calendar
 

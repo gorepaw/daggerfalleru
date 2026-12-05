@@ -81,6 +81,7 @@ if DF::AutoTest.enabled?
       end
       DF::SkillsTest.run.each { |l| DF::AutoTest.log(l) } if defined?(DF::SkillsTest)
       DF::CombatTest.run.each { |l| DF::AutoTest.log(l) } if defined?(DF::CombatTest)
+      DF::PartyTest.run.each { |l| DF::AutoTest.log(l) } if defined?(DF::PartyTest)
       names = $game_party.members.map { |a| a.name }
       DF::AutoTest.log("party: #{names.inspect}")
       DF::AutoTest.log("troop #{DF::AutoTest::TROOP_ID}: #{$data_troops[DF::AutoTest::TROOP_ID].name}")

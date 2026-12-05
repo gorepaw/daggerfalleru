@@ -15,6 +15,7 @@ data/df_monsters.rb
 systems/calendar.rb
 systems/skills.rb
 systems/combat.rb
+systems/party.rb
 
 # --- Dev ---
 dev/error_log.rb
@@ -23,4 +24,5 @@ dev/boot_check.rb
 dev/calendar_test.rb
 dev/skills_test.rb
 dev/combat_test.rb
+dev/party_test.rb
 dev/autotest.rb
