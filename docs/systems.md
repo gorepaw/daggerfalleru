@@ -39,9 +39,29 @@ Record each system decision here with the date, so the spec stays the source of 
     `CalendarConfig::SHOP_HOURS` holds placeholders for now.
   - Start date 12:00, 1st of Morning Star, year 405; which weekday that is is set by `WEEKDAY_OFFSET`.
 
+- **2026-12-04 — Skill-use progression** (`src/systems/skills.rb`), Daggerfall's rules. Replaces the
+  roadmap §5 draft (19 groups, ×3/×2/×1). Sources: FALL.EXE (skill names, "Your %s skill has improved."),
+  CLASS00–17.CFG (careers, baked into `src/data/df_careers.rb` by `tools/bake_careers.py`;
+  CLASS18.CFG is an unused copy of Knight with an invalid skill id and is skipped), and Daggerfall
+  Unity's `FormulaHelper.cs` / `PlayerEntity.cs` / `SkillsRollout.cs` for the formulas.
+  - 35 skills in FALL.EXE order (that order is the skill id). Every party member has a career:
+    class note `<career: Name>`, else a career matching the class name, else Warrior.
+  - Start values: primary 28–31, major 18–21, minor 13–16, all others 3–6.
+  - Each use tallies 1. At most every 6 game hours, a skill with
+    `uses ≥ floor(value × skill_mult × career_mult × 1.04^level × 2/5) + 1` rises by 1 and its uses reset.
+    Skill multipliers range from 1 (e.g. Mercantile, Destruction, Archery) to 50 (Running).
+  - Level = `floor((level_sum − start_sum + 28) / 15)`, level_sum = primaries + majors − lowest major +
+    highest minor. A new character levels after +2 points, then every +15. Battle EXP is ignored.
+  - Only one primary skill may go past 95.
+  - JRPG mapping of tallies: physical hit → weapon skill (by weapon type: Axe, Short Blade, Long Blade,
+    Blunt/Staff → Blunt Weapon, Bow → Archery, none → Hand-to-Hand) + Critical Strike; bows tally every
+    shot. Enemy physical attack → Dodging. Magical skill → `<df_skill: X>` note, else Restoration
+    (healing) / Destruction (damage). Dash steps on local maps → Running. Shop trade → Mercantile.
+    `DF.rest_until(h)` → Medical for injured members. Other skills by script: `DF.tally("Lockpicking")`.
+  - VX Ace class curves still decide stats per level. Daggerfall's attributes, HP per level, and
+    level-up bonus points come with the class builder.
+
 ## Open
-- Skill list and skill-use XP rules (roadmap §5 draft)
-- Level-up rule (primary ×3 / major ×2 / minor ×1 draft)
 - Holidays (FALL.EXE has a holiday name table next to the month names; pull it when needed)
 - Real shop hours per building type
 - Damage formulas and economy targets

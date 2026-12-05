@@ -24,6 +24,7 @@ Local changes to vendor scripts:
 |---|---|---|---|
 | RPG Maker VX Ace RTP | Enterbrain/KADOKAWA | bundled RTP | RTP license (requires a legit copy of VX Ace) |
 | `Data/WorldClimate.rvdata2` (climate grid) | Bethesda Softworks | converted from `ARENA2/CLIMATE.PAK`, The Elder Scrolls II: Daggerfall (freeware) | Bethesda's freeware terms, noncommercial |
+| `src/data/df_careers.rb` (career data) | Bethesda Softworks | generated from `ARENA2/CLASS*.CFG` | same |
 | `Graphics/Pictures/WorldMap_*.png` | Bethesda Softworks | converted from the ARENA2 travel-map images (`TRAV0I00.IMG`, `TRAV0I01.IMG`) | same |
 
 ## References (no code copied)
@@ -31,3 +32,4 @@ Local changes to vendor scripts:
 | What | Source |
 |---|---|
 | Fast-travel time formula reimplemented in `calendar.rb` | Daggerfall Unity, `TravelTimeCalculator.cs` (MIT), github.com/Interkarma/daggerfall-unity |
+| Skill advancement, level formula, starting skill rolls reimplemented in `skills.rb` | Daggerfall Unity, `FormulaHelper.cs`, `PlayerEntity.cs`, `SkillsRollout.cs`, `DaggerfallSkills.cs` (MIT) |

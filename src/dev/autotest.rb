@@ -23,6 +23,7 @@ module DF
     def self.finish(result)
       return if @finished
       @finished = true
+      DF::SkillsTest.after_battle.each { |l| log(l) } if defined?(DF::SkillsTest)
       log("RESULT: #{result} after #{$game_troop.turn_count} turns")
       $game_party.members.each { |a| log("  #{a.name}: HP #{a.hp}/#{a.mhp}") }
       SceneManager.exit
@@ -41,6 +42,7 @@ if DF::AutoTest.enabled?
       if defined?(DF::CalendarTest)
         DF::CalendarTest.run[1].each { |l| DF::AutoTest.log(l) }
       end
+      DF::SkillsTest.run.each { |l| DF::AutoTest.log(l) } if defined?(DF::SkillsTest)
       names = $game_party.members.map { |a| a.name }
       DF::AutoTest.log("party: #{names.inspect}")
       DF::AutoTest.log("troop #{DF::AutoTest::TROOP_ID}: #{$data_troops[DF::AutoTest::TROOP_ID].name}")

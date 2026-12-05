@@ -34,6 +34,14 @@ from `CLIMATE.PAK` in your Daggerfall install. Rerun it if the world map size ch
 python -X utf8 tools/bake_climate.py "C:/Program Files (x86)/Steam/steamapps/common/The Elder Scrolls Daggerfall/DF/DAGGER/ARENA2" --size 320x160
 ```
 
+## tools/bake_careers.py
+Regenerates `src/data/df_careers.rb` (the 18 Daggerfall careers: skills, HP per level,
+advancement multiplier, attributes) from `CLASS*.CFG` in your Daggerfall install.
+
+```
+python -X utf8 tools/bake_careers.py "C:/Program Files (x86)/Steam/steamapps/common/The Elder Scrolls Daggerfall/DF/DAGGER/ARENA2"
+```
+
 ## Logs (`logs/`, not committed)
 - `logs/boot.log` — written every launch: loaded src files and detected Yanfly scripts.
 - `logs/error.log` — written on any crash (load-time or runtime) with a backtrace.
@@ -48,7 +56,7 @@ python -X utf8 tools/bake_climate.py "C:/Program Files (x86)/Steam/steamapps/com
 touch logs/autotest.flag && ./Game.exe test; cat logs/autotest.log; rm logs/autotest.flag
 ```
 Or run `tools/autotest.sh`. It also runs the calendar self-test (`src/dev/calendar_test.rb`)
-and fails on any `CALENDAR FAIL` line. Keep the game window focused while it runs: RGSS pauses
+and the skill test (`src/dev/skills_test.rb`), and fails on any `CALENDAR FAIL` / `SKILLS FAIL` line. Keep the game window focused while it runs: RGSS pauses
 when the window loses focus, which shows up as a timeout.
 
 ## Release (Phase 8)

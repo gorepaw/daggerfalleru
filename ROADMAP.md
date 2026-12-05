@@ -156,7 +156,7 @@ Effort is relative: S = days, M = 1–3 weeks, L = a month or more, at hobby pac
 ### Phase 2: Core systems prototype (L)
 Built on throwaway test maps. Ugly is fine.
 - [x] **Calendar:** time advances while walking, resting and traveling; day/night tint; weekday names; shop hours (`src/systems/calendar.rb`; fast-travel UI comes in Phase 4, real shop hours with towns)
-- [ ] **Skill-use progression:** skills gain XP on use, and the character levels up from total skill gains
+- [x] **Skill-use progression:** skills gain XP on use, and the character levels up from total skill gains (`src/systems/skills.rb`, Daggerfall's rules)
 - [ ] **Premade classes** (4–6) using the skill-group model
 - [ ] **Combat tuning:** 10 enemies across tiers, 3 troops per tier, damage formulas that match the spec
 - [ ] **Party:** protagonist plus recruitable companions, with a hireling wage charged per day
@@ -234,6 +234,7 @@ Show them under friendlier names if you like (Strength, Endurance, Intellect, Wi
 Skip a separate 8-attribute layer unless playtests show the need.
 
 ### Skills (about 15 groups)
+> **Superseded 2026-12-04:** the game uses Daggerfall's 35 skills and level formula. See `docs/systems.md`.
 - **Combat:** Blade, Blunt, Axe, Polearm, Archery, Unarmed, Block
 - **Magic:** Destruction, Restoration, Illusion, Alteration, Mysticism
 - **Stealth:** Sneak, Lockpicking, Pickpocket
@@ -293,4 +294,4 @@ failure:   rep loss; some quests fail if target dies
 7. Write a one-page world sketch: 3 regions, 6–10 factions, the main conflict
 8. Write the skill list and level-up rule (§5) into `docs/systems.md`
 9. ~~Build the calendar script~~ Done: `src/systems/calendar.rb`
-10. Build skill-use progression on a test map with one test troop
+10. ~~Build skill-use progression~~ Done: `src/systems/skills.rb`
