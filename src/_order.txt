@@ -18,6 +18,7 @@ systems/skills.rb
 systems/combat.rb
 systems/party.rb
 systems/factions.rb
+systems/quests.rb
 
 # --- Dev ---
 dev/error_log.rb
@@ -28,4 +29,5 @@ dev/skills_test.rb
 dev/combat_test.rb
 dev/party_test.rb
 dev/faction_test.rb
+dev/quest_test.rb
 dev/autotest.rb

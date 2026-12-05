@@ -115,6 +115,13 @@ Record each system decision here with the date, so the spec stays the source of 
     `DF.member?(41)`, `DF.guild_rank(41) >= 3`, `DF.rep(41) >= 20`, or the mirror variables (docs/ids.md).
   - FACTION.TXT has #77 twice; the bake keeps the first ("The Guildmaster", Thieves Guild).
 
+- **2026-12-04 — Quest journal** (`src/systems/quests.rb`; script calls in its header). Quests have a key, title,
+  optional giver/faction, a dated log, and an optional deadline in in-game days counted from the start
+  (Daggerfall's "you have N days"). Passing the deadline fails the quest on its own during any time skip.
+  `:done_rep`/`:fail_rep` change the faction's rep with Daggerfall propagation when it ends; gold and item
+  rewards stay in the event. "Journal" sits before Save in the menu: Active (nearest deadline first) and
+  Finished (newest first) tabs, switched with Left/Right or Q/W. Quest state lives in the save, not in switches.
+
 ## Open
 - Monster special attacks (poison/disease/paralysis on hit), monster spells, human enemy equipment
 - Daggerfall's spell/magic formulas (magic skills still use VX Ace formulas)

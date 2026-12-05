@@ -175,6 +175,13 @@ module DF
 
     # Same layout as FALL.EXE: "%s the %d%s of %s"
     def date_string; "#{weekday_name} the #{Calendar.ordinal(day)} of #{month_name}"; end
+
+    # Date string for any minute total (journal entries, deadlines).
+    def self.date_at(total)
+      d = total / MINUTES_PER_DAY
+      "#{WEEKDAYS[(d + WEEKDAY_OFFSET) % 7]} the #{ordinal(d % DAYS_PER_MONTH + 1)} " \
+        "of #{MONTHS[(d / DAYS_PER_MONTH) % 12]}"
+    end
     def time_string; format("%d:%02d", hour, minute); end
 
     #--- changing time --------------------------------------------------------
