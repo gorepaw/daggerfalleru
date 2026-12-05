@@ -138,7 +138,7 @@ Effort is relative: S = days, M = 1–3 weeks, L = a month or more, at hobby pac
 - [x] Install the core script stack (Yanfly Core, Battle, Message, Menu, Save, Party)
 - [x] Create `docs/` with `ids.md`, `systems.md`, `credits.md`, `dev.md`
 - [x] Dev tooling: `tools/rvscripts.py`, error log, automated battle smoke test
-- [ ] Set the database max for switches and variables (600 each) in the editor
+- [x] Set the database max for switches and variables (already 999 each)
 - [ ] Clean the database: remove unused default actors, classes and enemies, or mark them `(unused)`
 - [ ] Rename the placeholder maps, actors and troops that come from the original game's setting
 
@@ -157,7 +157,7 @@ Effort is relative: S = days, M = 1–3 weeks, L = a month or more, at hobby pac
 Built on throwaway test maps. Ugly is fine.
 - [x] **Calendar:** time advances while walking, resting and traveling; day/night tint; weekday names; shop hours (`src/systems/calendar.rb`; fast-travel UI comes in Phase 4, real shop hours with towns)
 - [x] **Skill-use progression:** skills gain XP on use, and the character levels up from total skill gains (`src/systems/skills.rb`, Daggerfall's rules)
-- [ ] **Premade classes** (4–6) using the skill-group model
+- [x] **Premade classes:** all 18 Daggerfall classes in database slots 2–19 (`tools/data/make_classes.rb`)
 - [ ] **Combat tuning:** 10 enemies across tiers, 3 troops per tier, damage formulas that match the spec
 - [ ] **Party:** protagonist plus recruitable companions, with a hireling wage charged per day
 - [ ] **Faction core:** rep variables, rank-up checks, a "talk to guildmaster" flow

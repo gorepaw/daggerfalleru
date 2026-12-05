@@ -34,6 +34,16 @@ from `CLIMATE.PAK` in your Daggerfall install. Rerun it if the world map size ch
 python -X utf8 tools/bake_climate.py "C:/Program Files (x86)/Steam/steamapps/common/The Elder Scrolls Daggerfall/DF/DAGGER/ARENA2" --size 320x160
 ```
 
+## tools/datatool.sh (edit the database without the editor)
+Runs a Ruby script inside the game (`src/dev/data_tool.rb`), so it can `load_data` / `save_data`
+`Data/*.rvdata2` with the real `RPG::` classes. Editor must be closed. Scripts live in `tools/data/`:
+`dump_classes.rb`, `dump_system.rb`, `check_classes.rb` (read-only), `make_classes.rb` (writes classes 2–19,
+backs up to `backups/`).
+
+```
+bash tools/datatool.sh tools/data/make_classes.rb
+```
+
 ## tools/bake_careers.py
 Regenerates `src/data/df_careers.rb` (the 18 Daggerfall careers: skills, HP per level,
 advancement multiplier, attributes) from `CLASS*.CFG` in your Daggerfall install.

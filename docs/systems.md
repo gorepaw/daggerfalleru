@@ -61,6 +61,23 @@ Record each system decision here with the date, so the spec stays the source of 
   - VX Ace class curves still decide stats per level. Daggerfall's attributes, HP per level, and
     level-up bonus points come with the class builder.
 
+- **2026-12-04 — Premade classes: all 18 Daggerfall classes**, database slots 2–19 in CLASS00–17 order
+  (Mage … Knight). Slot 1 "Advisor" is left alone. Written by `tools/data/make_classes.rb` from
+  `DF::CAREERS`; rerun it after `tools/bake_careers.py` or after changing the mapping.
+  - Params: ATK=STR, DEF=END, MAT=INT, MDF=WIL, AGI=SPD, LUK=LUC, rising linearly from the class value at
+    level 1 to 100 at level 99 (same scale as Advisor). Daggerfall's AGI and PER go in the note for later.
+  - MHP: 25 + HP/level at level 1, then +0.75 × HP/level + (END/10 − 5) per level (Mage 31→649,
+    Barbarian 50→2130). MMP: INT × the class's spell point multiplier (Sorcerer 3.0, Mage 2.0 … fighters 0.5).
+  - Equipment: every weapon/armor/shield type the class isn't forbidden (Staff counts as Blunt; Kite
+    shields have no armor type yet). Expert weapons, forbidden materials, attack bonus/phobia vs enemy groups,
+    spell absorption, regeneration and special abilities are kept as `<df_...>` note tags for later systems.
+  - Skill types: Communication for everyone; the rest when the class has a matching skill
+    (Light Combat ← Short Blade/Hand-to-Hand, Heavy ← Long Blade/Axe/Blunt, Ranged ← Archery,
+    each magic type ← its school, Sneak ← Stealth/Backstabbing, Pickpocketing ← Pickpocket).
+  - Tolerances: resistant 50%, low tolerance 150%, critical weakness 200%, immune = state resist / 0%.
+    Fire/Frost/Shock/Magic → Fire/Ice/Lightning/Arcane elements; Poison/Paralysis → states 2/7.
+    Disease has no state yet (note tag).
+
 ## Open
 - Holidays (FALL.EXE has a holiday name table next to the month names; pull it when needed)
 - Real shop hours per building type

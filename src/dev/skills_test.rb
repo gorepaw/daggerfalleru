@@ -18,6 +18,9 @@ module DF
       check("Mage primaries", DF::CAREERS["Mage"][:primary].map { |i| c::NAMES[i] }.sort,
             ["Alteration", "Mysticism", "Thaumaturgy"])
       check("id lookup", s.id("long blade"), 29)
+      names = DF::CAREERS.keys
+      check("classes 2-19 are the careers", (2..19).map { |i| $data_classes[i].name }, names)
+      check("class note resolves career", $data_classes[17].note[/<career:\s*([^>]+)>/i, 1], names[15])
       check("uses needed LB 30 lv1", s.uses_needed(30, 29, 1.0, 1), 25)
       check("uses needed Running 5 lv1", s.uses_needed(5, 21, 1.0, 1), 105)
 
