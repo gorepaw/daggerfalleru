@@ -12,10 +12,12 @@ vendor/yanfly/Party_System.rb
 # --- Daggerfalleru systems ---
 data/df_careers.rb
 data/df_monsters.rb
+data/df_factions.rb
 systems/calendar.rb
 systems/skills.rb
 systems/combat.rb
 systems/party.rb
+systems/factions.rb
 
 # --- Dev ---
 dev/error_log.rb
@@ -25,4 +27,5 @@ dev/calendar_test.rb
 dev/skills_test.rb
 dev/combat_test.rb
 dev/party_test.rb
+dev/faction_test.rb
 dev/autotest.rb

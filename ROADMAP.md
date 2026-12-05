@@ -160,7 +160,7 @@ Built on throwaway test maps. Ugly is fine.
 - [x] **Premade classes:** all 18 Daggerfall classes in database slots 2–19 (`tools/data/make_classes.rb`)
 - [x] **Combat tuning:** Daggerfall's to-hit/damage formulas, 41 Daggerfall monsters, 3 troops per tier × 5 tiers (`src/systems/combat.rb`)
 - [x] **Party:** protagonist plus recruitable companions, with a hireling wage charged per day (`src/systems/party.rb`)
-- [ ] **Faction core:** rep variables, rank-up checks, a "talk to guildmaster" flow
+- [x] **Faction core:** rep variables, rank-up checks, a "talk to guildmaster" flow
 - [ ] **Quest journal:** shows active and finished quests, with deadlines from the calendar
 
 **Exit test:** on test maps you can join a guild, take a quest, fight, gain skill XP, level up, rank up and see time pass, all without a crash.

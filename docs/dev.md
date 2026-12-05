@@ -61,6 +61,14 @@ advancement multiplier, attributes) from `CLASS*.CFG` in your Daggerfall install
 python -X utf8 tools/bake_careers.py "C:/Program Files (x86)/Steam/steamapps/common/The Elder Scrolls Daggerfall/DF/DAGGER/ARENA2"
 ```
 
+## tools/bake_factions.py
+Regenerates `src/data/df_factions.rb` (365 factions: name, type, parent, starting rep, region, power,
+guild/social group, allies, enemies, children) from `FACTION.TXT`.
+
+```
+python -X utf8 tools/bake_factions.py "C:/Program Files (x86)/Steam/steamapps/common/The Elder Scrolls Daggerfall/DF/DAGGER/ARENA2"
+```
+
 ## Logs (`logs/`, not committed)
 - `logs/boot.log` — written every launch: loaded src files and detected Yanfly scripts.
 - `logs/error.log` — written on any crash (load-time or runtime) with a backtrace.

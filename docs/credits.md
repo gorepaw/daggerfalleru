@@ -26,6 +26,7 @@ Local changes to vendor scripts:
 | `Data/WorldClimate.rvdata2` (climate grid) | Bethesda Softworks | converted from `ARENA2/CLIMATE.PAK`, The Elder Scrolls II: Daggerfall (freeware) | Bethesda's freeware terms, noncommercial |
 | `src/data/df_careers.rb` (career data) | Bethesda Softworks | generated from `ARENA2/CLASS*.CFG` | same |
 | `src/data/df_monsters.rb` (monster data) | Bethesda Softworks | `ARENA2/MONSTER.BSA` + combat table from Daggerfall Unity `EnemyBasics.cs` (MIT, values from FALL.EXE) | same |
+| `src/data/df_factions.rb` (faction data) | Bethesda Softworks | generated from `ARENA2/FACTION.TXT`; rank titles from `FALL.EXE` | same |
 | `Graphics/Pictures/WorldMap_*.png` | Bethesda Softworks | converted from the ARENA2 travel-map images (`TRAV0I00.IMG`, `TRAV0I01.IMG`) | same |
 
 ## References (no code copied)
@@ -35,3 +36,4 @@ Local changes to vendor scripts:
 | Fast-travel time formula reimplemented in `calendar.rb` | Daggerfall Unity, `TravelTimeCalculator.cs` (MIT), github.com/Interkarma/daggerfall-unity |
 | To-hit, damage, armor and material rules reimplemented in `combat.rb` | Daggerfall Unity `FormulaHelper.cs`, `DaggerfallUnityItem.cs`, `EnemyEntity.cs` (MIT) |
 | Skill advancement, level formula, starting skill rolls reimplemented in `skills.rb` | Daggerfall Unity, `FormulaHelper.cs`, `PlayerEntity.cs`, `SkillsRollout.cs`, `DaggerfallSkills.cs` (MIT) |
+| Reputation propagation, guild rank requirements and the 28-day rank check reimplemented in `factions.rb` | Daggerfall Unity `PersistentFactionData.cs`, `Guild.cs`, `GuildManager.cs` (MIT) |

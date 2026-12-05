@@ -37,6 +37,11 @@ script calls (`DF.cal.advance(min)`, `DF.cal.rest_until(hour)`), not by setting 
 | 5  | Year | `systems/calendar.rb` |
 | 6  | Weekday (0 = Morndas … 6 = Sundas) | `systems/calendar.rb` |
 | 7  | Days since game start (deadlines) | `systems/calendar.rb` |
+| 21–32 | Reputation mirror (−100…100): 21 Fighters, 22 Mages, 23 Thieves, 24 Dark Brotherhood, 25 Akatosh, 26 Arkay, 27 Dibella, 28 Julianos, 29 Kynareth, 30 Mara, 31 Stendarr, 32 Zenithar | `systems/factions.rb` |
+| 101–112 | Guild rank mirror (−1 = not a member, 0–9), same order as 21–32 | `systems/factions.rb` |
+
+Faction mirrors are **read-only** too: use `DF.change_rep(id, n)` and `df_guildmaster(id)`.
+Every other faction's rep lives only in the script (`DF.rep(id)` in a conditional branch).
 
 > In the editor, set the database **max** for switches and variables high enough
 > (e.g. 600 each) before assigning the upper ranges.

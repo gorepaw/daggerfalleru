@@ -102,9 +102,23 @@ Record each system decision here with the date, so the spec stays the source of 
   cheapest first; a hireling you can't pay leaves. Max 3 hirelings; they join at the leader's level.
   Wage amounts per guild/rank come with the faction system.
 
+- **2026-12-04 — Factions** (`src/systems/factions.rb`; full rules in its header). All 365 factions of
+  Daggerfall's FACTION.TXT (`src/data/df_factions.rb`, baked by `tools/bake_factions.py`) with their starting
+  rep, allies, enemies and hierarchy. Rep −100…100. Rules follow Daggerfall Unity's PersistentFactionData/Guild.cs.
+  - `DF.change_rep(id, n, true)` propagates like Daggerfall: allies +n/2, enemies −n/2, and the faction's whole
+    tree (full for itself and its root, half for the rest). Plain `DF.change_rep(id, n)` touches one faction.
+  - Guilds: Fighters, Mages, Thieves, Dark Brotherhood, every knightly order and the 8 temples (temple orders
+    count as their god). 10 ranks with FALL.EXE titles. Rank r needs rep ≥ 10r plus one guild skill at
+    22/23/31/39/…/87 and another at 4/5/9/13/…/37 (party leader's skills). Rank is rechecked at most every
+    28 days when you talk to the guildmaster: promote, demote, or expel below rep 0.
+  - Events: script command `df_guildmaster(41)` runs the whole join/rank/leave talk. Conditions use
+    `DF.member?(41)`, `DF.guild_rank(41) >= 3`, `DF.rep(41) >= 20`, or the mirror variables (docs/ids.md).
+  - FACTION.TXT has #77 twice; the bake keeps the first ("The Guildmaster", Thieves Guild).
+
 ## Open
 - Monster special attacks (poison/disease/paralysis on hit), monster spells, human enemy equipment
 - Daggerfall's spell/magic formulas (magic skills still use VX Ace formulas)
 - Holidays (FALL.EXE has a holiday name table next to the month names; pull it when needed)
 - Real shop hours per building type
 - Damage formulas and economy targets
+- Rank services (what each guild rank unlocks), rival-guild rep, regional legal rep and bounty
