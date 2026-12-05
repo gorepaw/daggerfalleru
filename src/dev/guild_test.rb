@@ -57,11 +57,13 @@ module DF
       [:take_smugglers, "GG: Contract board",             [0]],
       [:hall_exit_3,   "GG: Exit"],
       [:west_road,     "GG: Road west (to the hold)",     [0]],
+      [:ow_to_hold,    proc { DF::GuildTest.warp("Privateer's Hold", 26, 5) }],
       [:smuggler_1,    "PH: Smuggler (stair hall)"],
       [:smuggler_2,    "PH: Smuggler (hub)"],
       [:chief,         "PH: Smuggler Chief (cove)"],
       [:cove,          :shot],
       [:climb_out,     "PH: Exit stairs",                 [0]],
+      [:ow_to_town,    proc { DF::GuildTest.warp("Gothway Garden", 5, 18) }],
       [:guild_hours_3, open_hours.call(:guild, 12)],
       [:guild_door_3,  "GG: Door: Gothway Fighters Guild"],
       [:report_smugglers, "GG: Guildmaster"],
@@ -106,6 +108,11 @@ module DF
       end
       potion = $data_items.find { |i| i && i.name == "Potion of Minor Health" }
       $game_party.gain_item(potion, 6) if potion
+    end
+
+    def self.warp(name, x, y)
+      id = map_id(name)
+      $game_player.reserve_transfer(id, x, y, 6)
     end
 
     def self.note_rank

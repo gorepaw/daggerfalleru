@@ -15,7 +15,7 @@ module DF
     extend DF::RouteTest
     TAG       = "TOWN"
     TOWN_NAME = "Gothway Garden"
-    HOLD_NAME = "Privateer's Hold"
+    OW_NAME   = "WorldMap2"
     ARRIVAL   = [5, 18]
     TEMPLE, GUILD = 21, 41
     STEPS = [
@@ -65,10 +65,10 @@ module DF
       [:house,          "GG: Door: House (Aldane)"],
       [:east_road,      "GG: Road east"],
       [:orchard,        :shot],
-      [:orchard_east,   "GG: Orchard road east"],
+      [:orchard_east,   "GG: Orchard road east",   [1]],
       [:orchard_west,   "GG: Orchard road west (to town)"],
       [:stay,           "GG: Road west (to the hold)", [1]],
-      [:to_hold,        "GG: Road west (to the hold)", [0]],
+      [:to_ow,          "GG: Road west (to the hold)", [0]],
     ]
 
     def self.begin
@@ -105,7 +105,7 @@ module DF
         ["paid for healing, donation, room, beggar (81 gold)", $game_party.gold == @gold0 - 81],
         ["slept at the inn (8+ hours passed)", DF.cal.total - @min0 >= 8 * 60],
         ["store locked at night", @shut],
-        ["road west leads back to the hold", $game_map.map_id == map_id(HOLD_NAME)],
+        ["road west leads to overworld", $game_map.map_id == map_id(OW_NAME)],
       ]
     end
   end

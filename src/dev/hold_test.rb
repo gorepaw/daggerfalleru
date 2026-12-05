@@ -15,7 +15,7 @@ module DF
     extend DF::RouteTest
     TAG       = "HOLD"
     MAP_NAME  = "Privateer's Hold"
-    TOWN_NAME = "Gothway Garden"
+    OW_NAME   = "WorldMap2"
     QUEST     = "ph_escape"
     KEY_NAME  = "Captain's Key"
     STEPS = [
@@ -70,7 +70,7 @@ module DF
         ["key used up", key && !$game_party.has_item?(key)],
         ["found 80+ gold", $game_party.gold >= @gold0 + 80],
         ["quest complete", DF.quest_done?(QUEST)],
-        ["walked out to #{TOWN_NAME}", $game_map.map_id == map_id(TOWN_NAME)],
+        ["walked out to overworld", $game_map.map_id == map_id(OW_NAME)],
       ]
     end
   end
