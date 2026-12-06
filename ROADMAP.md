@@ -184,7 +184,8 @@ These multiply content, so they matter most for a game like this.
 - [x] **Quest generator:** templates × targets × dungeon quest spots × rewards, deadlines, failure states, rep effects. Generated quests reuse existing dungeons (hold, crypt, future main-quest dungeons) with pre-placed quest spots — no separate dungeon pool
   - [x] 4 kinds (slay, fetch, rescue, deliver), 21 spots in 7 dungeons + 3 city inns, tiers gated by guild rank (`src/systems/quest_gen.rb`, `src/content/quest_spots.rb`, `tools/data/make_quest_spots.rb`)
   - [x] Deadline and pay from the overworld round trip; generated contracts saved; no back-to-back repeats; self-test `src/dev/qgen_test.rb`
-  - [ ] Escort quests (need a follower system); generated work for guilds beyond the Gothway Fighters Guild (needs more guild halls)
+  - [x] Companions: 41 premade hirelings + 3 story recruits in the city inns, hire board with per-city rotation, free story joins with gates (`src/systems/companions.rb`, `src/content/companions.rb`, `tools/data/make_companions.rb`)
+  - [ ] Escort quests (follower system now in place via companions); generated work for guilds beyond the Gothway Fighters Guild (needs more guild halls)
 - [ ] **Dialogue topics:** directions to known places, rumors pulled from active world state, "any work?"
 - [ ] **Crime:** stealing from shops/houses, guards, bounty, pay or jail, regional legal rep
 - [ ] **Shops and economy pass:** prices per town, buy/sell ratios that match faction standing

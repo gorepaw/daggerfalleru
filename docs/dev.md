@@ -112,8 +112,9 @@ Each `tools/data/make_*.rb` rebuilds its maps from scratch, so the scripts that 
    `make_test_room.rb` after `make_gothway.rb` (it adds the inn's crystal).
 2. `make_overworld.rb`: overworld entrances and every location's exit.
 3. `make_quest_spots.rb`: the "QS:" events for generated guild contracts (`src/content/quest_spots.rb`).
+4. `make_companions.rb`: the companion actors and the "CO:" inn/city recruit events (`src/content/companions.rb`).
 
-Rerunning one location generator means rerunning steps 2 and 3 afterwards.
+Rerunning one location generator means rerunning steps 2–4 afterwards.
 If a test was interrupted, delete a leftover `logs/autotest.flag` first, or the game runs that test instead of the script.
 
 ## Privateer's Hold (starting dungeon)
@@ -175,6 +176,20 @@ three contracts (with a promotion between the second and third) and ends with `G
 
 The hold, town and guild walkthroughs run on `src/dev/route_test.rb` (a list of steps: stand next to an event and start it,
 screenshot, or call a proc). All four walkthroughs share their keyboard/battle hooks in `src/dev/walk_test.rb`.
+
+## Companions (city inns)
+Premade recruits live in the city inns (`src/systems/companions.rb`, roster `src/content/companions.rb`).
+Each inn has a "Mercenary captain" who shows a rotating hire board, one named standing merc you can hire
+directly, and (in Daggerfall/Sentinel/Wayrest) a free story companion. The three capitals also get a few idle
+townsfolk. All of this — plus the 41 hireling actors (20–60) and 3 story actors (80–82) — is written by
+`tools/data/make_companions.rb`, which must run **after** the town/city generators and `make_overworld.rb`
+(they rebuild the inn and city maps). Rerunnable: it rewrites the companion actors and replaces "CO: " events.
+
+```
+bash tools/datatool.sh tools/data/make_companions.rb
+```
+Edit the roster (who, which class/race, wage, home city, story gates) in `src/content/companions.rb`, not in
+the editor. The self-test `src/dev/companions_test.rb` runs in the autotest and fails on `COMPANION FAIL`.
 
 ## Release (Phase 8)
 Encrypted builds don't include `src/`. Before encrypting, the `src/` files must be

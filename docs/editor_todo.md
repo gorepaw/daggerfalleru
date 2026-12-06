@@ -41,8 +41,14 @@ Fixes to make by hand in the RPG Maker editor. Tick them off and delete the line
 - Events named "QS: ..." (quest spots in the dungeons and the Daggerfall/Sentinel/Wayrest inns) and items 4–5
   (Sealed Parcel, Recovered Goods) come from `tools/data/make_quest_spots.rb`, driven by
   `src/content/quest_spots.rb`. Change the spots there.
+- Actors 20–60 (hireling companions) and 80–82 (story companions), and the "CO: ..." events in the inns and
+  the Daggerfall/Sentinel/Wayrest city exteriors, come from `tools/data/make_companions.rb`, driven by
+  `src/content/companions.rb`. Change the roster there.
 
 ## Database
+- [ ] **Max actors ≥ 90**: the companion generator writes actors up to slot 82. If you open the editor's
+      Actors tab and save with the max set lower, the editor truncates the array and deletes the companions.
+      Raise the max (Database → Actors → Max) before saving, then rerun `tools/data/make_companions.rb` if needed.
 - [ ] **Armors 8 "Steel Helm" and 9 "Steel Cuirass"**: Equipment Type is Shield and Armor Type is empty.
       Set Steel Helm to Helm / Plate and Steel Cuirass to Body / Plate (they give no armor in combat until then).
 - [ ] **Weapon 12 "Iron Battleaxe"** (and 24 "Steel Battleaxe"): both axes get Daggerfall's Battle Axe dice (2–12).

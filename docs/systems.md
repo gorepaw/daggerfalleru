@@ -102,6 +102,22 @@ Record each system decision here with the date, so the spec stays the source of 
   cheapest first; a hireling you can't pay leaves. Max 3 hirelings; they join at the leader's level.
   Wage amounts per guild/rank come with the faction system.
 
+- **2026-12-05 — Companions** (`src/systems/companions.rb`, roster in `src/content/companions.rb`, actors +
+  inn events by `tools/data/make_companions.rb`). Premade recruits scattered in the city inns, on top of the
+  party/hire system. 41 paid hirelings — 2–3 per Daggerfall class across the 8 races, each with a home-city
+  inn (Gothway, Daggerfall, Sentinel, Wayrest); actors 20–60, RTP graphics as placeholders.
+  - **Hire board** (`df_hire_board(city)`): a "Mercenary captain" NPC in each inn shows a rotating few of that
+    city's pool (`SHOW_PER_CITY` = 4, reshuffling every `ROTATE_DAYS` = 3 days, deterministic by day × city).
+    Different cities show different faces, so travelling turns up new hands. Already-hired mercs drop out.
+  - **Standing mercs** (`df_recruit(key)`): one named martial hireling stands in each inn to hire directly;
+    hidden (self switch A) once hired.
+  - **Story companions** (`df_companion(key)`, actors 80+): free joins with a gate — Edric (Knight, Daggerfall,
+    needs any guild membership), Saffir (Healer, Sentinel, no gate), Vael (Nightblade, Wayrest, needs the main
+    quest active). Join via `DF.join`, no wage; hidden once joined.
+  - Hirelings and story joins walk with the party as followers, which is the hook escort quests will use.
+  - No new switches/variables: gates read party membership and switch 21 (main quest). Self-test
+    `src/dev/companions_test.rb` (`COMPANION FAIL` in the autotest).
+
 - **2026-12-04 — Factions** (`src/systems/factions.rb`; full rules in its header). All 365 factions of
   Daggerfall's FACTION.TXT (`src/data/df_factions.rb`, baked by `tools/bake_factions.py`) with their starting
   rep, allies, enemies and hierarchy. Rep −100…100. Rules follow Daggerfall Unity's PersistentFactionData/Guild.cs.
