@@ -436,11 +436,13 @@ say.call("Citizen", "B", "People2", 2,
 nx, ny = SPOTS["N"]
 add_city.call(make_event(city_events.size + 1, "DF: Crier", nx, ny, :char => "People5", :index => 4, :dir => 2) do |e|
   e.script(<<-'RUBY'.gsub(/^ {4}/, "").chomp)
-    df_say([
-      "Hear ye! King Gothryd and Queen Aubk-i hold\ncourt in Castle Daggerfall!",
-      "Hear ye! The roads beyond the city are perilous.\nArm yourselves before travelling!",
-      "Hear ye! The guilds seek able recruits.\nSpeak to the masters within!",
-    ].sample)
+    df_topics("OW: Daggerfall City",
+      :greeting => "The crier pauses his round for you.",
+      :rumors => [
+        "Hear ye! King Gothryd and Queen Aubk-i\nhold court in Castle Daggerfall!",
+        "Hear ye! The roads beyond the city are\nperilous. Arm yourselves before you go!",
+        "Hear ye! The guilds seek able recruits.\nSpeak to the masters within!",
+      ])
   RUBY
 end)
 

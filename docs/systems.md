@@ -118,6 +118,17 @@ Record each system decision here with the date, so the spec stays the source of 
   - No new switches/variables: gates read party membership and switch 21 (main quest). Self-test
     `src/dev/companions_test.rb` (`COMPANION FAIL` in the autotest).
 
+- **2026-12-05 — Dialogue topics** (`src/systems/dialogue.rb`). A reusable "ask about..." menu any town NPC can
+  offer via one script call, `df_topics("OW: <town>", :greeting => ..., :rumors => [...])`. Three topics, all from
+  live state: **Any work?** names the guilds/orders that post work in this town (`DF::QuestGen::GUILDS` whose `:ow`
+  matches) and whether you're a member / have unfinished work; **Directions** gives a compass bearing and rough
+  days on foot to the other towns (overworld positions via `DF::QuestGen.ow_pos`, travel via `round_trip_days`);
+  **Rumours** mixes the NPC's own flavour lines with the player's faction standing and whether the main quest is
+  underway. Temples aren't in `GUILDS`, so "any work?" correctly lists only contract guilds. Wired into the town
+  criers of Daggerfall/Sentinel/Wayrest and a Gothway townswoman (their old proclamations became the `:rumors`
+  pool). Lines are kept inside the ~44-char message window; `qgen`-style width and menu-drive checks live in
+  `src/dev/topics_test.rb`.
+
 - **2026-12-05 — Guild halls & temples in the capitals.** Each regional capital gets a guild district built by
   extending its city generator; the cities were widened eastward (Daggerfall 60→72, Sentinel 40→52, Wayrest 50→64)
   so the south gate and arrival (and therefore the overworld entrances) stay put. New halls:

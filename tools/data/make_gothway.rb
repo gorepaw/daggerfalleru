@@ -412,7 +412,17 @@ say.call("Beggar", "B", "People5", 6, [["Spare a coin for an old sailor?"]]) do 
   end
 end
 say.call("Fruit seller", "V", "People6", 3, [["Apples! Turnips! Fresh from the plots!", "...Nothing today? Suit yourself."]], :dir => 2)
-say.call("Townswoman", "T", "People6", 1, [["The temple bell rings at dawn.", "You get used to it. Eventually."]], :wander => true)
+say.call("Townswoman", "T", "People6", 1, []) do |e|
+  e.script(<<-'RUBY'.gsub(/^ {4}/, "").chomp)
+    df_topics("OW: Gothway Garden",
+      :greeting => "A townswoman stops to chat.",
+      :rumors => [
+        "The temple bell rings at dawn.\nYou get used to it. Eventually.",
+        "The Fighters Guild always wants hands.\nAsk at the hall by the square.",
+        "Oswin's beans are the pride of the coast,\nto hear him tell it.",
+      ])
+  RUBY
+end
 wx, wy = SPOTS["W"]
 add_town.call(make_event(town_events.size + 1, "GG: Well", wx, wy) { |e| e.text("The water is cold and clean.") })
 nx, ny = SPOTS["N"]

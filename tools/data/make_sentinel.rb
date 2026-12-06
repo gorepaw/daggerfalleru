@@ -397,13 +397,14 @@ say.call("Citizen", "C", "People2", 2,
   [["Sentinel is the jewel of Hammerfell.", "Queen Akorithi keeps the peace."]])
 say.call("Town crier", "N", "People5", 2, []) do |e|
   e.script(<<-'RUBY'.gsub(/^ {4}/, "").chomp)
-    df_say([
-      "Queen Akorithi rules wisely. Sentinel has\nprospered since the war's end.",
-      "Prince Lhotun keeps to himself mostly.\nA studious young man, they say.",
-      "The old crypt in the eastern hills is haunted.\nOnly a fool would explore it.",
-      "Daggerfall lies to the northwest. King Gothryd\nmarried a Sentinel princess.",
-      "The Fighters Guild is always hiring in\nGothway Garden to the north.",
-    ].sample)
+    df_topics("OW: Sentinel City",
+      :greeting => "The crier pauses his round for you.",
+      :rumors => [
+        "Queen Akorithi rules wisely. Sentinel\nhas prospered since the war's end.",
+        "Prince Lhotun keeps to himself mostly.\nA studious young man, they say.",
+        "The old crypt in the eastern hills is\nhaunted. Only a fool would explore it.",
+        "King Gothryd of Daggerfall married a\nSentinel princess, they say.",
+      ])
   RUBY
 end
 

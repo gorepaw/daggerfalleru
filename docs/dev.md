@@ -206,6 +206,23 @@ with faction-flavoured templates reusing the shared dungeon quest spots. Temples
 (healing, 50-gold donation, join via `df_guildmaster(deity)`) and have no board. After changing any of these three
 city generators, rerun the downstream chain (`make_overworld.rb`, `make_quest_spots.rb`, `make_companions.rb`) as above.
 
+## Dialogue topics
+Town NPCs can offer an "ask about..." menu built from live world state, via one script command:
+
+```
+df_topics("OW: Sentinel City",
+  :greeting => "The crier pauses his round for you.",
+  :rumors   => ["A town-flavour line.", "Another one."])
+```
+
+`here` is the town's overworld event name (the same string a guild uses as its `:ow`). The menu offers **Any
+work?** (guilds/orders that post work here, and your standing with them), **Directions** (compass bearing + days
+on foot to the other towns), and **Rumours** (the `:rumors` lines mixed with faction/main-quest state). The logic
+is in `src/systems/dialogue.rb` (`DF::Topics` + the `df_topics` interpreter method); keep any new line inside the
+~44-char message window. It's currently wired into the capital criers and a Gothway townswoman — to give another
+NPC the menu, replace its `df_say`/lines with a `df_topics` script call and rerun that town's generator (then the
+downstream chain). Covered by `src/dev/topics_test.rb` (run in `tools/autotest.sh`).
+
 ## Companions (city inns)
 Premade recruits live in the city inns (`src/systems/companions.rb`, roster `src/content/companions.rb`).
 Each inn has a "Mercenary captain" who shows a rotating hire board, one named standing merc you can hire
