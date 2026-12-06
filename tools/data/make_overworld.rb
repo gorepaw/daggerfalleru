@@ -5,7 +5,8 @@
 #   Map005 (Gothway Garden town) — west road → overworld
 #   Map014 (Gothway Orchard) — east road → overworld
 #   Shedungent, Sentinel City, Underking's Crypt, Wayrest City, Direnni Tower,
-#   Orsinium, Scourg Barrow, Lysandus' Tomb, Woodborne Hall — exits → overworld
+#   Orsinium, Scourg Barrow, Lysandus' Tomb, Woodborne Hall,
+#   Castle Llugwych, Mantellan Crux — exits → overworld
 # Rerunnable. Editor must be closed.
 #   bash tools/datatool.sh tools/data/make_overworld.rb
 
@@ -29,6 +30,8 @@ ORSINIUM_ID = find_map.call("Orsinium")
 SCOURG_ID   = find_map.call("Scourg Barrow")
 LTOMB_ID    = find_map.call("Lysandus' Tomb")
 WBHALL_ID   = find_map.call("Woodborne Hall")
+LLUGWYCH_ID = find_map.call("Castle Llugwych")
+CRUX_ID     = find_map.call("Mantellan Crux")
 
 # Overworld coordinates (near Daggerfall coast)
 HOLD_OW    = [35, 50]   # existing event 20
@@ -44,6 +47,8 @@ ORSINIUM_OW = [50, 38]   # Wrothgarian Mountains, north-east of Daggerfall
 SCOURG_OW   = [35, 70]   # Dragontail Mountains, far south
 LTOMB_OW    = [40, 48]   # near Cryngaine battlefield, east of Daggerfall
 WBHALL_OW   = [48, 52]   # near Wayrest, north-east
+LLUGWYCH_OW = [28, 60]   # Castle Llugwych, south-west coast
+CRUX_OW     = [15, 30]   # Mantellan Crux, far north-west mountains
 
 # Arrival spots inside the locations
 TOWN_ARRIVAL    = [5, 18]   # west gate, facing east
@@ -58,6 +63,8 @@ ORSINIUM_ARRIVAL = [13, 15]  # inside entrance, facing up
 SCOURG_ARRIVAL   = [12, 15]  # inside entrance, facing up
 LTOMB_ARRIVAL    = [9, 11]   # inside entrance, facing up
 WBHALL_ARRIVAL   = [9, 11]   # inside entrance, facing up
+LLUGWYCH_ARRIVAL = [12, 15]  # inside entrance, facing up
+CRUX_ARRIVAL     = [9, 12]   # inside entrance, facing up
 
 ow = load_data(sprintf("Data/Map%03d.rvdata2", OW_ID))
 backup_once(["Data/MapInfos.rvdata2",
@@ -74,7 +81,9 @@ backup_once(["Data/MapInfos.rvdata2",
              sprintf("Data/Map%03d.rvdata2", ORSINIUM_ID),
              sprintf("Data/Map%03d.rvdata2", SCOURG_ID),
              sprintf("Data/Map%03d.rvdata2", LTOMB_ID),
-             sprintf("Data/Map%03d.rvdata2", WBHALL_ID)], "before-overworld-wiring")
+             sprintf("Data/Map%03d.rvdata2", WBHALL_ID),
+             sprintf("Data/Map%03d.rvdata2", LLUGWYCH_ID),
+             sprintf("Data/Map%03d.rvdata2", CRUX_ID)], "before-overworld-wiring")
 
 #--- overworld entrance events ------------------------------------------------
 
@@ -395,8 +404,62 @@ end
 pg.list = el.list
 wbhall_ev.pages << pg
 
+# Add or replace Castle Llugwych entrance event.
+llugwych_ev = ow.events.values.find { |e| e.name == "OW: Castle Llugwych" }
+unless llugwych_ev
+  eid = (ow.events.keys.max || 0) + 1
+  llugwych_ev = RPG::Event.new(LLUGWYCH_OW[0], LLUGWYCH_OW[1])
+  llugwych_ev.id = eid
+  llugwych_ev.name = "OW: Castle Llugwych"
+  ow.events[eid] = llugwych_ev
+end
+llugwych_ev.x, llugwych_ev.y = LLUGWYCH_OW[0], LLUGWYCH_OW[1]
+llugwych_ev.pages = []
+pg = RPG::Event::Page.new
+pg.trigger = 0
+pg.graphic.character_name = "!Door2"
+pg.graphic.character_index = 0
+pg.graphic.direction = 2
+pg.priority_type = 1
+el = EventList.new
+el.text("A crumbling castle ruin along the coast.", "This is Castle Llugwych.")
+el.choices(["Enter", "Walk on"]) do |i|
+  next unless i == 0
+  el.se("Open1")
+  el.transfer(LLUGWYCH_ID, LLUGWYCH_ARRIVAL[0], LLUGWYCH_ARRIVAL[1], 8, 0)
+end
+pg.list = el.list
+llugwych_ev.pages << pg
+
+# Add or replace Mantellan Crux entrance event.
+crux_ev = ow.events.values.find { |e| e.name == "OW: Mantellan Crux" }
+unless crux_ev
+  eid = (ow.events.keys.max || 0) + 1
+  crux_ev = RPG::Event.new(CRUX_OW[0], CRUX_OW[1])
+  crux_ev.id = eid
+  crux_ev.name = "OW: Mantellan Crux"
+  ow.events[eid] = crux_ev
+end
+crux_ev.x, crux_ev.y = CRUX_OW[0], CRUX_OW[1]
+crux_ev.pages = []
+pg = RPG::Event::Page.new
+pg.trigger = 0
+pg.graphic.character_name = "!Door2"
+pg.graphic.character_index = 0
+pg.graphic.direction = 2
+pg.priority_type = 1
+el = EventList.new
+el.text("A shimmering portal to Aetherius.", "The Mantellan Crux lies beyond.")
+el.choices(["Enter", "Walk on"]) do |i|
+  next unless i == 0
+  el.se("Open1")
+  el.transfer(CRUX_ID, CRUX_ARRIVAL[0], CRUX_ARRIVAL[1], 8, 0)
+end
+pg.list = el.list
+crux_ev.pages << pg
+
 save_data(ow, sprintf("Data/Map%03d.rvdata2", OW_ID))
-L.log("overworld: ...scourg #{scourg_ev.id}, ltomb #{ltomb_ev.id}, wbhall #{wbhall_ev.id}")
+L.log("overworld: ...llugwych #{llugwych_ev.id}, crux #{crux_ev.id}")
 
 #--- Privateer's Hold: exit stairs → overworld --------------------------------
 hold = load_data(sprintf("Data/Map%03d.rvdata2", HOLD_ID))
@@ -662,4 +725,48 @@ if wbhall_exit
   L.log("woodborne hall: exit stairs → overworld (#{WBHALL_OW[0]},#{WBHALL_OW[1] + 1})")
 else
   L.log("WARNING: no exit stairs found in Woodborne Hall")
+end
+
+#--- Castle Llugwych: exit stairs → overworld ----------------------------------
+llugwych = load_data(sprintf("Data/Map%03d.rvdata2", LLUGWYCH_ID))
+llugwych_exit = llugwych.events.values.find { |e| e.name == "CL: Exit stairs" }
+if llugwych_exit
+  llugwych_exit.pages = [RPG::Event::Page.new]
+  pg = llugwych_exit.pages[0]
+  pg.trigger = 1
+  pg.priority_type = 0
+  el = EventList.new
+  el.text("You pick your way through the crumbling", "castle and emerge outside.")
+  el.choices(["Leave Castle Llugwych", "Stay"]) do |i|
+    next unless i == 0
+    el.se("Move", 60)
+    el.transfer(OW_ID, LLUGWYCH_OW[0], LLUGWYCH_OW[1] + 1, 2, 0)
+  end
+  pg.list = el.list
+  save_data(llugwych, sprintf("Data/Map%03d.rvdata2", LLUGWYCH_ID))
+  L.log("castle llugwych: exit stairs → overworld (#{LLUGWYCH_OW[0]},#{LLUGWYCH_OW[1] + 1})")
+else
+  L.log("WARNING: no exit stairs found in Castle Llugwych")
+end
+
+#--- Mantellan Crux: exit stairs → overworld -----------------------------------
+crux = load_data(sprintf("Data/Map%03d.rvdata2", CRUX_ID))
+crux_exit = crux.events.values.find { |e| e.name == "MC: Exit stairs" }
+if crux_exit
+  crux_exit.pages = [RPG::Event::Page.new]
+  pg = crux_exit.pages[0]
+  pg.trigger = 1
+  pg.priority_type = 0
+  el = EventList.new
+  el.text("You feel reality shift around you as you", "step back from the Crux.")
+  el.choices(["Leave the Crux", "Stay"]) do |i|
+    next unless i == 0
+    el.se("Move", 60)
+    el.transfer(OW_ID, CRUX_OW[0], CRUX_OW[1] + 1, 2, 0)
+  end
+  pg.list = el.list
+  save_data(crux, sprintf("Data/Map%03d.rvdata2", CRUX_ID))
+  L.log("mantellan crux: exit stairs → overworld (#{CRUX_OW[0]},#{CRUX_OW[1] + 1})")
+else
+  L.log("WARNING: no exit stairs found in Mantellan Crux")
 end

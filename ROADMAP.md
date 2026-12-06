@@ -209,7 +209,14 @@ These multiply content, so they matter most for a game like this.
 
 ### Phase 7: Regions 2–3 and the main quest (L++)
 - [ ] Remaining regions, towns, factions and dungeons
-- [ ] Main quest Acts 2–3, faction branching, 4+ endings — script content ready (`content/main_quest.rb` all 3 acts, 7 endings); needs maps for Orsinium, Scourg Barrow, Castle Llugwych, Woodborne Hall, Lysandus' Tomb, Castle Daggerfall treasury, Mantellan Crux
+- [x] Main quest Acts 2–3, faction branching, 4+ endings — script content ready (`content/main_quest.rb` all 3 acts, 7 endings); all dungeon maps built
+  - [x] Orsinium (`tools/data/make_orsinium.rb`): Gortwog quests (mq_dust, mq_recover_letter, Barenziah's biography)
+  - [x] Scourg Barrow (`tools/data/make_scourg_barrow.rb`): Morgiah letter delivery, Mannimarco
+  - [x] Lysandus' Tomb (`tools/data/make_lysandus_tomb.rb`): ghost revelation (mq_tomb)
+  - [x] Woodborne Hall (`tools/data/make_woodborne_hall.rb`): boss confrontation, Lord Woodborne (mq_woodborne)
+  - [x] Castle Llugwych (`tools/data/make_llugwych.rb`): Underking's cursed relic quest (mq_underking)
+  - [x] Daggerfall Treasury (`tools/data/make_daggerfall_treasury.rb`): Totem retrieval + 7-faction choice (mq_totem)
+  - [x] Mantellan Crux (`tools/data/make_mantellan_crux.rb`): final dungeon, Mantella + ending (mq_mantella)
 - [ ] World state reacts to the ending path (NPC lines, faction leaders, region control)
 
 **Exit test:** every ending reachable in a full run, plus a story-flag audit spreadsheet with no dead branches.

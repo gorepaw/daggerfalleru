@@ -190,4 +190,59 @@ class Game_Interpreter
     df_say(response) if response
     DF::MainQuest.advance(:totem_choice)
   end
+
+  # Present the totem choice to the player (two pages of choices, 7 factions).
+  def df_mq_totem_choice
+    holders = [
+      [:emperor,    "The Emperor (Brisienna)"],
+      [:gortwog,    "Gortwog (Orsinium)"],
+      [:akorithi,   "Queen Akorithi (Sentinel)"],
+      [:gothryd,    "King Gothryd (Daggerfall)"],
+      [:eadwyre,    "King Eadwyre (Wayrest)"],
+      [:mannimarco, "Mannimarco (Necromancers)"],
+      [:underking,  "The Underking"],
+    ]
+    chosen = nil
+    loop do
+      page1 = holders[0, 3].map { |h| h[1] } + ["More..."]
+      pick1 = df_choose("Who will you give the Totem to?", page1)
+      if pick1 < 3
+        chosen = holders[pick1]
+      else
+        page2 = holders[3, 3].map { |h| h[1] } + ["More..."]
+        pick2 = df_choose("Who will you give the Totem to?", page2)
+        if pick2 < 3
+          chosen = holders[3 + pick2]
+        else
+          page3 = [holders[6][1], "Back..."]
+          pick3 = df_choose("Who will you give the Totem to?", page3)
+          chosen = holders[6] if pick3 == 0
+        end
+      end
+      break if chosen
+    end
+    df_say("You present the Totem of Tiber Septim to\n#{chosen[1]}.")
+    df_mq_totem_give(chosen[0])
+    DF.quest_done("mq_totem",
+                  "I gave the Totem to #{chosen[1]}. " \
+                  "Now I must find the Mantella.")
+  end
+
+  # Play the ending sequence based on the totem holder.
+  def df_mq_ending
+    holder = DF::MainQuest.totem_holder
+    ending = DF::MQContent::ENDINGS[holder]
+    unless ending
+      df_say("(df_mq_ending: no ending for #{holder})")
+      return
+    end
+    title, text = ending
+    DF::MainQuest.advance(:ending)
+    RPG::BGM.stop
+    RPG::BGS.stop
+    Audio.se_play("Audio/SE/Flash2", 100, 80)
+    df_say(text)
+    df_say("THE END\n\nEnding: #{title}")
+    SceneManager.goto(Scene_Title)
+  end
 end

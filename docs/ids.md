@@ -71,6 +71,9 @@ Generators find these by name, so reruns reuse the same slot. Don't rename them 
 | Troops | 46–47 | LT: Wraith, LT: Ghost | `tools/data/make_lysandus_tomb.rb` |
 | Troops | 48–49 | WH: Guard, WH: Lord Woodborne | `tools/data/make_woodborne_hall.rb` |
 | Enemies | 68 | Lord Woodborne (`<df_class: Knight>`) | `tools/data/make_woodborne_hall.rb` |
+| Troops | 50–52 | CL: Skeletal Warrior, CL: Ghost, CL: Wraith | `tools/data/make_llugwych.rb` |
+| Troops | 53 | DT: Guard | `tools/data/make_daggerfall_treasury.rb` |
+| Troops | 54–55 | MC: Iron Atronach, MC: Daedra Lord | `tools/data/make_mantellan_crux.rb` |
 
 The hold's events track their state with self switches (and the key item), so they use no global switches or variables.
 Contract switches (401–403) are turned on and off by the quest system (`:switch` in `DF.quest_start`); don't set them in events.
