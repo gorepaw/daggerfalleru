@@ -596,8 +596,9 @@ end
     :wander => true, :lose => wake_in_temple)
 end
 
-# Orchard: outside the east gate. Road west back to town, road east (travel not built
-# yet), apple trees north of the road (the orc, A), field and an orchard hand south.
+# Orchard: outside the east gate. Road west back to town, road east (rewired to the
+# overworld by make_overworld.rb), apple trees north of the road (the orc, A), field
+# and an orchard hand south.
 OW, OH = 40, 24
 ogrid = Array.new(OH) { Array.new(OW, ".") }
 ofill = lambda { |x0, y0, x1, y1, ch| (y0..y1).each { |y| (x0..x1).each { |x| ogrid[y][x] = ch } } }
@@ -629,7 +630,7 @@ oadd = lambda { |e| orchard_events << e; e }
     e.transfer(town_id, TW - 2, oy + 7, 4, 0)
   end)
   oadd.call(make_event(orchard_events.size + 1, "GG: Orchard road east", OW - 1, oy, :priority => 0, :trigger => 1) do |e|
-    e.text("The road east winds off into the hills.", "(Travel to other places isn't built yet.)")
+    e.text("The road east winds off into the hills.")  # replaced by make_overworld.rb
     e.route(-1, [[2]], true, true)
   end)
 end

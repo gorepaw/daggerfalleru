@@ -2,143 +2,217 @@
 # ** Procedural quest generator  (Daggerfalleru)
 #------------------------------------------------------------------------------
 #  Generates guild contracts from templates, using quest spots in existing
-#  dungeons.  Generated quests behave like handmade contracts (systems/
-#  contracts.rb): they appear on the guild's contract board after all handmade
-#  contracts are completed, and use the same accept/kill/pay flow.
+#  dungeons and towns.  Generated contracts appear on a guild's contract board
+#  once its handmade contracts (systems/contracts.rb) are all done, and use the
+#  same accept / target / pay flow.  They are kept in the save file.
 #
-#  Content files register dungeons and templates:
-#    DF::QuestGen.dungeon(:key => "...", :map => "...", ...)
-#    DF::QuestGen.template(:min_rank => 0, :guilds => [41], ...)
-#  See content/quest_spots.rb for the registrations and
-#  tools/data/make_quest_spots.rb for the event placement.
+#  Quest kinds (a template and a spot must share one):
+#    :slay     beat the creature at the spot
+#    :fetch    open the chest at the spot, bring the goods to the guildmaster
+#    :rescue   free the captive at the spot
+#    :deliver  carry a sealed parcel to the contact at the spot (a town inn)
 #
-#  Spot events on dungeon maps call:
-#    DF::QuestGen.spot_kill("spot_key")
-#  when the player defeats the target.
+#  Deadlines and pay grow with the round trip from the guild's town to the
+#  spot's place, walked on the overworld at Daggerfall's on-foot rates.
+#
+#  Content files register guilds, places and templates:
+#    DF::QuestGen.guild(41, :master => "...", :ow => "OW: Gothway Garden")
+#    DF::QuestGen.place(:key => "...", :map => "...", :tier => 1, :spots => [...])
+#    DF::QuestGen.template(:kind => :slay, :min_rank => 0, ...)
+#  See content/quest_spots.rb.  tools/data/make_quest_spots.rb reads the same
+#  registrations and places the spot events.
+#
+#  Spot events call (script command):
+#    DF::QuestGen.spot_kill("spot_key")    slay spots, after a won battle
+#    df_qgen_spot("spot_key")              fetch / rescue / deliver spots
 #==============================================================================
 
 module DF
+  module QuestGenConfig
+    RECENT       = 4      # spots kept out of rotation after use
+    SITE_DAYS    = 3      # days allowed at the destination (plus local walking)
+    GOLD_PER_DAY = 12     # extra pay per day of round-trip travel
+    TIER_OVER_RANK = 2    # places up to guild rank + this tier are offered
+    PARCEL_ITEM  = "Sealed Parcel"     # key items made by make_quest_spots.rb
+    GOODS_ITEM   = "Recovered Goods"
+    MSG = {
+      :parcel_given => "You are handed a sealed parcel.",
+      :no_parcel    => "\"You've nothing for me, stranger.\"",
+    }
+  end
+
   module QuestGen
-    DUNGEONS  = {}
+    include QuestGenConfig
+    GUILDS    = {}
+    PLACES    = {}
     TEMPLATES = []
+    KINDS     = [:slay, :fetch, :rescue, :deliver]
 
-    def self.dungeon(d)
-      DUNGEONS[d[:key]] = d
-    end
+    def self.guild(id, g);  GUILDS[id] = g;        end
+    def self.place(p);      PLACES[p[:key]] = p;   end
+    def self.template(t);   TEMPLATES << t;        end
 
-    def self.template(t)
-      TEMPLATES << t
-    end
+    def self.contracts; $game_party.df_qgen_contracts; end
 
     #--------------------------------------------------------------------------
-    # Generate a new contract for the guild if possible.  Called by the
-    # contract board (contracts.rb) when no handmade contracts remain.
+    # Post a new contract for the guild if it has none open.  Called by the
+    # contract board when no handmade contract remains.
     #--------------------------------------------------------------------------
     def self.maybe_generate(guild)
-      return if DF::Contracts.active(guild)
-      has_open = DF::Contracts::LIST.any? do |c|
-        c[:qgen] && c[:guild] == guild &&
-          !DF.quest_done?(c[:key]) && !DF.quest_failed?(c[:key])
-      end
-      return if has_open
-
-      rank   = DF.guild_rank(guild)
-      region = guild_region(guild)
-      return unless region
-
-      tier   = [rank + 2, 2].max
-      viable = DUNGEONS.values.select do |d|
-        d[:region] == region && d[:tier] <= tier && d[:spots] && !d[:spots].empty?
-      end
-      return if viable.empty?
-
-      viable_t = TEMPLATES.select do |t|
-        t[:min_rank] <= rank && (t[:guilds].nil? || t[:guilds].include?(guild))
-      end
-      return if viable_t.empty?
-
-      dun  = viable.sample
-      spot = dun[:spots].sample
-      tmpl = viable_t.sample
-
-      counter = next_counter
-      key  = sprintf("qgen_%d_%d", guild, counter)
-      gold = tmpl[:gold_base] + rank * tmpl[:gold_rank]
-      days = tmpl[:days]
-
-      title = sprintf(tmpl[:titles].sample, dun[:short_name])
-
-      enemy_cap = spot[:enemy_name].sub(/\A./) { |m| m.upcase }
-      post = [
-        sprintf("%s %s reported in", tmpl[:post_headers].sample, enemy_cap),
-        sprintf("%s.", dun[:short_name]),
-        sprintf("%d days. %d gold.", days, gold)
-      ]
-
-      text   = sprintf(tmpl[:journal], dun[:short_name], spot[:enemy_name])
-      report = tmpl[:reports].sample
-
-      c = {
-        :key => key, :guild => guild, :rank => 0,
-        :title => title, :giver => guildmaster_name(guild),
-        :days => days, :switch => spot[:switch],
-        :kills => 1, :gold => gold,
-        :done_rep => tmpl[:done_rep], :fail_rep => tmpl[:fail_rep],
-        :post => post, :text => text,
-        :cleared => tmpl[:cleared],
-        :report => report,
-        :qgen => true, :qgen_spot => spot[:key]
-      }
-      DF::Contracts.add(c)
+      return nil unless GUILDS[guild]
+      prune(guild)
+      return nil if contracts.any? { |c| c[:guild] == guild }
+      c = generate(guild)
+      contracts << c if c
       c
     end
 
-    #--------------------------------------------------------------------------
-    # Called by Contracts.accept for generated quests.  Clears the spot
-    # event's self-switch A so the enemy reappears for the new quest.
-    #--------------------------------------------------------------------------
-    def self.on_accept(c)
-      spot = spot_data(c[:qgen_spot])
-      return unless spot
-      dun = dungeon_for_spot(c[:qgen_spot])
-      return unless dun
-      map_id = find_map(dun[:map])
-      return unless map_id
-      ev_id = spot_event_id(map_id, spot[:event_name])
-      $game_self_switches[[map_id, ev_id, "A"]] = false if ev_id
+    def self.generate(guild)
+      g     = GUILDS[guild]
+      rank  = DF.guild_rank(guild)
+      temps = TEMPLATES.select { |t| t[:min_rank] <= rank && (t[:guilds].nil? || t[:guilds].include?(guild)) }
+      pairs = open_spots(rank + TIER_OVER_RANK, temps.map { |t| t[:kind] }.uniq)
+      return nil if pairs.empty?
+
+      recent = $game_party.df_qgen_recent
+      kinds  = pairs.map { |_, s| s[:kind] }.uniq
+      kind   = (kinds.size > 1 ? kinds - [recent[:kind]] : kinds).sample
+      place, spot = pairs.select { |_, s| s[:kind] == kind }.sample
+      tmpl   = temps.select { |t| t[:kind] == kind }.sample
+
+      travel = round_trip_days(g[:ow], place[:ow])
+      days   = SITE_DAYS + travel
+      gold   = tmpl[:gold_base] + rank * tmpl[:gold_rank] + travel * GOLD_PER_DAY
+      vars   = { :place => place[:name], :days => days, :gold => gold,
+                 :target => (spot[:target] || (tmpl[:targets] || [""]).sample) }
+      vars[:Target] = vars[:target].sub(/\A./) { |m| m.upcase }
+
+      recent[:spots] = ([spot[:key]] + recent[:spots])[0, RECENT]
+      recent[:kind]  = kind
+      key = sprintf("qgen_%d_%d", guild, $game_party.df_qgen_counter += 1)
+      {
+        :key => key, :guild => guild, :rank => 0,
+        :title => fmt(tmpl[:titles].sample, vars), :giver => g[:master],
+        :days => days, :switch => spot[:switch], :kills => 1, :gold => gold,
+        :item => (kind == :fetch ? GOODS_ITEM : nil),
+        :done_rep => tmpl[:done_rep], :fail_rep => tmpl[:fail_rep],
+        :post => tmpl[:post].map { |l| fmt(l, vars.merge(:header => tmpl[:post_headers].sample)) },
+        :text => fmt(tmpl[:journal], vars), :cleared => fmt(tmpl[:cleared], vars),
+        :report => tmpl[:reports].sample,
+        :spot_lines => (tmpl[:spot_lines] || [[]]).sample.map { |l| fmt(l, vars) },
+        :qgen => true, :qgen_spot => spot[:key], :qgen_kind => kind,
+      }
+    end
+
+    # [place, spot] pairs a contract could use now: tier allowed, kind has a
+    # template, spot not in use by another quest, not used recently (unless
+    # nothing else is left).
+    def self.open_spots(max_tier, kinds)
+      all = []
+      PLACES.each_value do |p|
+        next if p[:tier] > max_tier
+        p[:spots].each do |s|
+          all << [p, s] if kinds.include?(s[:kind]) && !$game_switches[s[:switch]]
+        end
+      end
+      fresh = all.reject { |_, s| $game_party.df_qgen_recent[:spots].include?(s[:key]) }
+      fresh.empty? ? all : fresh
+    end
+
+    # Drop the guild's finished and failed contracts (the journal keeps their
+    # record) and any quest items no open contract needs any more.
+    def self.prune(guild)
+      contracts.reject! { |c| c[:guild] == guild && (DF.quest_done?(c[:key]) || DF.quest_failed?(c[:key])) }
+      [[PARCEL_ITEM, :deliver], [GOODS_ITEM, :fetch]].each do |name, kind|
+        next if contracts.any? { |c| c[:qgen_kind] == kind && DF.quest_active?(c[:key]) }
+        it = item(name)
+        $game_party.lose_item(it, 99) if it
+      end
     end
 
     #--------------------------------------------------------------------------
-    # Called by quest spot events when the player defeats a target.
+    # Called by Contracts.accept.  Brings the spot's event back for the new
+    # contract and hands over the parcel for a delivery.
     #--------------------------------------------------------------------------
-    def self.spot_kill(spot_key)
-      c = DF::Contracts::LIST.find do |x|
-        x[:qgen_spot] == spot_key && DF.quest_active?(x[:key])
+    def self.on_accept(c)
+      place, spot = find_spot(c[:qgen_spot])
+      return unless spot
+      map_id = map_id(place[:map])
+      ev_id = map_id && spot_event_id(map_id, spot[:event_name])
+      $game_self_switches[[map_id, ev_id, "A"]] = false if ev_id
+      if c[:qgen_kind] == :deliver && (it = item(PARCEL_ITEM)) && !$game_party.has_item?(it)
+        $game_party.gain_item(it, 1)
       end
-      return 0 unless c
-      DF::Contracts.kill(c[:key])
+    end
+
+    # A slay target beaten (or another spot's goal met).  Returns kills so far.
+    def self.spot_kill(spot_key)
+      c = active_for(spot_key)
+      c ? DF::Contracts.kill(c[:key]) : 0
+    end
+
+    def self.active_for(spot_key)
+      contracts.find { |x| x[:qgen_spot] == spot_key && DF.quest_active?(x[:key]) }
+    end
+
+    #--------------------------------------------------------------------------
+    # Travel: walk the straight line between two overworld events, adding up
+    # the on-foot minutes of each tile's climate (DF::Travel).  Whole days,
+    # there and back.
+    #--------------------------------------------------------------------------
+    def self.round_trip_days(from, to)
+      a, b = ow_pos(from), ow_pos(to)
+      return 0 unless a && b
+      (2 * line_minutes(a, b) / DF::CalendarConfig::MINUTES_PER_DAY.to_f).ceil
+    end
+
+    def self.line_minutes(a, b)
+      w, h = ow_size
+      steps = (b[0] - a[0]).abs + (b[1] - a[1]).abs
+      scale = DF::CalendarConfig::WORLD_W.to_f / w
+      total = 0.0
+      steps.times do |i|
+        t = (i + 0.5) / steps
+        x = (a[0] + (b[0] - a[0]) * t).round
+        y = (a[1] + (b[1] - a[1]) * t).round
+        climate = DF::Travel.climate_at(x, y, w, h)
+        total += DF::Travel.minutes_per_pixel(climate, :foot, false, false) * scale
+      end
+      total
+    end
+
+    def self.ow_map
+      @ow_map ||= load_data(sprintf("Data/Map%03d.rvdata2", DF::CalendarConfig::OVERWORLD_MAPS.first))
+    end
+    def self.ow_size; [ow_map.width, ow_map.height]; end
+
+    # Position of a named overworld event (nil = a local place: no travel).
+    def self.ow_pos(name)
+      return nil unless name
+      @ow_pos ||= {}
+      return @ow_pos[name] if @ow_pos.key?(name)
+      ev = ow_map.events.values.find { |e| e.name == name }
+      @ow_pos[name] = ev && [ev.x, ev.y]
     end
 
     #--------------------------------------------------------------------------
     # Helpers
     #--------------------------------------------------------------------------
-    def self.spot_data(spot_key)
-      DUNGEONS.each_value do |d|
-        next unless d[:spots]
-        d[:spots].each { |s| return s if s[:key] == spot_key }
+    def self.fmt(str, vars)
+      str.to_s.gsub(/\{(\w+)\}/) { vars.key?($1.to_sym) ? vars[$1.to_sym].to_s : $& }
+    end
+
+    def self.find_spot(spot_key)
+      PLACES.each_value do |p|
+        s = p[:spots].find { |x| x[:key] == spot_key }
+        return [p, s] if s
       end
       nil
     end
 
-    def self.dungeon_for_spot(spot_key)
-      DUNGEONS.each_value do |d|
-        next unless d[:spots]
-        return d if d[:spots].any? { |s| s[:key] == spot_key }
-      end
-      nil
-    end
+    def self.item(name); $data_items.find { |i| i && i.name == name }; end
 
-    def self.find_map(name)
+    def self.map_id(name)
       $data_mapinfos.keys.find { |k| $data_mapinfos[k].name == name }
     end
 
@@ -150,20 +224,37 @@ module DF
       ev = map.events.values.find { |e| e.name == event_name }
       @ev_cache[ck] = ev ? ev.id : nil
     end
-
-    def self.next_counter
-      $game_party.df_qgen_counter = ($game_party.df_qgen_counter || 0) + 1
-    end
-
-    GUILD_REGIONS  = { 41 => :gothway }
-    GUILDMASTERS   = { 41 => "Guildmaster Brannoc Hale" }
-
-    def self.guild_region(guild); GUILD_REGIONS[guild]; end
-    def self.guildmaster_name(guild); GUILDMASTERS[guild] || "the guildmaster"; end
   end
 end
 
 class Game_Party
-  def df_qgen_counter; @df_qgen_counter ||= 0; end
+  def df_qgen_contracts; @df_qgen_contracts ||= []; end
+  def df_qgen_recent;    @df_qgen_recent ||= { :spots => [], :kind => nil }; end
+  def df_qgen_counter;   @df_qgen_counter ||= 0; end
   def df_qgen_counter=(n); @df_qgen_counter = n; end
+end
+
+class Game_Interpreter
+  # Fetch, rescue and deliver spots.  On success the event's self switch A
+  # goes ON (its blank page hides it); otherwise it stays for another try.
+  def df_qgen_spot(spot_key)
+    q = DF::QuestGen
+    c = q.active_for(spot_key)
+    return false unless c
+    if c[:qgen_kind] == :deliver
+      parcel = q.item(DF::QuestGenConfig::PARCEL_ITEM)
+      unless parcel && $game_party.has_item?(parcel)
+        df_say(DF::QuestGenConfig::MSG[:no_parcel])
+        return false
+      end
+      $game_party.lose_item(parcel, 1)
+    elsif c[:qgen_kind] == :fetch
+      goods = q.item(DF::QuestGenConfig::GOODS_ITEM)
+      $game_party.gain_item(goods, 1) if goods
+    end
+    df_say(c[:spot_lines].join("\n")) unless c[:spot_lines].empty?
+    q.spot_kill(spot_key)
+    $game_self_switches[[@map_id, @event_id, "A"]] = true
+    true
+  end
 end

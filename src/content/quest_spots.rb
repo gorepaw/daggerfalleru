@@ -1,76 +1,195 @@
 #==============================================================================
-# ** Quest spot registrations  (Daggerfalleru content)
+# ** Quest generator content  (Daggerfalleru)
 #------------------------------------------------------------------------------
-#  Registers dungeons and quest templates for the procedural quest generator
-#  (systems/quest_gen.rb).  Quest spot events are placed by
-#  tools/data/make_quest_spots.rb — run it after the dungeon generators.
+#  Guilds, places, quest spots and templates for systems/quest_gen.rb.
+#  tools/data/make_quest_spots.rb places the spot events from these same
+#  entries: rerun it after editing a spot, and after rerunning any dungeon or
+#  town generator (those rebuild their maps without the spot events).
+#
+#  Place keys:  :key, :map (map name), :name (shown to the player),
+#               :ow (overworld event name; nil = next to the guild's town),
+#               :tier (offered from guild rank tier - 2 up), :spots
+#  Spot keys:   :key, :kind, :switch (docs/ids.md), :event_name, :at (hint;
+#               the tool picks the nearest free floor tile)
+#               :slay    :target, :troop, :char, :index, :wander
+#               :rescue  :char, :index (the captive)
+#               :deliver :char, :index (the contact)
+#               :fetch   (a chest)
 #==============================================================================
 
-# --- Dungeons ----------------------------------------------------------------
+DF::QuestGen.guild(41, :master => "Guildmaster Brannoc Hale", :ow => "OW: Gothway Garden")
 
-DF::QuestGen.dungeon(
-  :key => "privateers_hold",
-  :map => "Privateer's Hold",
-  :region => :gothway,
-  :tier => 1,
-  :short_name => "Privateer's Hold",
+# --- Places near Gothway ------------------------------------------------------
+
+DF::QuestGen.place(
+  :key => "privateers_hold", :map => "Privateer's Hold", :name => "Privateer's Hold",
+  :ow => nil, :tier => 1,
   :spots => [
-    { :key => "ph_qspot_1", :switch => 404, :enemy_name => "rats",
-      :event_name => "QS: Hold vermin",
-      :troop_name => "PH: Rat", :char => "Monster3", :index => 4 },
-    { :key => "ph_qspot_2", :switch => 405, :enemy_name => "a giant bat",
-      :event_name => "QS: Hold bat",
-      :troop_name => "PH: Giant Bat", :char => "Monster3", :index => 0 },
-  ]
-)
+    { :key => "ph_qspot_1", :kind => :slay, :switch => 404, :event_name => "QS: Hold vermin",
+      :at => [28, 18], :target => "rats", :troop => "PH: Rat", :char => "Monster3", :index => 4, :wander => true },
+    { :key => "ph_qspot_2", :kind => :slay, :switch => 405, :event_name => "QS: Hold bat",
+      :at => [14, 38], :target => "a giant bat", :troop => "PH: Giant Bat", :char => "Monster3", :index => 0, :wander => true },
+    { :key => "ph_qspot_3", :kind => :fetch, :switch => 408, :event_name => "QS: Hold cache",
+      :at => [22, 30] },
+  ])
 
-DF::QuestGen.dungeon(
-  :key => "barrowmere_crypt",
-  :map => "Barrowmere Crypt",
-  :region => :gothway,
-  :tier => 2,
-  :short_name => "Barrowmere Crypt",
+DF::QuestGen.place(
+  :key => "barrowmere_crypt", :map => "Barrowmere Crypt", :name => "Barrowmere Crypt",
+  :ow => nil, :tier => 1,
   :spots => [
-    { :key => "bm_qspot_1", :switch => 406, :enemy_name => "a skeletal warrior",
-      :event_name => "QS: Crypt skeleton",
-      :troop_name => "BM: Skeletal Warrior", :char => "Monster4", :index => 2 },
-    { :key => "bm_qspot_2", :switch => 407, :enemy_name => "a zombie",
-      :event_name => "QS: Crypt undead",
-      :troop_name => "BM: Zombie", :char => "Monster4", :index => 0 },
-  ]
-)
+    { :key => "bm_qspot_1", :kind => :slay, :switch => 406, :event_name => "QS: Crypt skeleton",
+      :at => [12, 8], :target => "a skeletal warrior", :troop => "BM: Skeletal Warrior", :char => "Monster4", :index => 2, :wander => true },
+    { :key => "bm_qspot_2", :kind => :slay, :switch => 407, :event_name => "QS: Crypt undead",
+      :at => [8, 5], :target => "a zombie", :troop => "BM: Zombie", :char => "Monster4", :index => 0 },
+    { :key => "bm_qspot_3", :kind => :rescue, :switch => 409, :event_name => "QS: Crypt captive",
+      :at => [15, 6], :char => "People2", :index => 2 },
+  ])
 
-# --- Templates ---------------------------------------------------------------
+# --- Places further out (walked on the overworld) -------------------------------
+
+DF::QuestGen.place(
+  :key => "shedungent", :map => "Shedungent", :name => "Shedungent",
+  :ow => "OW: Shedungent", :tier => 2,
+  :spots => [
+    { :key => "sh_qspot_1", :kind => :slay, :switch => 410, :event_name => "QS: Shedungent imp",
+      :at => [6, 5], :target => "an imp", :troop => "SH: Imp", :char => "Monster2", :index => 0, :wander => true },
+    { :key => "sh_qspot_2", :kind => :fetch, :switch => 411, :event_name => "QS: Shedungent cache",
+      :at => [20, 5] },
+    { :key => "sh_qspot_3", :kind => :rescue, :switch => 412, :event_name => "QS: Shedungent captive",
+      :at => [18, 9], :char => "People3", :index => 1 },
+  ])
+
+DF::QuestGen.place(
+  :key => "underking_crypt", :map => "Underking's Crypt", :name => "Underking's Crypt",
+  :ow => "OW: Underking's Crypt", :tier => 3,
+  :spots => [
+    { :key => "uc_qspot_1", :kind => :slay, :switch => 413, :event_name => "QS: Crypt warrior",
+      :at => [5, 5], :target => "a skeletal warrior", :troop => "UC: Skeletal Warrior", :char => "Monster4", :index => 2, :wander => true },
+    { :key => "uc_qspot_2", :kind => :fetch, :switch => 414, :event_name => "QS: Crypt cache",
+      :at => [17, 5] },
+  ])
+
+DF::QuestGen.place(
+  :key => "direnni_tower", :map => "Direnni Tower", :name => "Direnni Tower",
+  :ow => "OW: Direnni Tower", :tier => 3,
+  :spots => [
+    { :key => "dt_qspot_1", :kind => :slay, :switch => 415, :event_name => "QS: Tower spider",
+      :at => [5, 6], :target => "a giant spider", :troop => "DT: Spider", :char => "Monster2", :index => 4, :wander => true },
+    { :key => "dt_qspot_2", :kind => :rescue, :switch => 416, :event_name => "QS: Tower captive",
+      :at => [15, 6], :char => "People1", :index => 5 },
+  ])
+
+DF::QuestGen.place(
+  :key => "castle_llugwych", :map => "Castle Llugwych", :name => "Castle Llugwych",
+  :ow => "OW: Castle Llugwych", :tier => 4,
+  :spots => [
+    { :key => "cl_qspot_1", :kind => :slay, :switch => 417, :event_name => "QS: Llugwych wraith",
+      :at => [8, 5], :target => "a wraith", :troop => "CL: Wraith", :char => "Monster4", :index => 4, :wander => true },
+    { :key => "cl_qspot_2", :kind => :fetch, :switch => 418, :event_name => "QS: Llugwych cache",
+      :at => [20, 12] },
+    { :key => "cl_qspot_3", :kind => :rescue, :switch => 419, :event_name => "QS: Llugwych captive",
+      :at => [12, 14], :char => "People2", :index => 6 },
+  ])
+
+DF::QuestGen.place(
+  :key => "scourg_barrow", :map => "Scourg Barrow", :name => "Scourg Barrow",
+  :ow => "OW: Scourg Barrow", :tier => 4,
+  :spots => [
+    { :key => "sb_qspot_1", :kind => :slay, :switch => 420, :event_name => "QS: Barrow warrior",
+      :at => [8, 13], :target => "a skeletal warrior", :troop => "SB: Skeletal Warrior", :char => "Monster4", :index => 2, :wander => true },
+    { :key => "sb_qspot_2", :kind => :fetch, :switch => 421, :event_name => "QS: Barrow cache",
+      :at => [20, 13] },
+  ])
+
+# --- Towns: courier contacts in the inns ---------------------------------------
+
+[["daggerfall", "Daggerfall Inn", "Daggerfall", "OW: Daggerfall City", 422],
+ ["sentinel",   "Sentinel Inn",   "Sentinel",   "OW: Sentinel City",   423],
+ ["wayrest",    "Wayrest Inn",    "Wayrest",    "OW: Wayrest City",    424]].each do |key, map, name, ow, sw|
+  DF::QuestGen.place(
+    :key => "#{key}_inn", :map => map, :name => name, :ow => ow, :tier => 1,
+    :spots => [
+      { :key => "#{key}_contact", :kind => :deliver, :switch => sw, :event_name => "QS: Guild contact",
+        :at => [5, 5], :char => "People3", :index => 3 },
+    ])
+end
+
+# --- Templates (Fighters Guild) -------------------------------------------------
+# Text fields take {place} {target} {Target} {days} {gold}; posts also {header}.
+# Keep each message line under about 44 characters.
 
 DF::QuestGen.template(
-  :min_rank => 0,
-  :guilds   => [41],
-  :titles   => ["Trouble in %s", "Creature in %s", "Clear %s"],
+  :kind => :slay, :min_rank => 0, :guilds => [41],
+  :titles   => ["Trouble in {place}", "Creature in {place}", "Clear {place}"],
   :post_headers => ["WORK AVAILABLE.", "GUILD BUSINESS."],
-  :journal  => "A creature has been reported in %s. Find and kill %s, then report to the guildmaster.",
+  :post     => ["{header} {Target}", "reported in {place}.", "{days} days. {gold} gold."],
+  :journal  => "A creature has been reported in {place}. Find and kill {target}, then report to the guildmaster.",
   :cleared  => "Target dealt with. Report to the guildmaster.",
   :reports  => [
     ["Clean work. The guild's name stays solid", "around here because of jobs like this.", "Here's your pay."],
     ["One less thing for the locals to worry", "about. You've earned this."],
     ["Heard you handled it. Quick and quiet,", "the way we like it. Take your gold."],
   ],
-  :days      => 5,
-  :gold_base => 40, :gold_rank => 20,
-  :done_rep  => 4, :fail_rep => -2
-)
+  :gold_base => 40, :gold_rank => 20, :done_rep => 4, :fail_rep => -2)
 
 DF::QuestGen.template(
-  :min_rank => 1,
-  :guilds   => [41],
-  :titles   => ["Hunt in %s", "Dangerous Beast in %s"],
-  :post_headers => ["JOURNEYMEN AND ABOVE.", "ARMED RESPONSE NEEDED."],
-  :journal  => "Something dangerous has taken up residence in %s. Clear out %s and report to the guildmaster.",
+  :kind => :slay, :min_rank => 1, :guilds => [41],
+  :titles   => ["Hunt in {place}", "Dangerous Beast in {place}"],
+  :post_headers => ["JOURNEYMEN AND ABOVE.", "ARMED RESPONSE."],
+  :post     => ["{header} {Target}", "reported in {place}.", "{days} days. {gold} gold."],
+  :journal  => "Something dangerous has taken up residence in {place}. Clear out {target} and report to the guildmaster.",
   :cleared  => "Target eliminated. Report to the guildmaster.",
   :reports  => [
     ["Journeyman's work, that. Nasty piece of", "business from what I hear. Well done."],
     ["The area's clear, that's what the reports", "say. Here's your payment."],
   ],
-  :days      => 7,
-  :gold_base => 80, :gold_rank => 30,
-  :done_rep  => 6, :fail_rep => -3
-)
+  :gold_base => 80, :gold_rank => 30, :done_rep => 6, :fail_rep => -3)
+
+DF::QuestGen.template(
+  :kind => :fetch, :min_rank => 0, :guilds => [41],
+  :titles   => ["Stolen Goods", "Lost Property in {place}", "Recovery Job"],
+  :post_headers => ["RECOVERY.", "RETURN OF GOODS."],
+  :targets  => ["a strongbox of temple tithes", "a merchant's stolen ledger",
+                "a crate of dwarven tools", "a widow's family silver"],
+  :post     => ["{header} Wanted back:", "{target},", "hidden in {place}.", "{days} days. {gold} gold."],
+  :journal  => "Thieves hid {target} in {place}. Recover it and bring it to the guildmaster.",
+  :cleared  => "I have {target}. Bring it to the guildmaster.",
+  :spot_lines => [["You force the lid open.", "Inside: {target}."],
+                  ["Under a rotten tarp you find", "{target}."]],
+  :reports  => [
+    ["That's the one. The owner will be glad,", "and gladder still to pay us. Your share."],
+    ["Good. No questions about how you got it,", "and none from me either. Here."],
+  ],
+  :gold_base => 50, :gold_rank => 20, :done_rep => 4, :fail_rep => -2)
+
+DF::QuestGen.template(
+  :kind => :rescue, :min_rank => 0, :guilds => [41],
+  :titles   => ["Rescue in {place}", "Missing Person"],
+  :post_headers => ["MISSING.", "RESCUE WANTED."],
+  :targets  => ["Edwen Corlis, a merchant", "Sister Aldine of Arkay",
+                "young Tomas Ostler", "Gaerhan, a caravan guard"],
+  :post     => ["{header} Held captive:", "{target},", "in {place}.", "{days} days. {gold} gold."],
+  :journal  => "{Target} is being held in {place}. Find and free them, then report to the guildmaster.",
+  :cleared  => "{Target} is free. Report to the guildmaster.",
+  :spot_lines => [["\"Thank the Eight! I'd given up hope.\"", "They slip away toward the road."],
+                  ["\"The guild sent you? Bless them.\"", "You cut the ropes. They run for it."]],
+  :reports  => [
+    ["They made it home. The family paid up,", "and they paid well. Your cut."],
+    ["Alive and in one piece. That's the job", "done right. Here's your gold."],
+  ],
+  :gold_base => 70, :gold_rank => 25, :done_rep => 6, :fail_rep => -3)
+
+DF::QuestGen.template(
+  :kind => :deliver, :min_rank => 0, :guilds => [41],
+  :titles   => ["Courier to {place}", "Parcel for {place}"],
+  :post_headers => ["COURIER WANTED.", "DELIVERY."],
+  :post     => ["{header}", "Sealed parcel for our contact", "at the inn in {place}.", "{days} days. {gold} gold."],
+  :journal  => "Carry the guild's sealed parcel to its contact at the inn in {place}, then report back to the guildmaster.",
+  :cleared  => "Parcel delivered. Report to the guildmaster.",
+  :spot_lines => [["\"From Gothway? Good. I'll take that.\"", "The contact pockets the parcel."],
+                  ["\"You're late. Never mind. Hand it here.\"", "The parcel disappears under a cloak."]],
+  :reports  => [
+    ["Our contact sent word it arrived. Seal", "unbroken, too. Here's your fee."],
+    ["Delivered and no trouble on the road.", "That's what we pay for. Take it."],
+  ],
+  :gold_base => 30, :gold_rank => 15, :done_rep => 3, :fail_rep => -2)

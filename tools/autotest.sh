@@ -26,5 +26,5 @@ for t in "${troops[@]}"; do
   fi
   first=0
 done
-echo "$all" | grep -q -E "CALENDAR FAIL|SKILLS FAIL|COMBAT FAIL|PARTY FAIL|FACTION FAIL|QUEST FAIL|CHARACTER FAIL" && { echo "SELF-TEST FAILED"; exit 1; }
+echo "$all" | grep -q -E "CALENDAR FAIL|SKILLS FAIL|COMBAT FAIL|PARTY FAIL|FACTION FAIL|QUEST FAIL|QGEN FAIL|CHARACTER FAIL" && { echo "SELF-TEST FAILED"; exit 1; }
 exit 0

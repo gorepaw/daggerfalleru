@@ -181,7 +181,10 @@ Real content, final-ish quality.
 
 ### Phase 4: Content-generating systems (L)
 These multiply content, so they matter most for a game like this.
-- [ ] **Quest generator:** templates × targets × dungeon quest spots × rewards, deadlines, failure states, rep effects. Generated quests reuse existing dungeons (hold, crypt, future main-quest dungeons) with pre-placed quest spots — no separate dungeon pool
+- [x] **Quest generator:** templates × targets × dungeon quest spots × rewards, deadlines, failure states, rep effects. Generated quests reuse existing dungeons (hold, crypt, future main-quest dungeons) with pre-placed quest spots — no separate dungeon pool
+  - [x] 4 kinds (slay, fetch, rescue, deliver), 21 spots in 7 dungeons + 3 city inns, tiers gated by guild rank (`src/systems/quest_gen.rb`, `src/content/quest_spots.rb`, `tools/data/make_quest_spots.rb`)
+  - [x] Deadline and pay from the overworld round trip; generated contracts saved; no back-to-back repeats; self-test `src/dev/qgen_test.rb`
+  - [ ] Escort quests (need a follower system); generated work for guilds beyond the Gothway Fighters Guild (needs more guild halls)
 - [ ] **Dialogue topics:** directions to known places, rumors pulled from active world state, "any work?"
 - [ ] **Crime:** stealing from shops/houses, guards, bounty, pay or jail, regional legal rep
 - [ ] **Shops and economy pass:** prices per town, buy/sell ratios that match faction standing

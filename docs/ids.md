@@ -31,6 +31,7 @@ so events and scripts never collide. Scripts should read IDs from constants
 | 405 | Quest spot "QS: Hold bat" (Privateer's Hold, giant bat) | `content/quest_spots.rb`, `make_quest_spots.rb` |
 | 406 | Quest spot "QS: Crypt skeleton" (Barrowmere Crypt, skeletal warrior) | `content/quest_spots.rb`, `make_quest_spots.rb` |
 | 407 | Quest spot "QS: Crypt undead" (Barrowmere Crypt, zombie) | `content/quest_spots.rb`, `make_quest_spots.rb` |
+| 408–424 | Quest spots: 408 Hold cache, 409 Crypt captive, 410–412 Shedungent, 413–414 Underking's Crypt, 415–416 Direnni Tower, 417–419 Castle Llugwych, 420–421 Scourg Barrow, 422–424 guild contacts in the Daggerfall/Sentinel/Wayrest inns | `content/quest_spots.rb`, `make_quest_spots.rb` |
 
 ### Variables
 Calendar variables are **read-only mirrors** of `DF.cal`. Change time with
@@ -59,6 +60,7 @@ Generators find these by name, so reruns reuse the same slot. Don't rename them 
 | Item | 2 | Captain's Key (key item) | `tools/data/make_privateers_hold.rb` |
 | Troops | 26–28 | PH: Rat, PH: Giant Bat, PH: Imp | `tools/data/make_privateers_hold.rb` |
 | Item | 3 | Smuggler's Ledger (key item) | `tools/data/make_privateers_hold.rb` |
+| Items | 4–5 | Sealed Parcel, Recovered Goods (key items for generated contracts) | `tools/data/make_quest_spots.rb` |
 | Enemies | 66–67 | Smuggler (`<df_class: Burglar>`), Smuggler Chief (`<df_class: Rogue>`) | `tools/data/make_privateers_hold.rb` |
 | Troops | 29–30 | GG: Rat, GG: Orc | `tools/data/make_gothway.rb` |
 | Troops | 31–32 | PH: Smuggler, PH: Smuggler Chief | `tools/data/make_privateers_hold.rb` |

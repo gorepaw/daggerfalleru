@@ -487,51 +487,52 @@ L.log("hold: exit stairs now go to overworld (#{HOLD_OW[0]},#{HOLD_OW[1] + 1})")
 #--- Gothway Garden: west road → overworld ------------------------------------
 town = load_data(sprintf("Data/Map%03d.rvdata2", TOWN_ID))
 
-# Find the west road event (the one with "road west" in its commands).
-west_ev = town.events.values.find { |e|
-  e.pages.any? { |pg2| pg2.list.any? { |c| c.code == 401 && c.parameters.any? { |p| p.is_a?(String) && p.include?("road west") } } }
-}
-if west_ev
-  # Rebuild: simple "leave town?" with transfer to overworld.
-  west_ev.pages = [RPG::Event::Page.new]
-  pg = west_ev.pages[0]
+# The road is two tiles wide, so there is one event per lane.
+west_evs = town.events.values.select { |e| e.name.start_with?("GG: Road west") }
+raise "no west road events in town" if west_evs.empty?
+west_evs.each do |ev|
+  ev.pages = [RPG::Event::Page.new]
+  pg = ev.pages[0]
   pg.trigger = 1  # player touch
   pg.priority_type = 0  # below
   el = EventList.new
   el.text("The road leads out into the coastal hills.")
   el.choices(["Leave town", "Stay"]) do |i|
-    next unless i == 0
-    el.se("Open1")
-    el.transfer(OW_ID, TOWN_OW[0] - 1, TOWN_OW[1], 4, 0)
+    if i == 0
+      el.se("Open1")
+      el.transfer(OW_ID, TOWN_OW[0] - 1, TOWN_OW[1], 4, 0)
+    else
+      el.route(-1, [[3]], true, true)  # step back east
+    end
   end
   pg.list = el.list
-  L.log("town: west road event #{west_ev.id} → overworld (#{TOWN_OW[0] - 1},#{TOWN_OW[1]})")
-else
-  L.log("WARNING: no west road event found in town")
 end
+L.log("town: #{west_evs.size} west road events → overworld (#{TOWN_OW[0] - 1},#{TOWN_OW[1]})")
 
 save_data(town, sprintf("Data/Map%03d.rvdata2", TOWN_ID))
 
 #--- Gothway Orchard: east road → overworld -----------------------------------
 orchard = load_data(sprintf("Data/Map%03d.rvdata2", ORCHARD_ID))
 
-east_ev = orchard.events.values.find { |e| e.name =~ /road east/i }
-if east_ev
-  east_ev.pages = [RPG::Event::Page.new]
-  pg = east_ev.pages[0]
+east_evs = orchard.events.values.select { |e| e.name =~ /road east/i }
+raise "no east road events in orchard" if east_evs.empty?
+east_evs.each do |ev|
+  ev.pages = [RPG::Event::Page.new]
+  pg = ev.pages[0]
   pg.trigger = 1  # player touch
   pg.priority_type = 0
   el = EventList.new
   el.text("The road climbs east into the hills beyond the", "orchard.")
   el.choices(["Continue east", "Turn back"]) do |i|
-    next unless i == 0
-    el.transfer(OW_ID, ORCHARD_OW[0], ORCHARD_OW[1], 6, 0)
+    if i == 0
+      el.transfer(OW_ID, ORCHARD_OW[0], ORCHARD_OW[1], 6, 0)
+    else
+      el.route(-1, [[2]], true, true)  # step back west
+    end
   end
   pg.list = el.list
-  L.log("orchard: east road event #{east_ev.id} → overworld (#{ORCHARD_OW[0]},#{ORCHARD_OW[1]})")
-else
-  L.log("WARNING: no east road event found in orchard")
 end
+L.log("orchard: #{east_evs.size} east road events → overworld (#{ORCHARD_OW[0]},#{ORCHARD_OW[1]})")
 
 save_data(orchard, sprintf("Data/Map%03d.rvdata2", ORCHARD_ID))
 

@@ -7,8 +7,8 @@
 #  maps (event pages conditioned on that switch). Each target beaten calls
 #  DF::Contracts.kill(key); when all are down (and the hand-in item is held)
 #  the guildmaster pays out. A failed contract (deadline) is posted again and
-#  keeps the kills already made. The procedural quest generator (Phase 4)
-#  will add generated contracts beside these.
+#  keeps the kills already made. Once a guild's handmade contracts are done,
+#  the quest generator (systems/quest_gen.rb) posts generated ones.
 #
 #  Content files add contracts with DF::Contracts.add({...}); keys:
 #    :key, :guild, :rank (min rank), :title, :giver, :days, :switch,
@@ -49,13 +49,20 @@ module DF
       c
     end
 
-    def self.get(key); LIST.find { |c| c[:key] == key.to_s }; end
-    def self.for_guild(g); LIST.select { |c| c[:guild] == g }; end
+    # Handmade contracts, then generated ones (systems/quest_gen.rb, saved).
+    def self.all
+      gen = $game_party ? $game_party.df_qgen_contracts : []
+      LIST + gen
+    end
+
+    def self.get(key); all.find { |c| c[:key] == key.to_s }; end
+    def self.for_guild(g); all.select { |c| c[:guild] == g }; end
     def self.active(g); for_guild(g).find { |c| DF.quest_active?(c[:key]) }; end
 
-    # Next contract not yet done: [contract, rank_ok] or nil.
+    # Next contract not yet done: [contract, rank_ok] or nil. A failed handmade
+    # contract is posted again; a failed generated one is gone.
     def self.next_open(g)
-      c = for_guild(g).find { |x| !DF.quest_done?(x[:key]) }
+      c = for_guild(g).find { |x| !DF.quest_done?(x[:key]) && !(x[:qgen] && DF.quest_failed?(x[:key])) }
       c && [c, DF.guild_rank(g) >= c[:rank]]
     end
 
@@ -121,6 +128,7 @@ class Game_Interpreter
     return unless df_choose(nil, DF::ContractConfig::CHOICES) == 0
     DF::Contracts.accept(c)
     df_say(m[:taken])
+    df_say(DF::QuestGenConfig::MSG[:parcel_given]) if c[:qgen_kind] == :deliver
   end
 
   # True when the guildmaster talked about a contract (paid one out, or chased an open one).

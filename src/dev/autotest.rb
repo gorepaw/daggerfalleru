@@ -86,6 +86,7 @@ if DF::AutoTest.enabled?
       DF::PartyTest.run.each { |l| DF::AutoTest.log(l) } if defined?(DF::PartyTest)
       DF::FactionTest.run.each { |l| DF::AutoTest.log(l) } if defined?(DF::FactionTest)
       DF::QuestTest.run.each { |l| DF::AutoTest.log(l) } if defined?(DF::QuestTest)
+      DF::QGenTest.run.each { |l| DF::AutoTest.log(l) } if defined?(DF::QGenTest)
       DF::CharacterTest.run.each { |l| DF::AutoTest.log(l) } if defined?(DF::CharacterTest)
       names = $game_party.members.map { |a| a.name }
       DF::AutoTest.log("party: #{names.inspect}")

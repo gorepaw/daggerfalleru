@@ -213,16 +213,29 @@ Record each system decision here with the date, so the spec stays the source of 
   spot events placed by `tools/data/make_quest_spots.rb`). Generated guild quests reuse existing dungeons —
   no separate dungeon pool. Each dungeon has pre-placed "quest spot" events (enemies) that the generator
   activates via switches when a quest is taken.
-  - **Dungeon registry:** each dungeon registers its region, tier (difficulty), and quest spots (switch ID,
-    troop, enemy graphic, position). Current dungeons: Privateer's Hold (tier 1), Barrowmere Crypt (tier 2).
-  - **Templates:** quest title/text/reward patterns filtered by guild and minimum rank. Reward scales with
-    rank. Current type: slay (kill 1 target at a quest spot).
-  - **Flow:** when the contract board has no handmade contracts left, `DF::QuestGen.maybe_generate(guild)`
-    picks a dungeon, spot and template, builds a contract (`DF::Contracts.add`), and the standard board
-    UI presents it. Accepting the contract turns on the spot's switch (shows the enemy) and clears its
-    self-switch A (resets the spot for reuse). Killing the target calls `DF::QuestGen.spot_kill(spot_key)`,
-    which delegates to `DF::Contracts.kill`. Reporting to the guildmaster pays out as usual.
-  - **Switches 404–407** control the four quest spots (two per dungeon); see `docs/ids.md`.
+  - **Places:** each place (dungeon or town inn) registers its map, display name, overworld event (`:ow`,
+    nil = next to the guild's town), tier and spots. Guild rank r is offered places up to tier r + 2.
+    Tier 1: Privateer's Hold, Barrowmere Crypt, the Daggerfall/Sentinel/Wayrest inns. Tier 2: Shedungent.
+    Tier 3: Underking's Crypt, Direnni Tower. Tier 4: Castle Llugwych, Scourg Barrow. Main-quest-only
+    places (Lysandus' Tomb, Woodborne Hall, the treasury, the Crux) and Orsinium are left out.
+  - **Kinds** (a spot has one; templates are per kind): slay (beat the creature), fetch (open a chest, hand
+    the Recovered Goods to the guildmaster), rescue (free a captive), deliver (carry a Sealed Parcel, given
+    on accepting, to a contact in another city's inn). Escort is not built (needs a follower system).
+  - **2026-12-05 — Distance sets deadline and pay.** Round trip = the straight overworld line from the
+    guild's town to the place, each tile costed at Daggerfall's on-foot camping rate for its climate,
+    there and back, in whole days. Deadline = 3 days + round trip; gold = template base + rank bonus +
+    12 per travel day. One overworld step is about 6 game hours on foot, so a far place gets 2+ weeks.
+  - **Variety:** the kind is picked first (not the same kind as last time when there's a choice), then a
+    spot of that kind; the last 4 spots used and spots in use by another active quest are skipped.
+  - **Saved:** generated contracts live in `$game_party.df_qgen_contracts` (handmade ones stay in
+    `DF::Contracts::LIST`; `DF::Contracts.all` joins both). A failed generated contract is dropped, not
+    posted again; done and failed ones are pruned when the next one is generated, along with any parcel or
+    goods no active contract needs.
+  - **Flow:** the board offers handmade contracts first; when none are left it calls
+    `DF::QuestGen.maybe_generate(guild)`. Accepting turns on the spot's switch (shows its event) and clears
+    its self-switch A. Slay spots call `DF::QuestGen.spot_kill(key)` after the fight; the others call
+    `df_qgen_spot(key)`, which checks the goal (parcel held), credits it and hides the event.
+  - **Switches 404–424** are the 21 spots; see `docs/ids.md`. Self-test: `src/dev/qgen_test.rb` (in autotest).
 
 ## Open
 - Monster special attacks (poison/disease/paralysis on hit), monster spells, human enemy equipment
