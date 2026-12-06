@@ -21,7 +21,8 @@ unless city_id
 end
 
 INTERIORS = ["Castle Daggerfall", "Castle Queen's Quarters",
-             "Daggerfall Inn", "Daggerfall General Store", "Daggerfall Smithy"]
+             "Daggerfall Inn", "Daggerfall General Store", "Daggerfall Smithy",
+             "Daggerfall Mages Guild"]
 interior_ids = {}
 INTERIORS.each do |name|
   id = infos.keys.find { |k| infos[k].name == name }
@@ -210,10 +211,30 @@ interiors["Daggerfall Smithy"] = {
     "    #####X######    ",
   ] }
 
+interiors["Daggerfall Mages Guild"] = {
+  :walls => :stone,
+  :floors => { "." => [STONE_FLOOR, :stone], "," => [[:auto, RUG], :stone] },
+  :display => "Mages Guild",
+  :plan => [
+    "####################",
+    "####################",
+    "####################",
+    "#....N.....G.......#",
+    "#bb..............bb#",
+    "#..tt.........S....#",
+    "#..tt.........,....#",
+    "#.........M........#",
+    "#.........,........#",
+    "#bb..............bb#",
+    "#..................#",
+    "#########X##########",
+  ] }
+
 WALL_HUNG = {
   "Castle Daggerfall" => [[8, 2, 35], [9, 2, 35], [4, 2, 162], [15, 2, 193]],
   "Daggerfall Inn" => [[3, 2, 166], [9, 2, 160]],
   "Daggerfall Smithy" => [[6, 2, 193]],
+  "Daggerfall Mages Guild" => [[5, 2, 162], [12, 2, 35], [13, 2, 35]],
 }
 
 #=============================================================================
@@ -247,6 +268,7 @@ BUILDINGS = [
   ["Daggerfall Inn",           7,  24, 9,  3, 2, 64, 72, 4,  6,   {}],
   ["Daggerfall General Store", 40, 8,  6,  3, 2, 67, 73, 2,  4,   { :hours => :default }],
   ["Daggerfall Smithy",        40, 24, 7,  3, 2, 54, 58, 3,  2,   { :hours => :default }],
+  ["Daggerfall Mages Guild",   17, 24, 8,  3, 2, 51, 59, 4,  4,   {}],
   ["Guard Barracks",           7,  8,  7,  3, 2, 51, 59, 3,  nil, { :locked => "The barracks is closed to civilians." }],
   ["House (Morten)",           48, 8,  5,  3, 2, 48, 56, 2,  nil, { :locked => "The door is locked." }],
   ["House (Ashby)",            48, 24, 5,  3, 2, 48, 57, 2,  nil, { :locked => "Locked. No answer." }],
@@ -539,6 +561,29 @@ iadd.call(smithy, "Blacksmith", "K", :char => "People5", :index => 4) do |e|
   shop(e, ["Iron Shortsword", "Iron Longsword", "Iron Broadsword", "Iron Axe", "Iron Mace", "Iron Warhammer",
            "Steel Dagger", "Steel Shortsword", "Steel Longsword", "Steel Axe", "Steel Mace"].map { |n| [:weapon, find_id.call(weapons, n)] } +
           ["Chain Helm", "Chain Curiass", "Iron Helm", "Iron Cuirass", "Iron Buckler", "Iron Round Shield", "Steel Buckler"].map { |n| [:armor, find_id.call(armors, n)] })
+end
+
+#--- Daggerfall Mages Guild ---
+mages = "Daggerfall Mages Guild"
+iadd.call(mages, "Guildmaster", "G", :char => "People6", :index => 0, :dir => 2) do |e|
+  e.text("Magister Vanicia Dulin studies you over", "a sheaf of spell notes.")
+  e.script("df_contract_report(40) || df_guildmaster(40)")
+end
+iadd.call(mages, "Guild mage", "M", :char => "People6", :index => 5, :dir => 2) do |e|
+  e.text("The Guild rewards talent, not birth. Watch", "the board — the work pays, and it teaches.")
+end
+iadd.call(mages, "Contract board", "N") do |e|
+  e.script("df_contract_board(40)")
+end
+iadd.call(mages, "Study desk", "S", :char => "!Other1", :index => 0, :pattern => 0, :fix => true) do |e|
+  e.text("A desk heaped with tomes. Study the arcane", "for two hours?")
+  e.choices(["Study", "Leave"]) do |i|
+    next unless i == 0
+    e.script("a = $game_party.leader\n" \
+             "DF.tally(\"Destruction\", a, 10)\n" \
+             "DF.cal.advance(120)\n" \
+             "df_say(\"You pore over the tomes until the sigils blur.\")")
+  end
 end
 
 #--- checks ---------------------------------------------------------------------

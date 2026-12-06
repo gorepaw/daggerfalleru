@@ -23,6 +23,7 @@ module DF
         persistence
         kinds
         escort_death
+        mages
         expiry
         $game_party.df_guilds[GUILD] = [2, DF.cal.abs_day]
         check("rank 2 reaches tier 4", sample_tiers(40).max, 4)
@@ -59,6 +60,8 @@ module DF
       end
       check("maps, overworld events, spot events, troops exist", missing, [])
       check("quest items exist", [q::PARCEL_ITEM, q::GOODS_ITEM].all? { |n| q.item(n) }, true)
+      check("mages guild registered", q::GUILDS.key?(40), true)
+      check("mages templates exist", q::TEMPLATES.any? { |t| t[:guilds] && t[:guilds].include?(40) }, true)
     end
 
     def self.travel
@@ -168,6 +171,22 @@ module DF
       check("escort death: quest failed", DF.quest_failed?(c[:key]), true)
       check("escort death: escortee dropped", $game_party.all_members.any? { |a| a.id == aid }, false)
       $game_party.df_qgen_contracts.clear
+    end
+
+    # The Mages Guild (faction 40) generates its own contracts from its own
+    # templates, reusing the shared dungeon spots.
+    def self.mages
+      $game_party.df_guilds[40] = [0, DF.cal.abs_day]
+      c = nil
+      40.times { $game_party.df_qgen_contracts.clear; c = q.maybe_generate(40); break if c }
+      check("mages contract generated", !c.nil?, true)
+      if c
+        check("mages contract giver", c[:giver], "Magister Vanicia Dulin")
+        _, spot = q.find_spot(c[:qgen_spot])
+        check("mages contract uses a real spot", !spot.nil?, true)
+      end
+      $game_party.df_qgen_contracts.clear
+      $game_party.df_guilds.delete(40)
     end
 
     def self.generate_kind(kind)

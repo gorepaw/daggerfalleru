@@ -20,6 +20,7 @@
 #==============================================================================
 
 DF::QuestGen.guild(41, :master => "Guildmaster Brannoc Hale", :ow => "OW: Gothway Garden")
+DF::QuestGen.guild(40, :master => "Magister Vanicia Dulin", :ow => "OW: Daggerfall City")
 
 # --- Places near Gothway ------------------------------------------------------
 
@@ -216,3 +217,50 @@ DF::QuestGen.template(
     ["In one piece and grateful. That's an", "escort done right. Your gold."],
   ],
   :gold_base => 60, :gold_rank => 25, :done_rep => 6, :fail_rep => -3)
+
+# --- Templates (Mages Guild, faction 40) ---------------------------------------
+
+DF::QuestGen.template(
+  :kind => :slay, :min_rank => 0, :guilds => [40],
+  :titles   => ["Banishing in {place}", "Unnatural Thing in {place}"],
+  :post_headers => ["ARCANE MATTER.", "FOR THE GUILD."],
+  :post     => ["{header} {Target}", "stirs in {place}.", "Put it down. {days} days. {gold} gold."],
+  :journal  => "The Guild wants {target} in {place} destroyed before it draws more magicka. Report to the Magister.",
+  :cleared  => "The thing is unmade. Report to the Magister.",
+  :reports  => [
+    ["The resonance has stopped. Clean work —", "the Guild notices such things. Your pay."],
+    ["Unmade, and no leakage. Precisely done.", "Here is your fee."],
+  ],
+  :gold_base => 55, :gold_rank => 25, :done_rep => 5, :fail_rep => -2)
+
+DF::QuestGen.template(
+  :kind => :fetch, :min_rank => 0, :guilds => [40],
+  :titles   => ["Recover a Relic", "Arcane Property in {place}"],
+  :post_headers => ["RECOVERY.", "FOR THE ARCHIVE."],
+  :targets  => ["a stolen spell focus", "a warded reliquary",
+                "a page of the Mysticism codex", "an enchanted lens"],
+  :post     => ["{header} {target}", "was lost in {place}.", "Bring it back. {days} days. {gold} gold."],
+  :journal  => "Retrieve {target} from {place} and bring it to the Magister at the Mages Guild.",
+  :cleared  => "I have {target}. Bring it to the Magister.",
+  :spot_lines => [["The wards gutter as you lift it free:", "{target}."],
+                  ["It hums faintly in your hands:", "{target}."]],
+  :reports  => [
+    ["The Archive thanks you. These things are", "safer with us than loose in a ruin. Your fee."],
+    ["Intact, and still charged. Good. Here is", "what we promised."],
+  ],
+  :gold_base => 55, :gold_rank => 20, :done_rep => 5, :fail_rep => -2)
+
+DF::QuestGen.template(
+  :kind => :deliver, :min_rank => 0, :guilds => [40],
+  :titles   => ["Sealed Writ to {place}", "Guild Dispatch: {place}"],
+  :post_headers => ["COURIER (SEALED).", "GUILD DISPATCH."],
+  :post     => ["{header}", "Warded writ for our colleague", "at the inn in {place}.", "{days} days. {gold} gold."],
+  :journal  => "Carry the Guild's warded writ to our colleague at the inn in {place}, then report to the Magister.",
+  :cleared  => "Writ delivered. Report to the Magister.",
+  :spot_lines => [["\"The Guild's seal. Good.\" They break the", "ward with a word and read."],
+                  ["\"From the Magister? At last.\" The writ", "vanishes into a robe."]],
+  :reports  => [
+    ["Word came back by sending-stone: delivered,", "seal intact. Efficient. Your fee."],
+    ["Our colleague confirms receipt. The Guild", "pays its couriers well. Take it."],
+  ],
+  :gold_base => 35, :gold_rank => 15, :done_rep => 3, :fail_rep => -2)

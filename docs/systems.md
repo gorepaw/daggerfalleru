@@ -118,6 +118,15 @@ Record each system decision here with the date, so the spec stays the source of 
   - No new switches/variables: gates read party membership and switch 21 (main quest). Self-test
     `src/dev/companions_test.rb` (`COMPANION FAIL` in the autotest).
 
+- **2026-12-05 — Mages Guild** (faction 40). A second guild hall: map 43 "Daggerfall Mages Guild", a building
+  in Daggerfall City built by `tools/data/make_daggerfall.rb` (Magister Vanicia Dulin for join/rank and
+  `df_contract_report(40) || df_guildmaster(40)`, a contract board `df_contract_board(40)`, a study desk that
+  drills Destruction for 2 hours, a guild mage for flavour). Joining needs magic skills (the faction system's
+  per-guild skill gate). It has no handmade contracts, so the board posts generated ones straight away:
+  `content/quest_spots.rb` registers guild 40 with mage-flavoured slay/fetch/deliver templates
+  (`:guilds => [40]`) that reuse the same dungeon quest spots. Verified in `qgen_test` (generates a valid
+  contract from a mage template using a real spot).
+
 - **2026-12-04 — Factions** (`src/systems/factions.rb`; full rules in its header). All 365 factions of
   Daggerfall's FACTION.TXT (`src/data/df_factions.rb`, baked by `tools/bake_factions.py`) with their starting
   rep, allies, enemies and hierarchy. Rep −100…100. Rules follow Daggerfall Unity's PersistentFactionData/Guild.cs.

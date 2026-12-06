@@ -186,7 +186,8 @@ These multiply content, so they matter most for a game like this.
   - [x] Deadline and pay from the overworld round trip; generated contracts saved; no back-to-back repeats; self-test `src/dev/qgen_test.rb`
   - [x] Companions: 41 premade hirelings + 3 story recruits in the city inns, hire board with per-city rotation, free story joins with gates (`src/systems/companions.rb`, `src/content/companions.rb`, `tools/data/make_companions.rb`)
   - [x] Escort quests: reach the person at a dungeon spot, they join as a follower, walk them back to the guild hall for pay (3 escort spots, escortee pool; `:escort` kind in the generator)
-  - [ ] Generated work for guilds beyond the Gothway Fighters Guild (needs more guild halls)
+  - [x] A second guild: the Mages Guild (faction 40) in Daggerfall City, join/rank + study + generated mage contracts (`make_daggerfall.rb`, templates in `content/quest_spots.rb`)
+  - [ ] Generated work for still more guilds (thieves, temples) as their halls are built
 - [ ] **Dialogue topics:** directions to known places, rumors pulled from active world state, "any work?"
 - [ ] **Crime:** stealing from shops/houses, guards, bounty, pay or jail, regional legal rep
 - [ ] **Shops and economy pass:** prices per town, buy/sell ratios that match faction standing
