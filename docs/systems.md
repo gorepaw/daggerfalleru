@@ -118,6 +118,24 @@ Record each system decision here with the date, so the spec stays the source of 
   - No new switches/variables: gates read party membership and switch 21 (main quest). Self-test
     `src/dev/companions_test.rb` (`COMPANION FAIL` in the autotest).
 
+- **2026-12-05 — Guild halls & temples in the capitals.** Each regional capital gets a guild district built by
+  extending its city generator; the cities were widened eastward (Daggerfall 60→72, Sentinel 40→52, Wayrest 50→64)
+  so the south gate and arrival (and therefore the overworld entrances) stay put. New halls:
+  - **Sentinel** (`make_sentinel.rb`, maps 44–46): Thieves Guild (faction 42, Guildmistress Nadiza, lockpicking
+    practice), Temple of Zenithar (deity 22, healing/donate/join), Knights of the Flame (faction 410, Knight
+    Commander Volkan, long-blade drill).
+  - **Wayrest** (`make_wayrest.rb`, maps 47–49): Dark Brotherhood (faction 108, the Speaker, an unmarked
+    Sanctuary, backstabbing practice), Temple of Mara (deity 24), Knights of the Rose (faction 409, Knight
+    Commander Elspeth).
+  - **Daggerfall** (`make_daggerfall.rb`, maps 50–51; the Mages Guild below is also here): Temple of Kynareth
+    (deity 35), Knights of the Dragon (faction 368, Knight Commander Dorian).
+  Guild-type halls (thieves/brotherhood/knightly) follow the Fighters-Guild pattern — a guildmaster running
+  `df_contract_report(id) || df_guildmaster(id)`, a `df_contract_board(id)` board, a member, and a training
+  device — and are registered in `content/quest_spots.rb` with faction-flavoured templates that reuse the shared
+  dungeon quest spots. Temples follow the Temple of Arkay pattern (healing free for members / 20 gold otherwise,
+  50-gold donation for +2 rep, join via `df_guildmaster(deity)`) and have no contract board. `qgen_test` checks
+  that guilds 42, 410, 108, 409 and 368 are registered with templates.
+
 - **2026-12-05 — Mages Guild** (faction 40). A second guild hall: map 43 "Daggerfall Mages Guild", a building
   in Daggerfall City built by `tools/data/make_daggerfall.rb` (Magister Vanicia Dulin for join/rank and
   `df_contract_report(40) || df_guildmaster(40)`, a contract board `df_contract_board(40)`, a study desk that

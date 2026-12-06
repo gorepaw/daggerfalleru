@@ -22,7 +22,8 @@ end
 
 INTERIORS = ["Castle Daggerfall", "Castle Queen's Quarters",
              "Daggerfall Inn", "Daggerfall General Store", "Daggerfall Smithy",
-             "Daggerfall Mages Guild"]
+             "Daggerfall Mages Guild",
+             "Daggerfall Temple of Kynareth", "Daggerfall Knights of the Dragon"]
 interior_ids = {}
 INTERIORS.each do |name|
   id = infos.keys.find { |k| infos[k].name == name }
@@ -230,17 +231,60 @@ interiors["Daggerfall Mages Guild"] = {
     "#########X##########",
   ] }
 
+interiors["Daggerfall Temple of Kynareth"] = {
+  :walls => :stone,
+  :floors => { "." => [STONE_FLOOR, :stone], "," => [[:auto, RUG], :stone] },
+  :display => "Temple of Kynareth",
+  :plan => [
+    "  ################  ",
+    "  ################  ",
+    "  ################  ",
+    "  #p.....gg.....p#  ",
+    "  #......K.......#  ",
+    "  #.....de.......#  ",
+    "  #......,.......#  ",
+    "  #.ttt..,...ttt.#  ",
+    "  #......,.......#  ",
+    "  #.ttt..,...ttt.#  ",
+    "  #......,....A..#  ",
+    "  #p.....,......p#  ",
+    "  #######X########  ",
+  ],
+}
+
+interiors["Daggerfall Knights of the Dragon"] = {
+  :walls => :stone,
+  :floors => { "." => [STONE_FLOOR, :stone] },
+  :display => "Knights of the Dragon",
+  :plan => [
+    "####################",
+    "####################",
+    "####################",
+    "#x.....N..G.......w#",
+    "#b.................b#",
+    "#..tt..........D...#",
+    "#.stts.............#",
+    "#..tt.....M........#",
+    "#..................#",
+    "#b.................#",
+    "#..................#",
+    "#########X##########",
+  ],
+}
+
 WALL_HUNG = {
   "Castle Daggerfall" => [[8, 2, 35], [9, 2, 35], [4, 2, 162], [15, 2, 193]],
   "Daggerfall Inn" => [[3, 2, 166], [9, 2, 160]],
   "Daggerfall Smithy" => [[6, 2, 193]],
   "Daggerfall Mages Guild" => [[5, 2, 162], [12, 2, 35], [13, 2, 35]],
+  "Daggerfall Temple of Kynareth" => [[8, 2, 35], [9, 2, 35]],
+  "Daggerfall Knights of the Dragon" => [[7, 2, 162], [3, 2, 192], [4, 2, 193], [14, 2, 193], [15, 2, 192]],
 }
 
 #=============================================================================
 # City exterior (tileset 2: Outside_A1-A5/B/C)
 #=============================================================================
-CW, CH = 60, 40
+CW, CH = 72, 40
 GRASS  = a5_id(16)
 ROAD   = 18
 COBBLE = 19
@@ -255,10 +299,10 @@ grid = Array.new(CH) { Array.new(CW, ".") }
 fill = lambda { |x0, y0, x1, y1, ch| (y0..y1).each { |y| (x0..x1).each { |x| grid[y][x] = ch } } }
 
 # Hedge walls (2 thick)
-fill.call(3, 3, 56, 4, "#"); fill.call(3, 35, 56, 36, "#")
-fill.call(3, 3, 4, 36, "#"); fill.call(55, 3, 56, 36, "#")
+fill.call(3, 3, CW - 4, 4, "#"); fill.call(3, 35, CW - 4, 36, "#")
+fill.call(3, 3, 4, 36, "#"); fill.call(CW - 5, 3, CW - 4, 36, "#")
 # Roads (south gate: N-S road punches through the bottom hedge)
-fill.call(5, 19, 54, 20, "=")
+fill.call(5, 19, CW - 6, 20, "=")
 fill.call(29, 11, 30, CH - 1, "=")
 # Market square
 fill.call(25, 16, 34, 23, ":")
@@ -272,6 +316,8 @@ BUILDINGS = [
   ["Guard Barracks",           7,  8,  7,  3, 2, 51, 59, 3,  nil, { :locked => "The barracks is closed to civilians." }],
   ["House (Morten)",           48, 8,  5,  3, 2, 48, 56, 2,  nil, { :locked => "The door is locked." }],
   ["House (Ashby)",            48, 24, 5,  3, 2, 48, 57, 2,  nil, { :locked => "Locked. No answer." }],
+  ["Daggerfall Temple of Kynareth",   55, 6,  7, 3, 2, 68, 76, 3,  nil, {}],
+  ["Daggerfall Knights of the Dragon", 55, 24, 8, 3, 2, 54, 58, 4, nil, {}],
 ]
 BUILDINGS.each do |name, x, y, w, rh, wh, *_|
   fill.call(x, y, x + w - 1, y + rh + wh - 1, " ")
@@ -583,6 +629,63 @@ iadd.call(mages, "Study desk", "S", :char => "!Other1", :index => 0, :pattern =>
              "DF.tally(\"Destruction\", a, 10)\n" \
              "DF.cal.advance(120)\n" \
              "df_say(\"You pore over the tomes until the sigils blur.\")")
+  end
+end
+
+#--- Daggerfall Temple of Kynareth ---
+temple = "Daggerfall Temple of Kynareth"
+iadd.call(temple, "Priestess of Kynareth", "K", :char => "People1", :index => 6) do |e|
+  e.text("Kynareth is the goddess of the heavens,", "the winds, and all living things.")
+  e.choices(["Healing", "Donate 50 gold", "Joining the temple", "Leave"]) do |i|
+    case i
+    when 0
+      e.if_script("DF.member?(35)", lambda {
+        e.if_script("$game_party.gold >= 20", lambda { e.text("Healing asks a donation of 20 gold.", "Come back when you can give it.") }) do
+          e.gold(-20)
+          e.se("Saint4")
+          e.recover_all
+          e.text("A clean wind seems to pass through you.")
+        end
+      }) do
+        e.se("Saint4")
+        e.recover_all
+        e.text("For one of our own, no charge. Walk free.")
+      end
+    when 1
+      e.if_script("$game_party.gold >= 50", lambda { e.text("Give what you can, when you can.") }) do
+        e.gold(-50)
+        e.script("DF.change_rep(35, 2, true)")
+        e.text("Kynareth smiles on an open hand. Thank you.")
+      end
+    when 2
+      e.script("df_guildmaster(35)")
+    end
+  end
+end
+iadd.call(temple, "Acolyte", "A", :char => "People2", :index => 6) do |e|
+  e.text("We tend the sky-shrine and the wild places.", "The wind carries every prayer, the priestess says.")
+end
+
+#--- Daggerfall Knights of the Dragon ---
+knights = "Daggerfall Knights of the Dragon"
+iadd.call(knights, "Knight Commander", "G", :char => "Actor3", :index => 6, :dir => 2) do |e|
+  e.text("Knight Commander Dorian, in dragon-crested", "mail, measures you. \"Daggerfall breeds few worthy.\"")
+  e.script("df_contract_report(368) || df_guildmaster(368)")
+end
+iadd.call(knights, "Knight of the Dragon", "M", :char => "People4", :index => 2, :dir => 2) do |e|
+  e.text("We are King Gothryd's sworn shield. Prove", "yourself on the board, then wear the dragon.")
+end
+iadd.call(knights, "Duty board", "N") do |e|
+  e.script("df_contract_board(368)")
+end
+iadd.call(knights, "Training yard", "D", :char => "!Other1", :index => 0, :pattern => 0, :fix => true) do |e|
+  e.text("A pell and a rack of practice blades.", "Drill the long blade for two hours?")
+  e.choices(["Drill", "Leave"]) do |i|
+    next unless i == 0
+    e.script("a = $game_party.leader\n" \
+             "DF.tally(\"Long Blade\", a, 10)\n" \
+             "DF.cal.advance(120)\n" \
+             "df_say(\"You drill the forms until your arms ache.\")")
   end
 end
 

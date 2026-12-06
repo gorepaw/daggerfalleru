@@ -188,6 +188,24 @@ Because `make_daggerfall.rb` rebuilds Daggerfall's maps, rerun the downstream ge
 `make_overworld.rb`, `make_quest_spots.rb`, `make_companions.rb` (they re-add the overworld entrance, the inn's
 guild-contact quest spot, and the inn/city companion events).
 
+## Guild halls & temples in the capitals
+Each regional capital has a guild district added by extending its city generator. The cities were widened
+eastward to make room (Daggerfall 60→72, Sentinel 40→52, Wayrest 50→64); the south gate, arrival point and
+overworld entrances are unchanged. The halls:
+
+- **Sentinel** (`make_sentinel.rb`, maps 44–46): Thieves Guild (42), Temple of Zenithar (deity 22), Knights of
+  the Flame (410).
+- **Wayrest** (`make_wayrest.rb`, maps 47–49): Dark Brotherhood (108), Temple of Mara (deity 24), Knights of
+  the Rose (409).
+- **Daggerfall** (`make_daggerfall.rb`, maps 50–51, plus the Mages Guild above): Temple of Kynareth (deity 35),
+  Knights of the Dragon (368).
+
+Guild-type halls (thieves/brotherhood/knightly) have a guildmaster (`df_contract_report(id) || df_guildmaster(id)`),
+a `df_contract_board(id)` board, a member and a training device, and are registered in `content/quest_spots.rb`
+with faction-flavoured templates reusing the shared dungeon quest spots. Temples mirror the Temple of Arkay
+(healing, 50-gold donation, join via `df_guildmaster(deity)`) and have no board. After changing any of these three
+city generators, rerun the downstream chain (`make_overworld.rb`, `make_quest_spots.rb`, `make_companions.rb`) as above.
+
 ## Companions (city inns)
 Premade recruits live in the city inns (`src/systems/companions.rb`, roster `src/content/companions.rb`).
 Each inn has a "Mercenary captain" who shows a rotating hire board, one named standing merc you can hire

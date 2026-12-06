@@ -187,7 +187,7 @@ These multiply content, so they matter most for a game like this.
   - [x] Companions: 41 premade hirelings + 3 story recruits in the city inns, hire board with per-city rotation, free story joins with gates (`src/systems/companions.rb`, `src/content/companions.rb`, `tools/data/make_companions.rb`)
   - [x] Escort quests: reach the person at a dungeon spot, they join as a follower, walk them back to the guild hall for pay (3 escort spots, escortee pool; `:escort` kind in the generator)
   - [x] A second guild: the Mages Guild (faction 40) in Daggerfall City, join/rank + study + generated mage contracts (`make_daggerfall.rb`, templates in `content/quest_spots.rb`)
-  - [ ] Generated work for still more guilds (thieves, temples) as their halls are built
+  - [x] Guild halls & temples in the capitals: Sentinel Thieves Guild (42) + Temple of Zenithar (22) + Knights of the Flame (410); Wayrest Dark Brotherhood (108) + Temple of Mara (24) + Knights of the Rose (409); Daggerfall Temple of Kynareth (35) + Knights of the Dragon (368). Guild/order halls post generated contracts; temples give healing/donate/join (`make_sentinel.rb`, `make_wayrest.rb`, `make_daggerfall.rb`, templates in `content/quest_spots.rb`)
 - [ ] **Dialogue topics:** directions to known places, rumors pulled from active world state, "any work?"
 - [ ] **Crime:** stealing from shops/houses, guards, bounty, pay or jail, regional legal rep
 - [ ] **Shops and economy pass:** prices per town, buy/sell ratios that match faction standing

@@ -62,7 +62,7 @@ module DF
       check("quest items exist", [q::PARCEL_ITEM, q::GOODS_ITEM].all? { |n| q.item(n) }, true)
       check("mages guild registered", q::GUILDS.key?(40), true)
       check("mages templates exist", q::TEMPLATES.any? { |t| t[:guilds] && t[:guilds].include?(40) }, true)
-      [42, 410, 108, 409].each do |gid|
+      [42, 410, 108, 409, 368].each do |gid|
         check("guild #{gid} registered", q::GUILDS.key?(gid), true)
         check("guild #{gid} templates exist", q::TEMPLATES.any? { |t| t[:guilds] && t[:guilds].include?(gid) }, true)
       end

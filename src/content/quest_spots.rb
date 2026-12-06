@@ -25,6 +25,7 @@ DF::QuestGen.guild(42, :master => "Guildmistress Nadiza", :ow => "OW: Sentinel C
 DF::QuestGen.guild(410, :master => "Knight Commander Volkan", :ow => "OW: Sentinel City")
 DF::QuestGen.guild(108, :master => "the Speaker", :ow => "OW: Wayrest City")
 DF::QuestGen.guild(409, :master => "Knight Commander Elspeth", :ow => "OW: Wayrest City")
+DF::QuestGen.guild(368, :master => "Knight Commander Dorian", :ow => "OW: Daggerfall City")
 
 # --- Places near Gothway ------------------------------------------------------
 
@@ -242,14 +243,14 @@ DF::QuestGen.template(
   :titles   => ["Recover a Relic", "Arcane Property in {place}"],
   :post_headers => ["RECOVERY.", "FOR THE ARCHIVE."],
   :targets  => ["a stolen spell focus", "a warded reliquary",
-                "a page of the Mysticism codex", "an enchanted lens"],
+                "a Mysticism codex page", "an enchanted lens"],
   :post     => ["{header} {target}", "was lost in {place}.", "Bring it back. {days} days. {gold} gold."],
   :journal  => "Retrieve {target} from {place} and bring it to the Magister at the Mages Guild.",
   :cleared  => "I have {target}. Bring it to the Magister.",
   :spot_lines => [["The wards gutter as you lift it free:", "{target}."],
                   ["It hums faintly in your hands:", "{target}."]],
   :reports  => [
-    ["The Archive thanks you. These things are", "safer with us than loose in a ruin. Your fee."],
+    ["The Archive thanks you. These things are", "safer with us than in a ruin. Your fee."],
     ["Intact, and still charged. Good. Here is", "what we promised."],
   ],
   :gold_base => 55, :gold_rank => 20, :done_rep => 5, :fail_rep => -2)
@@ -294,7 +295,7 @@ DF::QuestGen.template(
   :journal  => "Lift {target} from {place} and bring it to the Guildmistress.",
   :cleared  => "I have {target}. Get it to the Guildmistress.",
   :spot_lines => [["It slips free into your hands:", "{target}."],
-                  ["No one saw. You pocket {target}."]],
+                  ["No one saw. You pocket it away:", "{target}."]],
   :reports  => [
     ["Fenced before morning. The Guild pays its", "quick hands. Here."],
     ["Worth more than they'll ever admit. Your", "share."],
@@ -379,9 +380,9 @@ DF::QuestGen.template(
 DF::QuestGen.template(
   :kind => :fetch, :min_rank => 0, :guilds => [108],
   :titles   => ["A Relic for the Sanctuary", "Dark Errand in {place}"],
-  :post_headers => ["ACQUISITION.", "FOR THE SANCTUARY."],
+  :post_headers => ["ACQUISITION.", "NIGHT WORK."],
   :targets  => ["a vial of nightshade essence", "a victim's sealed will",
-                "a cursed blade", "the Night Mother's stolen effigy"],
+                "a cursed blade", "the Night Mother's effigy"],
   :post     => ["{header} {target}", "is hidden in {place}.", "Bring it. {days} days. {gold} gold."],
   :journal  => "Retrieve {target} from {place} and bring it to the Speaker at the Sanctuary.",
   :cleared  => "I have {target}. Bring it to the Speaker.",
@@ -413,7 +414,7 @@ DF::QuestGen.template(
 DF::QuestGen.template(
   :kind => :slay, :min_rank => 0, :guilds => [409],
   :titles   => ["The Rose's Charge in {place}", "A Menace near {place}"],
-  :post_headers => ["BY THE ORDER OF THE ROSE.", "FOR WAYREST."],
+  :post_headers => ["BY ORDER OF THE ROSE.", "FOR WAYREST."],
   :post     => ["{header} {Target}", "preys on the roads near {place}.", "End it. {days} days. {gold} gold."],
   :journal  => "The Order of the Rose charges you to slay {target} near {place}. Report to the Knight Commander.",
   :cleared  => "The road is safe again. Report to the Knight Commander.",
@@ -449,6 +450,51 @@ DF::QuestGen.template(
                   ["\"Stay close, ser. I'll keep pace.\"", "{Target} follows you out."]],
   :reports  => [
     ["Delivered safe under the Rose's banner.", "That is honor. Your reward."],
+    ["Whole and grateful. An escort worthy of", "the Order. Take your pay."],
+  ],
+  :gold_base => 60, :gold_rank => 25, :done_rep => 6, :fail_rep => -3)
+
+# --- Templates (Knights of the Dragon, faction 368) ----------------------------
+
+DF::QuestGen.template(
+  :kind => :slay, :min_rank => 0, :guilds => [368],
+  :titles   => ["The Dragon's Charge in {place}", "A Menace near {place}"],
+  :post_headers => ["BY ORDER OF THE DRAGON.", "FOR DAGGERFALL."],
+  :post     => ["{header} {Target}", "preys on the roads near {place}.", "End it. {days} days. {gold} gold."],
+  :journal  => "The Order of the Dragon charges you to slay {target} near {place}. Report to the Knight Commander.",
+  :cleared  => "The road is safe again. Report to the Knight Commander.",
+  :reports  => [
+    ["The roads are the safer for it. The Dragon", "honors valor. Your reward."],
+    ["Bravely done. Daggerfall is in your debt —", "and so is the Order. Here."],
+  ],
+  :gold_base => 55, :gold_rank => 25, :done_rep => 5, :fail_rep => -3)
+
+DF::QuestGen.template(
+  :kind => :rescue, :min_rank => 0, :guilds => [368],
+  :titles   => ["A Life to Save in {place}", "The Dragon Answers: {place}"],
+  :post_headers => ["RESCUE DETAIL.", "BY THE ORDER OF THE DRAGON."],
+  :post     => ["{header} {Target}", "is held in {place}.", "Bring them out. {days} days. {gold} gold."],
+  :journal  => "The Order sends you to free {target} held in {place}. Report to the Knight Commander.",
+  :cleared  => "{Target} is free. Report to the Knight Commander.",
+  :spot_lines => [["\"A knight of the Dragon? Thank the Eight.\"", "{Target} is free."],
+                  ["You cut {target} loose. \"Lead on, ser.\""]],
+  :reports  => [
+    ["Freed and unharmed. That is the Dragon's", "purpose. Your reward, with honor."],
+    ["A life saved outweighs any coin — but take", "this as well. Well done."],
+  ],
+  :gold_base => 55, :gold_rank => 20, :done_rep => 6, :fail_rep => -3)
+
+DF::QuestGen.template(
+  :kind => :escort, :min_rank => 0, :guilds => [368],
+  :titles   => ["Safe Passage from {place}", "The Dragon's Escort: {place}"],
+  :post_headers => ["ESCORT, BY THE DRAGON.", "PROTECTION DETAIL."],
+  :post     => ["{header} Bring {target}", "safely out of {place}", "to the order hall.", "{days} days. {gold} gold."],
+  :journal  => "{Target} is stranded in {place}. Reach them and escort them in person to the order hall. Report to the Knight Commander.",
+  :cleared  => "{Target} is with you. Get them safely to the order hall.",
+  :spot_lines => [["\"A knight came for me? Praise the Eight.\"", "{Target} falls in behind you."],
+                  ["\"Stay close, ser. I'll keep pace.\"", "{Target} follows you out."]],
+  :reports  => [
+    ["Delivered safe under the Dragon's banner.", "That is honor. Your reward."],
     ["Whole and grateful. An escort worthy of", "the Order. Take your pay."],
   ],
   :gold_base => 60, :gold_rank => 25, :done_rep => 6, :fail_rep => -3)
