@@ -4,7 +4,7 @@
 #   Map003 (Privateer's Hold) — exit stairs → overworld
 #   Map005 (Gothway Garden town) — west road → overworld
 #   Map014 (Gothway Orchard) — east road → overworld
-#   Shedungent, Sentinel City, Underking's Crypt — exits → overworld
+#   Shedungent, Sentinel City, Underking's Crypt, Wayrest City — exits → overworld
 # Rerunnable. Editor must be closed.
 #   bash tools/datatool.sh tools/data/make_overworld.rb
 
@@ -22,6 +22,7 @@ DAGGER_ID  = find_map.call("Daggerfall City")
 SHED_ID    = find_map.call("Shedungent")
 SENT_ID    = find_map.call("Sentinel City")
 UCRYPT_ID  = find_map.call("Underking's Crypt")
+WAYREST_ID = find_map.call("Wayrest City")
 
 # Overworld coordinates (near Daggerfall coast)
 HOLD_OW    = [35, 50]   # existing event 20
@@ -31,6 +32,7 @@ DAGGER_OW  = [30, 44]   # north-west of hold (the capital)
 SHED_OW    = [25, 36]   # Wrothgarian Mountains, north of Daggerfall
 SENT_OW    = [55, 65]   # Sentinel, south-east across the Bay
 UCRYPT_OW  = [62, 63]   # Underking's Crypt, east of Sentinel
+WAYREST_OW = [45, 55]   # Wayrest, between Daggerfall and Sentinel
 
 # Arrival spots inside the locations
 TOWN_ARRIVAL    = [5, 18]   # west gate, facing east
@@ -39,6 +41,7 @@ DAGGER_ARRIVAL  = [30, 34]  # inside south gate, facing up
 SHED_ARRIVAL    = [12, 11]  # inside entrance, facing up
 SENT_ARRIVAL    = [20, 24]  # inside south gate, facing up
 UCRYPT_ARRIVAL  = [10, 11]  # inside entrance, facing up
+WAYREST_ARRIVAL = [25, 34]  # inside south gate, facing up
 
 ow = load_data(sprintf("Data/Map%03d.rvdata2", OW_ID))
 backup_once(["Data/MapInfos.rvdata2",
@@ -49,7 +52,8 @@ backup_once(["Data/MapInfos.rvdata2",
              sprintf("Data/Map%03d.rvdata2", DAGGER_ID),
              sprintf("Data/Map%03d.rvdata2", SHED_ID),
              sprintf("Data/Map%03d.rvdata2", SENT_ID),
-             sprintf("Data/Map%03d.rvdata2", UCRYPT_ID)], "before-overworld-wiring")
+             sprintf("Data/Map%03d.rvdata2", UCRYPT_ID),
+             sprintf("Data/Map%03d.rvdata2", WAYREST_ID)], "before-overworld-wiring")
 
 #--- overworld entrance events ------------------------------------------------
 
@@ -208,8 +212,35 @@ end
 pg.list = el.list
 ucrypt_ev.pages << pg
 
+# Add or replace Wayrest City entrance event.
+way_ev = ow.events.values.find { |e| e.name == "OW: Wayrest City" }
+unless way_ev
+  eid = (ow.events.keys.max || 0) + 1
+  way_ev = RPG::Event.new(WAYREST_OW[0], WAYREST_OW[1])
+  way_ev.id = eid
+  way_ev.name = "OW: Wayrest City"
+  ow.events[eid] = way_ev
+end
+way_ev.x, way_ev.y = WAYREST_OW[0], WAYREST_OW[1]
+way_ev.pages = []
+pg = RPG::Event::Page.new
+pg.trigger = 0
+pg.graphic.character_name = "!Other1"
+pg.graphic.character_index = 7
+pg.graphic.direction = 2
+pg.priority_type = 1
+el = EventList.new
+el.text("The prosperous city of Wayrest, seat of", "King Eadwyre and Queen Barenziah.")
+el.choices(["Enter", "Walk on"]) do |i|
+  next unless i == 0
+  el.se("Open1")
+  el.transfer(WAYREST_ID, WAYREST_ARRIVAL[0], WAYREST_ARRIVAL[1], 8, 0)
+end
+pg.list = el.list
+way_ev.pages << pg
+
 save_data(ow, sprintf("Data/Map%03d.rvdata2", OW_ID))
-L.log("overworld: hold #{hold_ev.id}, town #{town_ev.id}, daggerfall #{dag_ev.id}, shedungent #{shed_ev.id}, sentinel #{sent_ev.id}, crypt #{ucrypt_ev.id}")
+L.log("overworld: hold #{hold_ev.id}, town #{town_ev.id}, daggerfall #{dag_ev.id}, shedungent #{shed_ev.id}, sentinel #{sent_ev.id}, crypt #{ucrypt_ev.id}, wayrest #{way_ev.id}")
 
 #--- Privateer's Hold: exit stairs → overworld --------------------------------
 hold = load_data(sprintf("Data/Map%03d.rvdata2", HOLD_ID))
@@ -347,3 +378,22 @@ if ucrypt_exit
 else
   L.log("WARNING: no exit stairs found in Underking's Crypt")
 end
+
+#--- Wayrest City: south gate → overworld ----------------------------------------
+wayrest = load_data(sprintf("Data/Map%03d.rvdata2", WAYREST_ID))
+wayrest.events.values.select { |e| e.name == "WR: South gate" }.each do |ev|
+  ev.pages = [RPG::Event::Page.new]
+  pg = ev.pages[0]
+  pg.trigger = 1
+  pg.priority_type = 0
+  el = EventList.new
+  el.text("The road leads south from the city gates.")
+  el.choices(["Leave the city", "Stay"]) do |i|
+    next unless i == 0
+    el.se("Move", 60)
+    el.transfer(OW_ID, WAYREST_OW[0], WAYREST_OW[1] + 1, 2, 0)
+  end
+  pg.list = el.list
+end
+save_data(wayrest, sprintf("Data/Map%03d.rvdata2", WAYREST_ID))
+L.log("wayrest: south gate → overworld (#{WAYREST_OW[0]},#{WAYREST_OW[1] + 1})")
