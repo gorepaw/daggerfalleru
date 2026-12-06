@@ -1,11 +1,10 @@
-# Wires overworld entrances for Gothway Garden, Privateer's Hold,
-# Daggerfall City and Shedungent. Run AFTER their generators.
+# Wires overworld entrances for all locations. Run AFTER their generators.
 # Modifies:
 #   Map007 (overworld) — adds/updates entrance events
 #   Map003 (Privateer's Hold) — exit stairs → overworld
 #   Map005 (Gothway Garden town) — west road → overworld
 #   Map014 (Gothway Orchard) — east road → overworld
-#   Shedungent — exit stairs → overworld
+#   Shedungent, Sentinel City, Underking's Crypt — exits → overworld
 # Rerunnable. Editor must be closed.
 #   bash tools/datatool.sh tools/data/make_overworld.rb
 
@@ -21,6 +20,8 @@ TOWN_ID    = find_map.call("Gothway Garden")
 ORCHARD_ID = find_map.call("Gothway Orchard")
 DAGGER_ID  = find_map.call("Daggerfall City")
 SHED_ID    = find_map.call("Shedungent")
+SENT_ID    = find_map.call("Sentinel City")
+UCRYPT_ID  = find_map.call("Underking's Crypt")
 
 # Overworld coordinates (near Daggerfall coast)
 HOLD_OW    = [35, 50]   # existing event 20
@@ -28,12 +29,16 @@ TOWN_OW    = [37, 50]   # 2 tiles east of hold
 ORCHARD_OW = [39, 50]   # 2 more tiles east (hills)
 DAGGER_OW  = [30, 44]   # north-west of hold (the capital)
 SHED_OW    = [25, 36]   # Wrothgarian Mountains, north of Daggerfall
+SENT_OW    = [55, 65]   # Sentinel, south-east across the Bay
+UCRYPT_OW  = [62, 63]   # Underking's Crypt, east of Sentinel
 
 # Arrival spots inside the locations
 TOWN_ARRIVAL    = [5, 18]   # west gate, facing east
 HOLD_ENTRANCE   = [17, 40]  # the starting cave position
 DAGGER_ARRIVAL  = [30, 34]  # inside south gate, facing up
 SHED_ARRIVAL    = [12, 11]  # inside entrance, facing up
+SENT_ARRIVAL    = [20, 24]  # inside south gate, facing up
+UCRYPT_ARRIVAL  = [10, 11]  # inside entrance, facing up
 
 ow = load_data(sprintf("Data/Map%03d.rvdata2", OW_ID))
 backup_once(["Data/MapInfos.rvdata2",
@@ -42,7 +47,9 @@ backup_once(["Data/MapInfos.rvdata2",
              sprintf("Data/Map%03d.rvdata2", TOWN_ID),
              sprintf("Data/Map%03d.rvdata2", ORCHARD_ID),
              sprintf("Data/Map%03d.rvdata2", DAGGER_ID),
-             sprintf("Data/Map%03d.rvdata2", SHED_ID)], "before-overworld-wiring")
+             sprintf("Data/Map%03d.rvdata2", SHED_ID),
+             sprintf("Data/Map%03d.rvdata2", SENT_ID),
+             sprintf("Data/Map%03d.rvdata2", UCRYPT_ID)], "before-overworld-wiring")
 
 #--- overworld entrance events ------------------------------------------------
 
@@ -147,8 +154,62 @@ end
 pg.list = el.list
 shed_ev.pages << pg
 
+# Add or replace Sentinel City entrance event.
+sent_ev = ow.events.values.find { |e| e.name == "OW: Sentinel City" }
+unless sent_ev
+  eid = (ow.events.keys.max || 0) + 1
+  sent_ev = RPG::Event.new(SENT_OW[0], SENT_OW[1])
+  sent_ev.id = eid
+  sent_ev.name = "OW: Sentinel City"
+  ow.events[eid] = sent_ev
+end
+sent_ev.x, sent_ev.y = SENT_OW[0], SENT_OW[1]
+sent_ev.pages = []
+pg = RPG::Event::Page.new
+pg.trigger = 0
+pg.graphic.character_name = "!Other1"
+pg.graphic.character_index = 7
+pg.graphic.direction = 2
+pg.priority_type = 1
+el = EventList.new
+el.text("The desert city of Sentinel, jewel of", "Hammerfell. Queen Akorithi rules here.")
+el.choices(["Enter", "Walk on"]) do |i|
+  next unless i == 0
+  el.se("Open1")
+  el.transfer(SENT_ID, SENT_ARRIVAL[0], SENT_ARRIVAL[1], 8, 0)
+end
+pg.list = el.list
+sent_ev.pages << pg
+
+# Add or replace Underking's Crypt entrance event.
+ucrypt_ev = ow.events.values.find { |e| e.name == "OW: Underking's Crypt" }
+unless ucrypt_ev
+  eid = (ow.events.keys.max || 0) + 1
+  ucrypt_ev = RPG::Event.new(UCRYPT_OW[0], UCRYPT_OW[1])
+  ucrypt_ev.id = eid
+  ucrypt_ev.name = "OW: Underking's Crypt"
+  ow.events[eid] = ucrypt_ev
+end
+ucrypt_ev.x, ucrypt_ev.y = UCRYPT_OW[0], UCRYPT_OW[1]
+ucrypt_ev.pages = []
+pg = RPG::Event::Page.new
+pg.trigger = 0
+pg.graphic.character_name = "!Door2"
+pg.graphic.character_index = 0
+pg.graphic.direction = 2
+pg.priority_type = 1
+el = EventList.new
+el.text("A dark opening in the hillside. Old runes mark", "the entrance: once the Underking's domain.")
+el.choices(["Go down", "Walk on"]) do |i|
+  next unless i == 0
+  el.se("Open1")
+  el.transfer(UCRYPT_ID, UCRYPT_ARRIVAL[0], UCRYPT_ARRIVAL[1], 8, 0)
+end
+pg.list = el.list
+ucrypt_ev.pages << pg
+
 save_data(ow, sprintf("Data/Map%03d.rvdata2", OW_ID))
-L.log("overworld: hold event #{hold_ev.id} at #{HOLD_OW.inspect}, town event #{town_ev.id} at #{TOWN_OW.inspect}, daggerfall event #{dag_ev.id} at #{DAGGER_OW.inspect}, shedungent event #{shed_ev.id} at #{SHED_OW.inspect}")
+L.log("overworld: hold #{hold_ev.id}, town #{town_ev.id}, daggerfall #{dag_ev.id}, shedungent #{shed_ev.id}, sentinel #{sent_ev.id}, crypt #{ucrypt_ev.id}")
 
 #--- Privateer's Hold: exit stairs → overworld --------------------------------
 hold = load_data(sprintf("Data/Map%03d.rvdata2", HOLD_ID))
@@ -244,4 +305,45 @@ if shed_exit
   L.log("shedungent: exit stairs → overworld (#{SHED_OW[0]},#{SHED_OW[1] + 1})")
 else
   L.log("WARNING: no exit stairs found in Shedungent")
+end
+
+#--- Sentinel City: south gate → overworld --------------------------------------
+sent = load_data(sprintf("Data/Map%03d.rvdata2", SENT_ID))
+sent.events.values.select { |e| e.name == "SN: South gate" }.each do |ev|
+  ev.pages = [RPG::Event::Page.new]
+  pg = ev.pages[0]
+  pg.trigger = 1
+  pg.priority_type = 0
+  el = EventList.new
+  el.text("The road leads south from the city gates.")
+  el.choices(["Leave the city", "Stay"]) do |i|
+    next unless i == 0
+    el.se("Move", 60)
+    el.transfer(OW_ID, SENT_OW[0], SENT_OW[1] + 1, 2, 0)
+  end
+  pg.list = el.list
+end
+save_data(sent, sprintf("Data/Map%03d.rvdata2", SENT_ID))
+L.log("sentinel: south gate → overworld (#{SENT_OW[0]},#{SENT_OW[1] + 1})")
+
+#--- Underking's Crypt: exit stairs → overworld ---------------------------------
+ucrypt = load_data(sprintf("Data/Map%03d.rvdata2", UCRYPT_ID))
+ucrypt_exit = ucrypt.events.values.find { |e| e.name == "UC: Exit stairs" }
+if ucrypt_exit
+  ucrypt_exit.pages = [RPG::Event::Page.new]
+  pg = ucrypt_exit.pages[0]
+  pg.trigger = 1
+  pg.priority_type = 0
+  el = EventList.new
+  el.text("You climb the crumbling stairs and emerge", "into daylight.")
+  el.choices(["Leave the crypt", "Stay"]) do |i|
+    next unless i == 0
+    el.se("Move", 60)
+    el.transfer(OW_ID, UCRYPT_OW[0], UCRYPT_OW[1] + 1, 2, 0)
+  end
+  pg.list = el.list
+  save_data(ucrypt, sprintf("Data/Map%03d.rvdata2", UCRYPT_ID))
+  L.log("underking crypt: exit stairs → overworld (#{UCRYPT_OW[0]},#{UCRYPT_OW[1] + 1})")
+else
+  L.log("WARNING: no exit stairs found in Underking's Crypt")
 end
