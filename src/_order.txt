@@ -54,6 +54,7 @@ dev/topics_test.rb
 dev/crime_test.rb
 dev/items_test.rb
 dev/economy_test.rb
+dev/main_quest_test.rb
 dev/character_test.rb
 dev/room_test.rb
 dev/route_test.rb

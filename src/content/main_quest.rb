@@ -347,7 +347,7 @@ module DF
     # --- Prince Lhotun (Castle Sentinel) ---
     TALKS[:lhotun] = Proc.new {
       mq = DF::MainQuest
-      if mq.past?(:lhotun_done)
+      if DF.quest_done?("mq_lhotun")
         df_say("I'm still shaken from reading my brother's\n" \
                "journal.  But thank you.  Just knowing what\n" \
                "happened eases my heart.")
@@ -404,7 +404,7 @@ module DF
     # --- Princess Morgiah (Castle Wayrest) ---
     TALKS[:morgiah] = Proc.new {
       mq = DF::MainQuest
-      if mq.past?(:morgiah_done)
+      if DF.quest_done?("mq_morgiah")
         df_say("Enjoy the engagement party, darling.  I'll be\n" \
                "queen of Firsthold before long.")
       elsif mq.past?(:morgiah_letter)
@@ -457,7 +457,7 @@ module DF
     # --- Queen Aubk-i (Castle Daggerfall) ---
     TALKS[:aubki] = Proc.new {
       mq = DF::MainQuest
-      if mq.past?(:aubki_nulfaga)
+      if DF.quest_done?("mq_nulfaga")
         df_say("Thank you again for that dangerous trip to\n" \
                "Shedungent.  Nulfaga is dear to me.")
       elsif mq.past?(:brisienna_met)

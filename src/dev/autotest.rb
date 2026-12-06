@@ -92,6 +92,7 @@ if DF::AutoTest.enabled?
       DF::CrimeTest.run.each { |l| DF::AutoTest.log(l) } if defined?(DF::CrimeTest)
       DF::ItemsTest.run.each { |l| DF::AutoTest.log(l) } if defined?(DF::ItemsTest)
       DF::EconomyTest.run.each { |l| DF::AutoTest.log(l) } if defined?(DF::EconomyTest)
+      DF::MainQuestTest.run.each { |l| DF::AutoTest.log(l) } if defined?(DF::MainQuestTest)
       DF::CharacterTest.run.each { |l| DF::AutoTest.log(l) } if defined?(DF::CharacterTest)
       names = $game_party.members.map { |a| a.name }
       DF::AutoTest.log("party: #{names.inspect}")

@@ -1,0 +1,159 @@
+#==============================================================================
+# ** Main-quest Act 1 playthrough self-test (dev only)
+#------------------------------------------------------------------------------
+#  DF::MainQuestTest.run -> lines. Drives the real Act 1 talk/letter content
+#  (src/content/main_quest.rb) through the canonical path a player walks across
+#  Gothway and the four castles, simulating only the dungeon quest-stage bumps
+#  that happen off-screen at the crypt/barrow/Shedungent spots. Confirms that
+#  Act 1 is completable end to end and that out-of-order talks do nothing.
+#  Restores party, quests, switches and variables. Failures log "MQ FAIL".
+#
+#  Note on the stage machine: MainQuest stages are a high-water mark (past? is
+#  index-based), so when the castle hands out several court letters at once an
+#  earlier "...done" advance() can no-op while past? still reports it reached --
+#  that is by design, and this test exercises exactly that realistic path.
+#==============================================================================
+
+module DF
+  module MainQuestTest
+    MQ = DF::MainQuest
+
+    def self.run
+      @lines = []
+      saved = [Marshal.dump($game_party), Marshal.dump($game_switches),
+               Marshal.dump($game_variables)]
+      begin
+        reset
+        prologue
+        gating_before_start
+        court_letters
+        lhotun
+        morgiah
+        aubki_nulfaga
+        medora
+        mynisera
+        finale
+      rescue => e
+        check("no exception", "#{e.class}: #{e.message} #{e.backtrace[0]}", nil)
+      end
+      $game_party     = Marshal.load(saved[0])
+      $game_switches  = Marshal.load(saved[1])
+      $game_variables = Marshal.load(saved[2])
+      MQ.sync
+      @lines
+    end
+
+    #--- scripted interpreter: df_say is a no-op, df_choose pops a queue --------
+    def self.ip
+      @ip ||= begin
+        q = (@choices ||= [])
+        i = Game_Interpreter.new
+        i.define_singleton_method(:df_say)    { |*_a| nil }
+        i.define_singleton_method(:df_choose) { |*_a| q.empty? ? 0 : q.shift }
+        i
+      end
+    end
+
+    # Each talk gets exactly the choices it needs; the queue is reset (mutated in
+    # place so df_choose's captured array stays the same one) so an unconsumed
+    # pick never drifts into the next talk.
+    def self.talk(key, *picks)
+      @choices.clear; @choices.concat(picks)
+      ip.instance_exec(&DF::MQContent.talk(key))
+    end
+    def self.letter(key); ip.df_mq_letter(key); end
+
+    def self.reset
+      @choices = []
+      @ip = nil
+      $game_party.instance_variable_set(:@df_main_quest, {})
+      $game_party.instance_variable_set(:@df_quests, {})
+      MQ.sync
+    end
+
+    #--- the playthrough --------------------------------------------------------
+    def self.prologue
+      check("fresh game at :start", MQ.stage, :start)
+      MQ.advance(:hold_escaped)                      # Privateer's Hold exit event
+      check("escaped the hold", MQ.stage, :hold_escaped)
+      check("quest not yet active (switch 21)", $game_switches[MQ::SWITCH_ACTIVE], false)
+      letter(:brisienna)                             # Brisienna's letter, in the inn
+      check("Brisienna's letter received", MQ.past?(:brisienna_letter), true)
+      check("quest now active (switch 21)", $game_switches[MQ::SWITCH_ACTIVE], true)
+      talk(:brisienna)                               # meet Brisienna in Gothway
+      check("met Brisienna", MQ.past?(:brisienna_met), true)
+      check("Brisienna briefing done", DF.quest_done?("mq_brisienna"), true)
+    end
+
+    # Court NPCs ignore you until Brisienna has sent you to them.
+    def self.gating_before_start
+      # (re-run after a reset-to-brisienna_met state would be ideal, but here we
+      #  just confirm a not-yet-unlocked NPC starts nothing at this point)
+      talk(:medora)                                  # tower still sealed: no quest
+      check("Medora locked before Lhotun", DF.quest_active?("mq_medora"), false)
+    end
+
+    def self.court_letters
+      letter(:lhotun)
+      letter(:morgiah)                               # castle hands out both at once
+      check("Lhotun's letter received", MQ.past?(:lhotun_letter), true)
+      check("Morgiah's letter received", MQ.past?(:morgiah_letter), true)
+    end
+
+    def self.lhotun
+      talk(:lhotun, 0)                               # "I promise"
+      check("Lhotun quest started", DF.quest_active?("mq_lhotun"), true)
+      DF.quest_set_stage("mq_lhotun", 1)             # proof found in the Underking's crypt
+      talk(:lhotun)
+      check("Lhotun quest done", DF.quest_done?("mq_lhotun"), true)
+      check("past Lhotun's revelation", MQ.past?(:lhotun_done), true)
+    end
+
+    def self.morgiah
+      talk(:morgiah, 0)                              # "Yes"
+      check("Morgiah quest started", DF.quest_active?("mq_morgiah"), true)
+      DF.quest_set_stage("mq_morgiah", 1)            # letter delivered at Scourg Barrow
+      talk(:morgiah)
+      check("Morgiah quest done", DF.quest_done?("mq_morgiah"), true)
+      check("reached :morgiah_done", MQ.stage, :morgiah_done)
+    end
+
+    def self.aubki_nulfaga
+      talk(:aubki, 0)                                # "Yes", check on Nulfaga
+      check("Nulfaga quest started", DF.quest_active?("mq_nulfaga"), true)
+      talk(:nulfaga)                                 # at Shedungent: she is alive
+      check("Nulfaga sighted (stage 1)", DF.quest_stage("mq_nulfaga"), 1)
+      talk(:aubki)                                   # report back
+      check("Aubki quest done", DF.quest_done?("mq_nulfaga"), true)
+      check("reached :aubki_nulfaga", MQ.stage, :aubki_nulfaga)
+    end
+
+    def self.medora
+      talk(:medora, 0)                               # "Yes", lift the curse
+      check("Medora quest started", DF.quest_active?("mq_medora"), true)
+      talk(:nulfaga)                                 # Nulfaga hands over the horn
+      check("horn obtained (stage 1)", DF.quest_stage("mq_medora"), 1)
+      talk(:medora)                                  # deliver the horn
+      check("Medora quest done", DF.quest_done?("mq_medora"), true)
+      check("reached :medora_horn", MQ.stage, :medora_horn)
+    end
+
+    def self.mynisera
+      talk(:mynisera, 1)                             # decline Orsinium (Act 1 boundary)
+      check("met Mynisera", MQ.past?(:mynisera_met), true)
+      check("recover-letter not yet taken", DF.quest_active?("mq_recover_letter"), false)
+    end
+
+    def self.finale
+      check("Act 1 high-water at :mynisera_met", MQ.stage, :mynisera_met)
+      check("stage variable mirror", $game_variables[MQ::VAR_STAGE], MQ::STAGE_INDEX[:mynisera_met])
+      done = %w(mq_brisienna mq_lhotun mq_morgiah mq_nulfaga mq_medora)
+      check("every Act 1 quest completed", done.all? { |k| DF.quest_done?(k) }, true)
+    end
+
+    def self.check(name, got, want)
+      @lines << (got == want ? "mq ok: #{name}" :
+                 "MQ FAIL: #{name}: got #{got.inspect}, want #{want.inspect}")
+    end
+  end
+end
