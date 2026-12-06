@@ -11,8 +11,15 @@ Record each system decision here with the date, so the spec stays the source of 
   standing, clamped 0.25–0.60 so same-shop sell is always below buy. Town markup comes from the shop's map id
   (Gothway 1.15 frontier village, Sentinel 1.10, Daggerfall 1.00, Wayrest 0.95 trade city; anywhere else 1.00) — no
   event data changes, the override reads live state when a shop window opens. Mercantile already rises on each
-  buy/sell (`skills.rb`). Guarded by `src/dev/economy_test.rb`. *Next:* town-appropriate stock tiers (smithies still
-  stock only iron-tier goods; the fuller material ladder exists but isn't sold yet).
+  buy/sell (`skills.rb`). Guarded by `src/dev/economy_test.rb`.
+- **2026-12-06 — Shop stock tiers by town** (`forge_goods`/`ranged_goods` in `tools/data/map_lib.rb`, wired into the
+  four city generators). Each town's smithy and general store stock a material ceiling that fits its wealth and
+  gates progression by geography: Gothway iron–steel (frontier village); Daggerfall adds **silver** (so the capital
+  is where you first gear up to fight ghost/undead dungeons); Sentinel reaches elven/dwarven (exotic desert trade);
+  Wayrest is the top shop — steel→**mithril**, the only place to buy the mithril tier needed for the late game, and
+  it no longer stocks lowly iron. Stores also carry town-appropriate potions (only Wayrest sells the Elixir). The
+  silver→daedric gear above each town's ceiling (and all adamantium/ebony/orcish/daedric) stays dungeon loot, so top
+  materials remain special.
 - **2026-12-06 — Item roster across the full material ladder** (`tools/data/make_items.rb`, rerunnable).
   Combat reads a weapon's dice from a keyword in its name and its material from a material word, so the roster is
   just "`<Material> <Type>`" names: 12 weapon types × 10 materials (iron→daedric) = 120 weapons. This closes the

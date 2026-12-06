@@ -216,6 +216,30 @@ def backup_once(files, tag)
   end
 end
 
+#--- shop stock builders (used by the city generators) -------------------------
+# All item names must exist (tools/data/make_items.rb builds the material ladder).
+# find_id is the generator's lambda, which raises on a missing name.
+SMITHY_MELEE   = %w(Dagger Wakazashi Shortsword Longsword Broadsword Claymore
+                    Axe Battleaxe Mace Warhammer)
+SMITHY_SHIELDS = ["Buckler", "Round Shield", "Tower Shield"]
+
+# A smithy's stock: every melee weapon in each material of wmats, helm + cuirass
+# in each of amats, and the three shields in each of smats. Returns a goods list
+# ([[:weapon|:armor, id], ...]) for shop().
+def forge_goods(weapons, armors, find_id, wmats, amats, smats)
+  g = []
+  wmats.each { |m| SMITHY_MELEE.each   { |t| g << [:weapon, find_id.call(weapons, "#{m} #{t}")] } }
+  amats.each { |m| %w(Helm Cuirass).each { |p| g << [:armor,  find_id.call(armors,  "#{m} #{p}")] } }
+  smats.each { |m| SMITHY_SHIELDS.each { |s| g << [:armor,  find_id.call(armors,  "#{m} #{s}")] } }
+  g
+end
+
+# A general store's weapon stock: a Staff and a Bow in each material of mats.
+def ranged_goods(weapons, find_id, mats)
+  mats.map { |m| [:weapon, find_id.call(weapons, "#{m} Staff")] } +
+    mats.map { |m| [:weapon, find_id.call(weapons, "#{m} Bow")] }
+end
+
 #--- passability (same rules as Game_Map#check_passage) ------------------------
 # bit: 0x01 down, 0x02 left, 0x04 right, 0x08 up.
 def tile_passable?(map, flags, x, y, bit)

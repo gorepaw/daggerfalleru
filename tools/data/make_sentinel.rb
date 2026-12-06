@@ -41,7 +41,6 @@ items   = load_data("Data/Items.rvdata2")
 weapons = load_data("Data/Weapons.rvdata2")
 armors  = load_data("Data/Armors.rvdata2")
 find_id = lambda { |list, name| (1...list.size).find { |k| list[k] && list[k].name == name } or raise "no #{name}" }
-POTION = find_id.call(items, "Potion of Minor Health")
 
 #--- shared helpers (identical to Gothway/Daggerfall) ---------------------------
 def door_event(id, name, x, y, to, opts = {})
@@ -498,18 +497,20 @@ end
 store = "Sentinel General Store"
 iadd.call(store, "Shopkeeper", "K", :char => "People1", :index => 3) do |e|
   e.text("Welcome. We carry a bit of everything.", "Have a look around.")
-  shop(e, [[:item, POTION]] +
-          ["Iron Dagger", "Iron Staff", "Iron Bow"].map { |n| [:weapon, find_id.call(weapons, n)] } +
-          ["Casual Clothes", "Apprentice's Robes", "Apprentice's Hood", "Leather Helm", "Leather Cuirass"].map { |n| [:armor, find_id.call(armors, n)] })
+  shop(e, ["Potion of Minor Health", "Potion of Health", "Potion of Minor Magicka"].map { |n| [:item, find_id.call(items, n)] } +
+          ranged_goods(weapons, find_id, %w(Iron Steel Silver)) +
+          ["Casual Clothes", "Apprentice's Robes", "Apprentice's Hood", "Magic Hood", "Magic Robes",
+           "Leather Helm", "Leather Cuirass"].map { |n| [:armor, find_id.call(armors, n)] })
 end
 
 #--- Sentinel Smithy ---
 smithy = "Sentinel Smithy"
 iadd.call(smithy, "Blacksmith", "K", :char => "People5", :index => 4) do |e|
   e.text("Sentinel steel, forged in desert heat.", "What catches your eye?")
-  shop(e, ["Iron Shortsword", "Iron Longsword", "Iron Broadsword", "Iron Axe", "Iron Mace", "Iron Warhammer",
-           "Steel Dagger", "Steel Shortsword", "Steel Longsword", "Steel Axe", "Steel Mace"].map { |n| [:weapon, find_id.call(weapons, n)] } +
-          ["Chain Helm", "Chain Cuirass", "Iron Helm", "Iron Cuirass", "Iron Buckler", "Iron Round Shield", "Steel Buckler"].map { |n| [:armor, find_id.call(armors, n)] })
+  shop(e, forge_goods(weapons, armors, find_id,
+                      %w(Iron Steel Silver Elven Dwarven),
+                      %w(Chain Iron Steel Silver Elven Dwarven),
+                      %w(Iron Steel Silver Elven)))
 end
 
 #--- Sentinel Thieves Guild ---

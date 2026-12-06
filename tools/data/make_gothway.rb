@@ -61,7 +61,6 @@ ORC_TROOP = solo_troop(troops, enemies, "GG: Orc", "Orc")
 save_data(troops, "Data/Troops.rvdata2")
 items, weapons, armors = load_data("Data/Items.rvdata2"), load_data("Data/Weapons.rvdata2"), load_data("Data/Armors.rvdata2")
 find_id = lambda { |list, name| (1...list.size).find { |k| list[k] && list[k].name == name } or raise "no #{name}" }
-POTION = find_id.call(items, "Potion of Minor Health")
 
 #--- shared event pieces ------------------------------------------------------------
 # Door on a building wall: player touch. to: [map, x, y, dir], or nil when locked.
@@ -505,17 +504,16 @@ end
 store = "Gothway General Store"
 iadd.call(store, "Shopkeeper", "K", :char => "People1", :index => 3) do |e|
   e.text("Rope, oil, potions, a bit of everything.", "Have a look.")
-  shop(e, [[:item, POTION]] +
-          ["Iron Dagger", "Iron Staff", "Iron Bow"].map { |n| [:weapon, find_id.call(weapons, n)] } +
+  shop(e, ["Potion of Minor Health"].map { |n| [:item, find_id.call(items, n)] } +
+          ranged_goods(weapons, find_id, %w(Iron)) +
           ["Casual Clothes", "Apprentice's Robes", "Apprentice's Hood", "Leather Helm", "Leather Cuirass"].map { |n| [:armor, find_id.call(armors, n)] })
 end
 
 smithy = "Gothway Smithy"
 iadd.call(smithy, "Blacksmith", "K", :char => "People5", :index => 4) do |e|
   e.text("Iron's honest. Steel's better.", "What do you need?")
-  shop(e, ["Iron Shortsword", "Iron Longsword", "Iron Broadsword", "Iron Axe", "Iron Mace", "Iron Warhammer",
-           "Steel Dagger", "Steel Shortsword", "Steel Longsword", "Steel Axe", "Steel Mace"].map { |n| [:weapon, find_id.call(weapons, n)] } +
-          ["Chain Helm", "Chain Cuirass", "Iron Helm", "Iron Cuirass", "Iron Buckler", "Iron Round Shield", "Steel Buckler"].map { |n| [:armor, find_id.call(armors, n)] })
+  shop(e, forge_goods(weapons, armors, find_id,
+                      %w(Iron Steel), %w(Leather Chain Iron Steel), %w(Iron Steel)))
 end
 
 temple = "Gothway Temple of Arkay"
