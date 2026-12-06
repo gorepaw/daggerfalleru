@@ -22,6 +22,7 @@ module DF
         rotation
         persistence
         kinds
+        escort_death
         expiry
         $game_party.df_guilds[GUILD] = [2, DF.cal.abs_day]
         check("rank 2 reaches tier 4", sample_tiers(40).max, 4)
@@ -148,6 +149,24 @@ module DF
       fresh = q.maybe_generate(GUILD)
       check("new contract after failure", fresh && fresh[:key] != c[:key], true)
       check("leftover parcel removed", $game_party.has_item?(q.item(q::PARCEL_ITEM)), false)
+      $game_party.df_qgen_contracts.clear
+    end
+
+    # An escortee dying mid-trip fails the escort and drops them from the party.
+    def self.escort_death
+      c = generate_kind(:escort) or return check("escort death: generated", nil, true)
+      DF::Contracts.accept(c)
+      ip = Game_Interpreter.new
+      def ip.df_say(*a); nil; end
+      ip.instance_variable_set(:@map_id, 999)
+      ip.instance_variable_set(:@event_id, 5)
+      ip.df_qgen_spot(c[:qgen_spot])
+      aid = c[:escort_joined]
+      check("escort death: joined", aid && $game_party.all_members.any? { |a| a.id == aid }, true)
+      $game_actors[aid].hp = 0 if aid
+      q.check_escort_deaths
+      check("escort death: quest failed", DF.quest_failed?(c[:key]), true)
+      check("escort death: escortee dropped", $game_party.all_members.any? { |a| a.id == aid }, false)
       $game_party.df_qgen_contracts.clear
     end
 

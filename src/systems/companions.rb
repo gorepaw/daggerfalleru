@@ -186,3 +186,16 @@ class Game_Interpreter
     $game_map.need_refresh = true
   end
 end
+
+#==============================================================================
+# ** After every battle: an escortee who died fails their escort quest.
+#==============================================================================
+module BattleManager
+  class << self
+    alias df_escort_battle_end battle_end
+    def battle_end(result)
+      df_escort_battle_end(result)
+      DF::QuestGen.check_escort_deaths if defined?(DF::QuestGen)
+    end
+  end
+end

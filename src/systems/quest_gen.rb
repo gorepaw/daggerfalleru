@@ -158,6 +158,21 @@ module DF
       DF::Companions.release_escortee(c[:escort_joined]) if c[:qgen_kind] == :escort && c[:escort_joined]
     end
 
+    # If an escortee has died, the escort fails and they leave the party. Called
+    # after every battle (and safe to call anywhere).
+    def self.check_escort_deaths
+      return unless $game_party
+      contracts.each do |c|
+        next unless c[:qgen_kind] == :escort && c[:escort_joined] && DF.quest_active?(c[:key])
+        a = $game_actors[c[:escort_joined]]
+        next unless a && a.dead? && $game_party.all_members.include?(a)
+        DF.quest_fail(c[:key])
+        DF::Skills.popup(sprintf("%s has died. The escort has failed.", a.name)) if defined?(DF::Skills)
+        DF::Companions.release_escortee(c[:escort_joined])
+        c[:escort_joined] = nil
+      end
+    end
+
     # A slay target beaten (or another spot's goal met).  Returns kills so far.
     def self.spot_kill(spot_key)
       c = active_for(spot_key)
