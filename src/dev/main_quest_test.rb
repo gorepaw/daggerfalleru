@@ -37,6 +37,8 @@ module DF
         barenziah
         dust_spine
         act2_finale
+        act3
+        act3_finale
       rescue => e
         check("no exception", "#{e.class}: #{e.message} #{e.backtrace[0]}", nil)
       end
@@ -68,6 +70,7 @@ module DF
       ip.instance_exec(&DF::MQContent.talk(key))
     end
     def self.letter(key); ip.df_mq_letter(key); end
+    def self.queue(*picks); @choices.clear; @choices.concat(picks); end
 
     def self.reset
       @choices = []
@@ -206,6 +209,42 @@ module DF
       check("Act 2 reaches :woodborne_dead", MQ.stage, :woodborne_dead)
       done = %w(mq_underking mq_barenziah mq_dust mq_tomb)
       check("every Act 2 quest resolved", done.all? { |k| DF.quest_done?(k) }, true)
+    end
+
+    #--- Act 3: the Totem ------------------------------------------------------
+    def self.act3
+      # Return to Mynisera and accept the letter-recovery errand this time.
+      talk(:mynisera, 0)                             # "Yes", go to Orsinium
+      check("recover-letter quest taken", DF.quest_active?("mq_recover_letter"), true)
+      talk(:gortwog)                                 # he releases the letter (sets stage 1)
+      talk(:mynisera)                                # report back
+      check("Emperor's letter recovered", MQ.past?(:letter_recovered), true)
+
+      talk(:brisienna_totem, 0)                      # "I'll do it"
+      check("Totem quest started", DF.quest_active?("mq_totem"), true)
+      check("reached :totem_quest", MQ.past?(:totem_quest), true)
+
+      MQ.advance(:totem_obtained)                    # lifted from the Daggerfall treasury
+      queue(0)                                       # give the Totem to the Emperor (Brisienna)
+      ip.df_mq_totem_choice
+      check("totem given to emperor", MQ.totem_holder, :emperor)
+      check("reached :totem_choice", MQ.past?(:totem_choice), true)
+      check("Totem quest done", DF.quest_done?("mq_totem"), true)
+
+      talk(:nulfaga)                                 # she sends you to the Mantellan Crux
+      check("mantella quest given", DF.quest_active?("mq_mantella"), true)
+      check("reached :mantella_quest", MQ.past?(:mantella_quest), true)
+
+      MQ.advance(:mantella_freed)                    # touched the Mantella in the Crux
+      check("ending exists for the chosen holder",
+            !DF::MQContent::ENDINGS[MQ.totem_holder].nil?, true)
+      MQ.advance(:ending)                            # df_mq_ending plays it, then goes to title
+    end
+
+    def self.act3_finale
+      check("arc reaches :ending", MQ.stage, :ending)
+      check("every ending defined (7 holders)",
+            MQ::TOTEM_HOLDERS.all? { |h| !DF::MQContent::ENDINGS[h].nil? }, true)
     end
 
     def self.check(name, got, want)

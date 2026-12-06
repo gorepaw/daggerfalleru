@@ -175,7 +175,7 @@ interiors["Daggerfall Inn"] = {
     "#...................#",
     "#.stt..stt..#......#",
     "#..tt...tt..#.m..m.#",
-    "#...........#......#",
+    "#...........#.U.B..#",
     "#f..P.....Q.#.....c#",
     "#...................#",
     "#####X##############",
@@ -598,6 +598,24 @@ iadd.call(inn, "Patron (merchant)", "P", :char => "People3", :index => 4) do |e|
 end
 iadd.call(inn, "Traveler", "Q", :char => "People2", :index => 2) do |e|
   e.text("I've come from Gothway Garden. Small place,", "but the inn there's cheap and the ale's honest.")
+end
+# Underking's agent (optional Act 2 investigation) — contacts you once you are
+# the Emperor's agent.  The talk itself handles the quest's start/active/done.
+iadd.call(inn, "Hooded Stranger", "U", :char => "People4", :index => 2, :dir => 2) do |e|
+  e.if_script("DF::MainQuest.past?(:brisienna_met)", lambda {
+    e.text("A hooded figure sits alone in the corner,", "watching the door and saying nothing.")
+  }) do
+    e.script("df_mq_talk(:underking_agent)")
+  end
+end
+# Lady Brisienna's later meeting (Act 3) — she sends for you once the Emperor's
+# letter is recovered, to ask you to retrieve the Totem from the treasury.
+iadd.call(inn, "Lady Brisienna", "B", :char => "People1", :index => 1, :dir => 2) do |e|
+  e.if_script("DF::MainQuest.past?(:letter_recovered)", lambda {
+    e.text("A quiet woman nurses a drink by the wall,", "as if waiting for someone who is late.")
+  }) do
+    e.script("df_mq_talk(:brisienna_totem)")
+  end
 end
 
 #--- Daggerfall General Store ---
