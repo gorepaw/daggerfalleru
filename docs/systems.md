@@ -118,6 +118,23 @@ Record each system decision here with the date, so the spec stays the source of 
   - No new switches/variables: gates read party membership and switch 21 (main quest). Self-test
     `src/dev/companions_test.rb` (`COMPANION FAIL` in the autotest).
 
+- **2026-12-06 — Crime & the law** (`src/systems/crime.rb`, `tools/data/make_crime.rb`). Skill-checked criminal
+  acts and their consequences, modelled on Daggerfall. **Legal reputation** is the "People of <region>" faction's
+  rep (518 Daggerfall/Gothway, 523 Sentinel, 526 Wayrest), so it rides the faction system; the **bounty** (gold
+  owed) is a per-region hash on the party. Only *witnessed* crimes count. Interpreter helpers wired into town
+  events: `df_pickpocket(region)` (Pickpocket check; a failed lift is always felt, a success may be seen),
+  `df_breakin(region)` (Lockpicking check to force a locked house with no interior — loot on success, a crime if
+  seen), and `df_watch(region, :line => ...)` on guards (accosts a wanted player, else says their line). Getting
+  caught runs `df_arrest`: pay the fine, surrender (a timed jail stay that advances the clock), resist (a guard
+  battle — enemy 100 City Guard, troop 56, in the "CRIME: Guard Battle" common event, since a real battle must be
+  an event command not a script), or run (a Running check). Wired into Daggerfall (houses Morten/Ashby, gate
+  guards, a market mark), Sentinel and Wayrest (gate guards, a merchant mark; Wayrest house Windel) and the
+  Gothway east gate. Covered by `src/dev/crime_test.rb` (29 checks incl. every arrest branch).
+  - **Bug fixed in passing:** `make_sentinel.rb` never assigned `city.events`, so Sentinel City had been saving
+    with **none** of its 15 exterior events (doors, gate, guards, NPCs) — only downstream companion townsfolk
+    survived, leaving the city effectively unenterable. Added the `city.events = {}` assignment the other two
+    capital generators already had.
+
 - **2026-12-05 — Dialogue topics** (`src/systems/dialogue.rb`). A reusable "ask about..." menu any town NPC can
   offer via one script call, `df_topics("OW: <town>", :greeting => ..., :rumors => [...])`. Three topics, all from
   live state: **Any work?** names the guilds/orders that post work in this town (`DF::QuestGen::GUILDS` whose `:ow`

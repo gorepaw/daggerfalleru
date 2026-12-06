@@ -385,14 +385,18 @@ say = lambda do |name, letter, char, idx, lines, opts = {}, &blk|
   x, y = cplan[:pos][letter]
   add_city.call(npc_event(city_events.size + 1, "SN: #{name}", x, y, char, idx, lines, opts, &blk))
 end
-say.call("Guard (south gate)", "G", "People4", 6,
-  [["Sentinel welcomes travelers. Mind yourself", "inside the walls."]])
-say.call("Guard (south gate)", "H", "People4", 7,
-  [["The castle's at the end of the north road.", "Prince Lhotun speaks with visitors."]])
+say.call("Guard (south gate)", "G", "People4", 6, []) do |e|
+  e.script(%q{df_watch(523, :line => "Sentinel welcomes travelers. Mind\nyourself inside the walls.")})
+end
+say.call("Guard (south gate)", "H", "People4", 7, []) do |e|
+  e.script(%q{df_watch(523, :line => "The castle's at the end of the north\nroad. Prince Lhotun speaks with visitors.")})
+end
 say.call("Market vendor", "V", "People6", 3,
   [["Fresh dates from the orchards! Finest in", "Hammerfell!"]])
 say.call("Merchant", "W", "People3", 5,
-  [["Trade is better since the war ended, but the", "roads are still dangerous."]])
+  [["Trade is better since the war ended, but the", "roads are still dangerous."]]) do |e|
+  e.script("df_pickpocket(523)")
+end
 say.call("Citizen", "C", "People2", 2,
   [["Sentinel is the jewel of Hammerfell.", "Queen Akorithi keeps the peace."]])
 say.call("Town crier", "N", "People5", 2, []) do |e|
@@ -407,6 +411,9 @@ say.call("Town crier", "N", "People5", 2, []) do |e|
       ])
   RUBY
 end
+
+city.events = {}
+city_events.each { |e| city.events[e.id] = e }
 
 #--- interior events -----------------------------------------------------------
 ievents = Hash.new { |h, k| h[k] = [] }

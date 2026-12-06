@@ -58,7 +58,11 @@ def door_event(id, name, x, y, to, opts = {})
   make_event(id, name, x, y, :char => opts[:char] || "!Door1", :index => opts[:index] || 0, :pattern => 0,
              :walk => false, :trigger => 1) do |e|
     unless to
-      e.text(opts[:locked] || "The door is locked.")
+      if opts[:region]
+        e.script("df_breakin(#{opts[:region]}, :difficulty => #{opts[:difficulty] || 30})")
+      else
+        e.text(opts[:locked] || "The door is locked.")
+      end
       next
     end
     enter = lambda do
@@ -314,8 +318,8 @@ BUILDINGS = [
   ["Daggerfall Smithy",        40, 24, 7,  3, 2, 54, 58, 3,  2,   { :hours => :default }],
   ["Daggerfall Mages Guild",   17, 24, 8,  3, 2, 51, 59, 4,  4,   {}],
   ["Guard Barracks",           7,  8,  7,  3, 2, 51, 59, 3,  nil, { :locked => "The barracks is closed to civilians." }],
-  ["House (Morten)",           48, 8,  5,  3, 2, 48, 56, 2,  nil, { :locked => "The door is locked." }],
-  ["House (Ashby)",            48, 24, 5,  3, 2, 48, 57, 2,  nil, { :locked => "Locked. No answer." }],
+  ["House (Morten)",           48, 8,  5,  3, 2, 48, 56, 2,  nil, { :region => 518 }],
+  ["House (Ashby)",            48, 24, 5,  3, 2, 48, 57, 2,  nil, { :region => 518, :difficulty => 40 }],
   ["Daggerfall Temple of Kynareth",   55, 6,  7, 3, 2, 68, 76, 3,  nil, {}],
   ["Daggerfall Knights of the Dragon", 55, 24, 8, 3, 2, 54, 58, 4, nil, {}],
 ]
@@ -420,14 +424,18 @@ say = lambda do |name, l, char, idx, lines, opts = {}, &blk|
   x, y = SPOTS[l]
   add_city.call(npc_event(city_events.size + 1, "DF: #{name}", x, y, char, idx, lines, opts, &blk))
 end
-say.call("Guard (south gate)", "G", "People4", 6,
-  [["Halt! This is Daggerfall, seat of King Gothryd.", "Mind yourself inside the walls."]])
-say.call("Guard (south gate)", "H", "People4", 7,
-  [["The castle's at the end of the north road.", "The king holds audience in the great hall."]])
+say.call("Guard (south gate)", "G", "People4", 6, []) do |e|
+  e.script(%q{df_watch(518, :line => "Halt! This is Daggerfall, seat of King\nGothryd. Mind yourself inside the walls.")})
+end
+say.call("Guard (south gate)", "H", "People4", 7, []) do |e|
+  e.script(%q{df_watch(518, :line => "The castle's at the end of the north road.\nThe king holds audience in the great hall.")})
+end
 say.call("Market vendor", "V", "People6", 3,
   [["Fresh bread! Smoked fish! Finest in the", "Iliac Bay!"]], :dir => 2)
 say.call("Market vendor", "W", "People6", 1,
-  [["Herbs and tinctures, friend. Good for what", "ails you."]], :dir => 4)
+  [["Herbs and tinctures, friend. Good for what", "ails you."]], :dir => 4) do |e|
+  e.script("df_pickpocket(518)")
+end
 say.call("Citizen", "C", "People3", 5,
   [["Since the war with Sentinel, the city's not", "been the same. Taxes keep climbing."]], :wander => true)
 say.call("Citizen", "B", "People2", 2,

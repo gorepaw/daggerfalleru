@@ -206,6 +206,26 @@ with faction-flavoured templates reusing the shared dungeon quest spots. Temples
 (healing, 50-gold donation, join via `df_guildmaster(deity)`) and have no board. After changing any of these three
 city generators, rerun the downstream chain (`make_overworld.rb`, `make_quest_spots.rb`, `make_companions.rb`) as above.
 
+## Crime & the law
+Skill-checked crime lives in `src/systems/crime.rb` (`DF::Crime` + interpreter helpers). Legal reputation is the
+"People of <region>" faction rep (518 Daggerfall/Gothway, 523 Sentinel, 526 Wayrest); the bounty is a per-region
+hash on the party. Events pass the region id in:
+
+```
+df_pickpocket(523)                              # on an NPC "mark"
+df_breakin(518, :difficulty => 40)              # on a locked door with no interior
+df_watch(526, :line => "Keep the peace.")       # on a guard
+```
+
+Getting caught runs `df_arrest(region)`: pay / surrender (jail time) / resist / run. The Resist branch reserves
+the common event "CRIME: Guard Battle" (a real battle must be an event command). Its enemy/troop/common event are
+built by `tools/data/make_crime.rb` (rerun it once; it's independent of the city generators). To make a locked
+building lootable, give its BUILDINGS door-opts a `:region` (and optional `:difficulty`); the shared `door_event`
+turns a `:region` door into a `df_breakin`. Covered by `src/dev/crime_test.rb`.
+
+Note: all three capital generators now assign `city.events` before saving — if you write a new city generator,
+don't forget it, or the exterior map saves with no events (the bug that had left Sentinel City empty).
+
 ## Dialogue topics
 Town NPCs can offer an "ask about..." menu built from live world state, via one script command:
 

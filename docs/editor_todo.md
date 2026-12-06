@@ -47,6 +47,9 @@ Fixes to make by hand in the RPG Maker editor. Tick them off and delete the line
 - Actors 20–60 (hireling companions) and 80–82 (story companions), and the "CO: ..." events in the inns and
   the Daggerfall/Sentinel/Wayrest city exteriors, come from `tools/data/make_companions.rb`, driven by
   `src/content/companions.rb`. Change the roster there.
+- Enemy 100 "City Guard", troop 56 "CRIME: City Guards" and common event 1 "CRIME: Guard Battle" are generated
+  by `tools/data/make_crime.rb`. The guard/pickpocket/break-in events in the city exteriors are driven by the
+  city generators (see `src/systems/crime.rb`).
 
 ## Database
 - [ ] **Armors 8 "Steel Helm" and 9 "Steel Cuirass"**: Equipment Type is Shield and Armor Type is empty.

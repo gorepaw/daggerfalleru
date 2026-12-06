@@ -395,7 +395,9 @@ end
 say = lambda { |name, l, char, idx, lines, opts = {}, &blk| x, y = SPOTS[l]; add_town.call(npc_event(town_events.size + 1, "GG: #{name}", x, y, char, idx, lines, opts, &blk)) }
 say.call("Gate guard (west)", "G", "People4", 6, [["Welcome to Gothway Garden. Keep your blade", "sheathed inside the hedge and we'll get along."],
   ["The inn's north of the road. Temple's in the", "north-east corner, guild hall's to the south."]])
-say.call("Gate guard (east)", "H", "People4", 7, [["East road runs past the Ostler orchard and on", "into the hills. I'd not walk it alone."]])
+say.call("Gate guard (east)", "H", "People4", 7, []) do |e|
+  e.script(%q{df_watch(518, :line => "East road runs past the Ostler orchard\nand on into the hills. I'd not walk it alone.")})
+end
 say.call("Farmer", "F", "People3", 5, [["Oswin Ostler. Best soil on the coast, this.", "The hedge keeps the salt wind off the beans."]]) do |e|
   e.if_script("DF.quest_done?(#{ORCHARD[0].inspect}) || DF.quest_stage(#{ORCHARD[0].inspect}) >= 1", lambda {
     e.text("Our orchard's out past the east gate. Or it was,", "till that orc moved in. I've asked the guild", "for help.")

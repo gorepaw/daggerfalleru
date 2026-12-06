@@ -80,6 +80,9 @@ Generators find these by name, so reruns reuse the same slot. Don't rename them 
 | Actors | 20–60 | Hireling companions (41, 2–3 per class × race) | `tools/data/make_companions.rb` |
 | Actors | 80–82 | Story companions (Edric, Saffir, Vael) | `tools/data/make_companions.rb` |
 | Actors | 90–92 | Escortee pool (renamed per escort quest) | `tools/data/make_companions.rb` |
+| Enemy | 100 | City Guard (`<df_class: Knight>`, scales to the player) | `tools/data/make_crime.rb` |
+| Troop | 56 | CRIME: City Guards (two guards; the Resist fight) | `tools/data/make_crime.rb` |
+| Common event | 1 | CRIME: Guard Battle (reserved by `df_arrest` on Resist) | `tools/data/make_crime.rb` |
 
 The hold's events track their state with self switches (and the key item), so they use no global switches or variables.
 Contract switches (401–403) are turned on and off by the quest system (`:switch` in `DF.quest_start`); don't set them in events.
@@ -88,6 +91,10 @@ gated story companion reads switch 21 (main quest active). Inn/city recruit even
 
 Faction mirrors are **read-only** too: use `DF.change_rep(id, n)` and `df_guildmaster(id)`.
 Every other faction's rep lives only in the script (`DF.rep(id)` in a conditional branch).
+
+Legal reputation is the "People of <region>" faction's rep: 518 Daggerfall (and Gothway), 523 Sentinel,
+526 Wayrest. The crime bounty (gold owed to the law) is a per-region hash on the party (`$game_party.df_crime`),
+not a switch or variable. See `src/systems/crime.rb`.
 
 > In the editor, set the database **max** for switches and variables high enough
 > (e.g. 600 each) before assigning the upper ranges.

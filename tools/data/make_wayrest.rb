@@ -58,7 +58,11 @@ def door_event(id, name, x, y, to, opts = {})
   make_event(id, name, x, y, :char => opts[:char] || "!Door1", :index => opts[:index] || 0, :pattern => 0,
              :walk => false, :trigger => 1) do |e|
     unless to
-      e.text(opts[:locked] || "The door is locked.")
+      if opts[:region]
+        e.script("df_breakin(#{opts[:region]}, :difficulty => #{opts[:difficulty] || 30})")
+      else
+        e.text(opts[:locked] || "The door is locked.")
+      end
       next
     end
     enter = lambda do
@@ -317,7 +321,7 @@ BUILDINGS = [
   ["Wayrest General Store",    35, 8,   6, 3, 2, 67, 73, 2,   4, { :hours => :default }],
   ["Wayrest Smithy",           35, 24,  7, 3, 2, 54, 58, 3,   2, { :hours => :default }],
   ["Guard Barracks",            7, 8,   7, 3, 2, 51, 59, 3,  nil, { :locked => "The barracks is closed to civilians." }],
-  ["House (Windel)",           38, 14,  5, 3, 2, 48, 56, 2,  nil, { :locked => "The door is locked." }],
+  ["House (Windel)",           38, 14,  5, 3, 2, 48, 56, 2,  nil, { :region => 526 }],
   ["Wayrest Dark Brotherhood",    46, 6,  6, 3, 2, 48, 56, 2,  nil, {}],
   ["Wayrest Knights of the Rose", 53, 6,  6, 3, 2, 54, 58, 3,  nil, {}],
   ["Wayrest Temple of Mara",      49, 24, 8, 3, 2, 68, 76, 4,  nil, {}],
@@ -424,14 +428,18 @@ say = lambda do |name, l, char, idx, lines, opts = {}, &blk|
   x, y = SPOTS[l]
   add_city.call(npc_event(city_events.size + 1, "WR: #{name}", x, y, char, idx, lines, opts, &blk))
 end
-say.call("Guard (south gate)", "G", "People4", 6,
-  [["Halt! This is Wayrest, seat of King Eadwyre", "and Queen Barenziah. Mind yourself."]])
-say.call("Guard (south gate)", "H", "People4", 7,
-  [["The castle's at the end of the north road.", "The king holds audience in the great hall."]])
+say.call("Guard (south gate)", "G", "People4", 6, []) do |e|
+  e.script(%q{df_watch(526, :line => "Halt! This is Wayrest, seat of King\nEadwyre and Queen Barenziah. Mind yourself.")})
+end
+say.call("Guard (south gate)", "H", "People4", 7, []) do |e|
+  e.script(%q{df_watch(526, :line => "The castle's at the end of the north road.\nThe king holds audience in the great hall.")})
+end
 say.call("Market vendor", "V", "People6", 3,
   [["Fine silks and spices! Wayrest has the best", "trade in all of High Rock!"]])
 say.call("Merchant", "W", "People3", 5,
-  [["Since Barenziah came to court, Wayrest has", "grown prosperous. Long may she reign."]])
+  [["Since Barenziah came to court, Wayrest has", "grown prosperous. Long may she reign."]]) do |e|
+  e.script("df_pickpocket(526)")
+end
 say.call("Citizen", "C", "People2", 2,
   [["Wayrest was always the richest city in the Bay.", "Even the war couldn't change that."]], :wander => true)
 say.call("Citizen", "B", "People3", 7,
