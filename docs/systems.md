@@ -3,6 +3,16 @@
 Record each system decision here with the date, so the spec stays the source of truth.
 
 ## Decided
+- **2026-12-06 — Shop economy: pricing by town, standing and skill** (`src/systems/economy.rb`). Shops override the
+  buy price (`Window_ShopBuy#price`, so display and charge agree) and sell price (`Scene_Shop#selling_price`). No
+  haggling minigame — the Mercantile skill and the player's legal reputation ("People of <region>" faction) *are*
+  the negotiation, so trading rewards both. Buy = base × town markup × standing (0.90 loved … 1.25 hated) ×
+  mercantile (±20% across 0–100), clamped 0.70–1.75. Sell = base × town markup × ratio, ratio = 0.40 + skill +
+  standing, clamped 0.25–0.60 so same-shop sell is always below buy. Town markup comes from the shop's map id
+  (Gothway 1.15 frontier village, Sentinel 1.10, Daggerfall 1.00, Wayrest 0.95 trade city; anywhere else 1.00) — no
+  event data changes, the override reads live state when a shop window opens. Mercantile already rises on each
+  buy/sell (`skills.rb`). Guarded by `src/dev/economy_test.rb`. *Next:* town-appropriate stock tiers (smithies still
+  stock only iron-tier goods; the fuller material ladder exists but isn't sold yet).
 - **2026-12-06 — Item roster across the full material ladder** (`tools/data/make_items.rb`, rerunnable).
   Combat reads a weapon's dice from a keyword in its name and its material from a material word, so the roster is
   just "`<Material> <Type>`" names: 12 weapon types × 10 materials (iron→daedric) = 120 weapons. This closes the
