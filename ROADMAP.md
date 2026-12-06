@@ -197,7 +197,7 @@ These multiply content, so they matter most for a game like this.
 
 ### Phase 5: Region 1 production (L+)
 - [ ] 3–4 towns, overworld, 2–3 guilds/temples, all faction services for Region 1
-- [ ] Main quest Act 1 complete with 1–2 hand-built story dungeons — script content ready (`content/main_quest.rb` acts 1–2); needs maps for Castle Sentinel, Castle Wayrest, Shedungent, Direnni Tower
+- [~] Main quest **Act 1 verified playable** end to end — the NPCs and dungeons already exist (Castle Daggerfall/Sentinel/Wayrest, Shedungent, Direnni Tower); a scripted playthrough test (`src/dev/main_quest_test.rb`) drives the whole chain and caught/fixed an unreachable Lhotun quest. **Still to do:** verify Act 2–3 (the test stops at `:mynisera_met`), and the murder/totem/Mantella beats
 - [ ] Custom class builder and personality quiz
 - [ ] Races/backgrounds
 - [ ] Art pass: settle the visual style (RTP vs custom, see §6)
