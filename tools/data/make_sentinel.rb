@@ -18,7 +18,8 @@ unless city_id
   infos[city_id] = info
 end
 
-INTERIORS = ["Castle Sentinel", "Sentinel Inn", "Sentinel General Store", "Sentinel Smithy"]
+INTERIORS = ["Castle Sentinel", "Sentinel Inn", "Sentinel General Store", "Sentinel Smithy",
+             "Sentinel Thieves Guild", "Sentinel Temple of Zenithar", "Sentinel Knights of the Flame"]
 interior_ids = {}
 INTERIORS.each do |name|
   id = infos.keys.find { |k| infos[k].name == name }
@@ -182,16 +183,80 @@ interiors["Sentinel Smithy"] = {
   ],
 }
 
+interiors["Sentinel Thieves Guild"] = {
+  :walls => :stone,
+  :floors => { "." => [STONE_FLOOR, :stone] },
+  :display => "Thieves Guild",
+  :plan => [
+    "####################",
+    "####################",
+    "####################",
+    "#w.....N..G.......x#",
+    "#.................b#",
+    "#..tt..........D...#",
+    "#.stts.............#",
+    "#..tt.....M........#",
+    "#..................#",
+    "#b.................#",
+    "#..................#",
+    "#########X##########",
+  ],
+}
+
+interiors["Sentinel Temple of Zenithar"] = {
+  :walls => :stone,
+  :floors => { "." => [STONE_FLOOR, :stone], "," => [[:auto, RUG], :stone] },
+  :display => "Temple of Zenithar",
+  :plan => [
+    "  ################  ",
+    "  ################  ",
+    "  ################  ",
+    "  #p.....gg.....p#  ",
+    "  #......K.......#  ",
+    "  #.....de.......#  ",
+    "  #......,.......#  ",
+    "  #.ttt..,...ttt.#  ",
+    "  #......,.......#  ",
+    "  #.ttt..,...ttt.#  ",
+    "  #......,....A..#  ",
+    "  #p.....,......p#  ",
+    "  #######X########  ",
+  ],
+}
+
+interiors["Sentinel Knights of the Flame"] = {
+  :walls => :stone,
+  :floors => { "." => [STONE_FLOOR, :stone] },
+  :display => "Knights of the Flame",
+  :plan => [
+    "####################",
+    "####################",
+    "####################",
+    "#x.....N..G.......w#",
+    "#b.................b#",
+    "#..tt..........D...#",
+    "#.stts.............#",
+    "#..tt.....M........#",
+    "#..................#",
+    "#b.................#",
+    "#..................#",
+    "#########X##########",
+  ],
+}
+
 WALL_HUNG = {
   "Castle Sentinel" => [[4, 2, 166], [15, 2, 160]],
   "Sentinel Inn" => [[3, 2, 166], [9, 2, 160]],
   "Sentinel Smithy" => [[6, 2, 193]],
+  "Sentinel Thieves Guild" => [[7, 2, 162]],
+  "Sentinel Temple of Zenithar" => [[8, 2, 35], [9, 2, 35]],
+  "Sentinel Knights of the Flame" => [[7, 2, 162], [3, 2, 192], [4, 2, 193], [14, 2, 193], [15, 2, 192]],
 }
 
 #=============================================================================
 # City exterior (tileset 2: Outside)
 #=============================================================================
-CW, CH = 40, 30
+CW, CH = 52, 30
 GRASS  = a5_id(16)
 ROAD   = 18
 COBBLE = 19
@@ -206,10 +271,10 @@ grid = Array.new(CH) { Array.new(CW, ".") }
 fill = lambda { |x0, y0, x1, y1, ch| (y0..y1).each { |y| (x0..x1).each { |x| grid[y][x] = ch } } }
 
 # Hedge walls (2 thick)
-fill.call(3, 3, 36, 4, "#"); fill.call(3, 25, 36, 26, "#")
-fill.call(3, 3, 4, 26, "#"); fill.call(35, 3, 36, 26, "#")
+fill.call(3, 3, CW - 4, 4, "#"); fill.call(3, 25, CW - 4, 26, "#")
+fill.call(3, 3, 4, 26, "#"); fill.call(CW - 5, 3, CW - 4, 26, "#")
 # Roads
-fill.call(5, 14, 34, 15, "=")       # E-W road
+fill.call(5, 14, CW - 6, 15, "=")   # E-W road
 fill.call(19, 9, 20, CH - 1, "=")   # N-S road through south hedge
 # Market area
 fill.call(16, 11, 23, 13, ":")
@@ -219,6 +284,9 @@ BUILDINGS = [
   ["Sentinel Inn",            6, 17,  9, 3, 2, 64, 72, 4,   6, {}],
   ["Sentinel General Store", 26, 7,   6, 3, 2, 67, 73, 2,   4, { :hours => :default }],
   ["Sentinel Smithy",        26, 17,  7, 3, 2, 54, 58, 3,   2, { :hours => :default }],
+  ["Sentinel Thieves Guild",         34, 6,  6, 3, 2, 51, 59, 2,  nil, {}],
+  ["Sentinel Knights of the Flame",  41, 6,  6, 3, 2, 54, 58, 3,  nil, {}],
+  ["Sentinel Temple of Zenithar",    37, 17, 8, 3, 2, 68, 76, 4,  nil, {}],
 ]
 BUILDINGS.each do |name, x, y, w, rh, wh, *_|
   fill.call(x, y, x + w - 1, y + rh + wh - 1, " ")
@@ -434,6 +502,86 @@ iadd.call(smithy, "Blacksmith", "K", :char => "People5", :index => 4) do |e|
   shop(e, ["Iron Shortsword", "Iron Longsword", "Iron Broadsword", "Iron Axe", "Iron Mace", "Iron Warhammer",
            "Steel Dagger", "Steel Shortsword", "Steel Longsword", "Steel Axe", "Steel Mace"].map { |n| [:weapon, find_id.call(weapons, n)] } +
           ["Chain Helm", "Chain Curiass", "Iron Helm", "Iron Cuirass", "Iron Buckler", "Iron Round Shield", "Steel Buckler"].map { |n| [:armor, find_id.call(armors, n)] })
+end
+
+#--- Sentinel Thieves Guild ---
+thieves = "Sentinel Thieves Guild"
+iadd.call(thieves, "Guildmaster", "G", :char => "Actor1", :index => 7, :dir => 2) do |e|
+  e.text("Guildmistress Nadiza weighs you from the", "shadow. \"The Guild could use quick hands.\"")
+  e.script("df_contract_report(42) || df_guildmaster(42)")
+end
+iadd.call(thieves, "Guild thief", "M", :char => "People4", :index => 5, :dir => 2) do |e|
+  e.text("Rule one: don't get caught. Rule two:", "the board pays better than any purse you'll cut.")
+end
+iadd.call(thieves, "Jobs board", "N") do |e|
+  e.script("df_contract_board(42)")
+end
+iadd.call(thieves, "Practice locks", "D", :char => "!Other1", :index => 0, :pattern => 0, :fix => true) do |e|
+  e.text("A rack of ruined locks for practice.", "Work them for two hours?")
+  e.choices(["Practice", "Leave"]) do |i|
+    next unless i == 0
+    e.script("a = $game_party.leader\n" \
+             "DF.tally(\"Lockpicking\", a, 10)\n" \
+             "DF.cal.advance(120)\n" \
+             "df_say(\"You coax tumblers until your fingers cramp.\")")
+  end
+end
+
+#--- Sentinel Temple of Zenithar ---
+temple = "Sentinel Temple of Zenithar"
+iadd.call(temple, "Priest of Zenithar", "K", :char => "People1", :index => 6) do |e|
+  e.text("Zenithar blesses honest work and fair trade.", "How may the temple serve you?")
+  e.choices(["Healing", "Donate 50 gold", "Joining the temple", "Leave"]) do |i|
+    case i
+    when 0
+      e.if_script("DF.member?(22)", lambda {
+        e.if_script("$game_party.gold >= 20", lambda { e.text("Healing asks a donation of 20 gold.", "Come back when you can give it.") }) do
+          e.gold(-20)
+          e.se("Saint4")
+          e.recover_all
+          e.text("Strength returns to your limbs.")
+        end
+      }) do
+        e.se("Saint4")
+        e.recover_all
+        e.text("For one of our own, no charge. Prosper.")
+      end
+    when 1
+      e.if_script("$game_party.gold >= 50", lambda { e.text("Give what you can, when you can.") }) do
+        e.gold(-50)
+        e.script("DF.change_rep(22, 2, true)")
+        e.text("Zenithar values a fair gift. Thank you.")
+      end
+    when 2
+      e.script("df_guildmaster(22)")
+    end
+  end
+end
+iadd.call(temple, "Acolyte", "A", :char => "People2", :index => 6) do |e|
+  e.text("We keep the ledgers and bless the caravans.", "Trade is a kind of prayer, the priest says.")
+end
+
+#--- Sentinel Knights of the Flame ---
+knights = "Sentinel Knights of the Flame"
+iadd.call(knights, "Order master", "G", :char => "Actor3", :index => 6, :dir => 2) do |e|
+  e.text("Knight Commander Volkan, scarred and in red,", "regards you. \"The Flame takes only the worthy.\"")
+  e.script("df_contract_report(410) || df_guildmaster(410)")
+end
+iadd.call(knights, "Knight of the Flame", "M", :char => "People4", :index => 2, :dir => 2) do |e|
+  e.text("We guard Sentinel and its roads. Prove", "yourself on the board and you may wear the red.")
+end
+iadd.call(knights, "Duty board", "N") do |e|
+  e.script("df_contract_board(410)")
+end
+iadd.call(knights, "Training yard", "D", :char => "!Other1", :index => 0, :pattern => 0, :fix => true) do |e|
+  e.text("A pell scarred by a thousand blows.", "Drill the long blade for two hours?")
+  e.choices(["Drill", "Leave"]) do |i|
+    next unless i == 0
+    e.script("a = $game_party.leader\n" \
+             "DF.tally(\"Long Blade\", a, 10)\n" \
+             "DF.cal.advance(120)\n" \
+             "df_say(\"You cut at the pell until your shoulders burn.\")")
+  end
 end
 
 #--- checks ---------------------------------------------------------------------

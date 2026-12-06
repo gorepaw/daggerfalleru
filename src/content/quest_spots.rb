@@ -21,6 +21,8 @@
 
 DF::QuestGen.guild(41, :master => "Guildmaster Brannoc Hale", :ow => "OW: Gothway Garden")
 DF::QuestGen.guild(40, :master => "Magister Vanicia Dulin", :ow => "OW: Daggerfall City")
+DF::QuestGen.guild(42, :master => "Guildmistress Nadiza", :ow => "OW: Sentinel City")
+DF::QuestGen.guild(410, :master => "Knight Commander Volkan", :ow => "OW: Sentinel City")
 
 # --- Places near Gothway ------------------------------------------------------
 
@@ -264,3 +266,95 @@ DF::QuestGen.template(
     ["Our colleague confirms receipt. The Guild", "pays its couriers well. Take it."],
   ],
   :gold_base => 35, :gold_rank => 15, :done_rep => 3, :fail_rep => -2)
+
+# --- Templates (Thieves Guild, faction 42) -------------------------------------
+
+DF::QuestGen.template(
+  :kind => :slay, :min_rank => 0, :guilds => [42],
+  :titles   => ["Loose Ends in {place}", "A Quiet Problem in {place}"],
+  :post_headers => ["DISCREET WORK.", "NO QUESTIONS."],
+  :post     => ["{header} {Target}", "in {place} is bad for business.", "Settle it. {days} days. {gold} gold."],
+  :journal  => "The Guild wants {target} in {place} dealt with — quietly. Report back to the Guildmistress.",
+  :cleared  => "Done and quiet. Report to the Guildmistress.",
+  :reports  => [
+    ["No noise, no witnesses. The Guild likes", "that. Your cut."],
+    ["Clean as a picked pocket. Here — and keep", "your mouth shut."],
+  ],
+  :gold_base => 50, :gold_rank => 20, :done_rep => 5, :fail_rep => -3)
+
+DF::QuestGen.template(
+  :kind => :fetch, :min_rank => 0, :guilds => [42],
+  :titles   => ["A Lift in {place}", "Light Fingers in {place}"],
+  :post_headers => ["ACQUISITION.", "FOR THE GUILD."],
+  :targets  => ["a merchant's strongbox", "a jeweled reliquary",
+                "a noble's signet", "a sealed ledger of debts"],
+  :post     => ["{header} {target}", "is waiting in {place}.", "Lift it. {days} days. {gold} gold."],
+  :journal  => "Lift {target} from {place} and bring it to the Guildmistress.",
+  :cleared  => "I have {target}. Get it to the Guildmistress.",
+  :spot_lines => [["It slips free into your hands:", "{target}."],
+                  ["No one saw. You pocket {target}."]],
+  :reports  => [
+    ["Fenced before morning. The Guild pays its", "quick hands. Here."],
+    ["Worth more than they'll ever admit. Your", "share."],
+  ],
+  :gold_base => 50, :gold_rank => 20, :done_rep => 5, :fail_rep => -2)
+
+DF::QuestGen.template(
+  :kind => :deliver, :min_rank => 0, :guilds => [42],
+  :titles   => ["A Package for {place}", "Discreet Delivery: {place}"],
+  :post_headers => ["COURIER (NO QUESTIONS).", "DELIVERY."],
+  :post     => ["{header}", "A wrapped parcel for a friend", "at the inn in {place}.", "{days} days. {gold} gold."],
+  :journal  => "Carry the Guild's parcel to our contact at the inn in {place}, then report to the Guildmistress.",
+  :cleared  => "Parcel delivered. Report to the Guildmistress.",
+  :spot_lines => [["\"From Nadiza? Good.\" The parcel vanishes", "under a cloak."],
+                  ["They take it without a word and nod once."]],
+  :reports  => [
+    ["Our friend got it, seal unbroken. Reliable", "work pays. Your fee."],
+    ["No trouble on the road, no trouble after.", "Take your cut."],
+  ],
+  :gold_base => 35, :gold_rank => 15, :done_rep => 3, :fail_rep => -2)
+
+# --- Templates (Knights of the Flame, faction 410) -----------------------------
+
+DF::QuestGen.template(
+  :kind => :slay, :min_rank => 0, :guilds => [410],
+  :titles   => ["The Flame's Charge in {place}", "A Menace in {place}"],
+  :post_headers => ["BY ORDER OF THE FLAME.", "FOR SENTINEL."],
+  :post     => ["{header} {Target}", "preys on the roads near {place}.", "End it. {days} days. {gold} gold."],
+  :journal  => "The Order charges you to slay {target} near {place}. Report to the Knight Commander.",
+  :cleared  => "The road is safe again. Report to the Knight Commander.",
+  :reports  => [
+    ["The roads are the safer for it. The Flame", "honors its own. Your reward."],
+    ["Bravely done. Sentinel is in your debt —", "and so am I. Here."],
+  ],
+  :gold_base => 55, :gold_rank => 25, :done_rep => 5, :fail_rep => -3)
+
+DF::QuestGen.template(
+  :kind => :rescue, :min_rank => 0, :guilds => [410],
+  :titles   => ["A Life to Save in {place}", "The Flame Answers: {place}"],
+  :post_headers => ["RESCUE DETAIL.", "BY ORDER OF THE FLAME."],
+  :post     => ["{header} {Target}", "is held in {place}.", "Bring them out. {days} days. {gold} gold."],
+  :journal  => "The Order sends you to free {target} held in {place}. Report to the Knight Commander.",
+  :cleared  => "{Target} is free. Report to the Knight Commander.",
+  :spot_lines => [["\"A knight of the Flame? Thank the Eight.\"", "{Target} is free."],
+                  ["You cut {target} loose. \"I can walk. Lead on.\""]],
+  :reports  => [
+    ["Freed and unharmed. That is what the Flame", "is for. Your reward, with honor."],
+    ["A life saved is worth more than gold — but", "take this too. Well done."],
+  ],
+  :gold_base => 55, :gold_rank => 20, :done_rep => 6, :fail_rep => -3)
+
+DF::QuestGen.template(
+  :kind => :escort, :min_rank => 0, :guilds => [410],
+  :titles   => ["Safe Passage from {place}", "The Flame's Escort: {place}"],
+  :post_headers => ["ESCORT, BY THE FLAME.", "PROTECTION DETAIL."],
+  :post     => ["{header} Bring {target}", "safely out of {place}", "to the order hall.", "{days} days. {gold} gold."],
+  :journal  => "{Target} is stranded in {place}. Reach them and escort them in person to the order hall. Report to the Knight Commander.",
+  :cleared  => "{Target} is with you. Get them safely to the order hall.",
+  :spot_lines => [["\"A knight came for me? Thank the Eight.\"", "{Target} falls in behind you."],
+                  ["\"Stay close, ser. I'll keep pace.\"", "{Target} follows you out."]],
+  :reports  => [
+    ["Delivered safe under the Flame's banner.", "That is honor. Your reward."],
+    ["Whole and grateful. An escort worthy of", "the red. Take your pay."],
+  ],
+  :gold_base => 60, :gold_rank => 25, :done_rep => 6, :fail_rep => -3)
