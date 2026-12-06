@@ -4,7 +4,7 @@
 #   Map003 (Privateer's Hold) — exit stairs → overworld
 #   Map005 (Gothway Garden town) — west road → overworld
 #   Map014 (Gothway Orchard) — east road → overworld
-#   Shedungent, Sentinel City, Underking's Crypt, Wayrest City, Direnni Tower — exits → overworld
+#   Shedungent, Sentinel City, Underking's Crypt, Wayrest City, Direnni Tower, Orsinium — exits → overworld
 # Rerunnable. Editor must be closed.
 #   bash tools/datatool.sh tools/data/make_overworld.rb
 
@@ -24,6 +24,7 @@ SENT_ID    = find_map.call("Sentinel City")
 UCRYPT_ID  = find_map.call("Underking's Crypt")
 WAYREST_ID  = find_map.call("Wayrest City")
 DIRENNI_ID  = find_map.call("Direnni Tower")
+ORSINIUM_ID = find_map.call("Orsinium")
 
 # Overworld coordinates (near Daggerfall coast)
 HOLD_OW    = [35, 50]   # existing event 20
@@ -35,6 +36,7 @@ SENT_OW    = [55, 65]   # Sentinel, south-east across the Bay
 UCRYPT_OW  = [62, 63]   # Underking's Crypt, east of Sentinel
 WAYREST_OW  = [45, 55]   # Wayrest, between Daggerfall and Sentinel
 DIRENNI_OW  = [20, 42]   # Isle of Balfiera, west of Daggerfall
+ORSINIUM_OW = [50, 38]   # Wrothgarian Mountains, north-east of Daggerfall
 
 # Arrival spots inside the locations
 TOWN_ARRIVAL    = [5, 18]   # west gate, facing east
@@ -45,6 +47,7 @@ SENT_ARRIVAL    = [20, 24]  # inside south gate, facing up
 UCRYPT_ARRIVAL  = [10, 11]  # inside entrance, facing up
 WAYREST_ARRIVAL  = [25, 34]  # inside south gate, facing up
 DIRENNI_ARRIVAL  = [9, 12]   # inside entrance, facing up
+ORSINIUM_ARRIVAL = [13, 15]  # inside entrance, facing up
 
 ow = load_data(sprintf("Data/Map%03d.rvdata2", OW_ID))
 backup_once(["Data/MapInfos.rvdata2",
@@ -57,7 +60,8 @@ backup_once(["Data/MapInfos.rvdata2",
              sprintf("Data/Map%03d.rvdata2", SENT_ID),
              sprintf("Data/Map%03d.rvdata2", UCRYPT_ID),
              sprintf("Data/Map%03d.rvdata2", WAYREST_ID),
-             sprintf("Data/Map%03d.rvdata2", DIRENNI_ID)], "before-overworld-wiring")
+             sprintf("Data/Map%03d.rvdata2", DIRENNI_ID),
+             sprintf("Data/Map%03d.rvdata2", ORSINIUM_ID)], "before-overworld-wiring")
 
 #--- overworld entrance events ------------------------------------------------
 
@@ -270,8 +274,35 @@ end
 pg.list = el.list
 dir_ev.pages << pg
 
+# Add or replace Orsinium entrance event.
+ors_ev = ow.events.values.find { |e| e.name == "OW: Orsinium" }
+unless ors_ev
+  eid = (ow.events.keys.max || 0) + 1
+  ors_ev = RPG::Event.new(ORSINIUM_OW[0], ORSINIUM_OW[1])
+  ors_ev.id = eid
+  ors_ev.name = "OW: Orsinium"
+  ow.events[eid] = ors_ev
+end
+ors_ev.x, ors_ev.y = ORSINIUM_OW[0], ORSINIUM_OW[1]
+ors_ev.pages = []
+pg = RPG::Event::Page.new
+pg.trigger = 0
+pg.graphic.character_name = "!Door2"
+pg.graphic.character_index = 0
+pg.graphic.direction = 2
+pg.priority_type = 1
+el = EventList.new
+el.text("The iron gates of Orsinium, stronghold of", "Gortwog, Warlord of the Orcs.")
+el.choices(["Enter", "Walk on"]) do |i|
+  next unless i == 0
+  el.se("Open1")
+  el.transfer(ORSINIUM_ID, ORSINIUM_ARRIVAL[0], ORSINIUM_ARRIVAL[1], 8, 0)
+end
+pg.list = el.list
+ors_ev.pages << pg
+
 save_data(ow, sprintf("Data/Map%03d.rvdata2", OW_ID))
-L.log("overworld: hold #{hold_ev.id}, town #{town_ev.id}, daggerfall #{dag_ev.id}, shedungent #{shed_ev.id}, sentinel #{sent_ev.id}, crypt #{ucrypt_ev.id}, wayrest #{way_ev.id}, direnni #{dir_ev.id}")
+L.log("overworld: hold #{hold_ev.id}, town #{town_ev.id}, daggerfall #{dag_ev.id}, shedungent #{shed_ev.id}, sentinel #{sent_ev.id}, crypt #{ucrypt_ev.id}, wayrest #{way_ev.id}, direnni #{dir_ev.id}, orsinium #{ors_ev.id}")
 
 #--- Privateer's Hold: exit stairs → overworld --------------------------------
 hold = load_data(sprintf("Data/Map%03d.rvdata2", HOLD_ID))
@@ -449,4 +480,26 @@ if direnni_exit
   L.log("direnni: exit stairs → overworld (#{DIRENNI_OW[0]},#{DIRENNI_OW[1] + 1})")
 else
   L.log("WARNING: no exit stairs found in Direnni Tower")
+end
+
+#--- Orsinium: exit stairs → overworld -------------------------------------------
+orsinium = load_data(sprintf("Data/Map%03d.rvdata2", ORSINIUM_ID))
+orsinium_exit = orsinium.events.values.find { |e| e.name == "OR: Exit stairs" }
+if orsinium_exit
+  orsinium_exit.pages = [RPG::Event::Page.new]
+  pg = orsinium_exit.pages[0]
+  pg.trigger = 1
+  pg.priority_type = 0
+  el = EventList.new
+  el.text("You climb the iron stairs and emerge from", "the orc stronghold.")
+  el.choices(["Leave Orsinium", "Stay"]) do |i|
+    next unless i == 0
+    el.se("Move", 60)
+    el.transfer(OW_ID, ORSINIUM_OW[0], ORSINIUM_OW[1] + 1, 2, 0)
+  end
+  pg.list = el.list
+  save_data(orsinium, sprintf("Data/Map%03d.rvdata2", ORSINIUM_ID))
+  L.log("orsinium: exit stairs → overworld (#{ORSINIUM_OW[0]},#{ORSINIUM_OW[1] + 1})")
+else
+  L.log("WARNING: no exit stairs found in Orsinium")
 end
