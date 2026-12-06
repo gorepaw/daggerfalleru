@@ -39,6 +39,7 @@ module DF
         act2_finale
         act3
         act3_finale
+        endings
       rescue => e
         check("no exception", "#{e.class}: #{e.message} #{e.backtrace[0]}", nil)
       end
@@ -245,6 +246,25 @@ module DF
       check("arc reaches :ending", MQ.stage, :ending)
       check("every ending defined (7 holders)",
             MQ::TOTEM_HOLDERS.all? { |h| !DF::MQContent::ENDINGS[h].nil? }, true)
+    end
+
+    # All seven Totem recipients: drive df_mq_totem_choice's 3-page menu to each
+    # one and confirm the choice records that holder, has a hand-over line, and
+    # yields a well-formed [title, text] ending (what df_mq_ending plays).
+    def self.endings
+      picks = { :emperor => [0], :gortwog => [1], :akorithi => [2],
+                :gothryd => [3, 0], :eadwyre => [3, 1], :mannimarco => [3, 2],
+                :underking => [3, 3, 0] }
+      MQ::TOTEM_HOLDERS.each do |h|
+        MQ.data[:totem_holder] = nil
+        queue(*picks[h])
+        ip.df_mq_totem_choice
+        check("menu selects #{h}", MQ.totem_holder, h)
+        check("#{h} hand-over line exists", !DF::MQContent::TOTEM_RESPONSES[h].nil?, true)
+        e = DF::MQContent::ENDINGS[h]
+        ok = e.is_a?(Array) && e.size == 2 && !e[0].to_s.strip.empty? && !e[1].to_s.strip.empty?
+        check("#{h} ending well-formed [title, text]", ok, true)
+      end
     end
 
     def self.check(name, got, want)
