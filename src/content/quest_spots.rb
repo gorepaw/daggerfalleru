@@ -23,6 +23,8 @@ DF::QuestGen.guild(41, :master => "Guildmaster Brannoc Hale", :ow => "OW: Gothwa
 DF::QuestGen.guild(40, :master => "Magister Vanicia Dulin", :ow => "OW: Daggerfall City")
 DF::QuestGen.guild(42, :master => "Guildmistress Nadiza", :ow => "OW: Sentinel City")
 DF::QuestGen.guild(410, :master => "Knight Commander Volkan", :ow => "OW: Sentinel City")
+DF::QuestGen.guild(108, :master => "the Speaker", :ow => "OW: Wayrest City")
+DF::QuestGen.guild(409, :master => "Knight Commander Elspeth", :ow => "OW: Wayrest City")
 
 # --- Places near Gothway ------------------------------------------------------
 
@@ -356,5 +358,97 @@ DF::QuestGen.template(
   :reports  => [
     ["Delivered safe under the Flame's banner.", "That is honor. Your reward."],
     ["Whole and grateful. An escort worthy of", "the red. Take your pay."],
+  ],
+  :gold_base => 60, :gold_rank => 25, :done_rep => 6, :fail_rep => -3)
+
+# --- Templates (Dark Brotherhood, faction 108) ---------------------------------
+
+DF::QuestGen.template(
+  :kind => :slay, :min_rank => 0, :guilds => [108],
+  :titles   => ["A Contract in {place}", "The Night Mother's Will: {place}"],
+  :post_headers => ["A LIFE IS OWED.", "BY THE NIGHT MOTHER."],
+  :post     => ["{header} {Target}", "draws breath in {place}.", "End it. {days} days. {gold} gold."],
+  :journal  => "The Night Mother marks {target} in {place} for death. Do the deed, then report to the Speaker.",
+  :cleared  => "The contract is fulfilled. Report to the Speaker.",
+  :reports  => [
+    ["The Night Mother is pleased. No trace, no", "witnesses. Your blood-price."],
+    ["A clean kill. The Brotherhood rewards its", "quiet hands. Take it."],
+  ],
+  :gold_base => 60, :gold_rank => 25, :done_rep => 5, :fail_rep => -3)
+
+DF::QuestGen.template(
+  :kind => :fetch, :min_rank => 0, :guilds => [108],
+  :titles   => ["A Relic for the Sanctuary", "Dark Errand in {place}"],
+  :post_headers => ["ACQUISITION.", "FOR THE SANCTUARY."],
+  :targets  => ["a vial of nightshade essence", "a victim's sealed will",
+                "a cursed blade", "the Night Mother's stolen effigy"],
+  :post     => ["{header} {target}", "is hidden in {place}.", "Bring it. {days} days. {gold} gold."],
+  :journal  => "Retrieve {target} from {place} and bring it to the Speaker at the Sanctuary.",
+  :cleared  => "I have {target}. Bring it to the Speaker.",
+  :spot_lines => [["It is cold to the touch:", "{target}."],
+                  ["You take it without a sound:", "{target}."]],
+  :reports  => [
+    ["The Sanctuary thanks you. Some things are", "best kept in the dark. Your fee."],
+    ["Exactly as the Night Mother wished. Here", "is your due."],
+  ],
+  :gold_base => 55, :gold_rank => 20, :done_rep => 4, :fail_rep => -2)
+
+DF::QuestGen.template(
+  :kind => :deliver, :min_rank => 0, :guilds => [108],
+  :titles   => ["A Black Sacrament to {place}", "Silent Word: {place}"],
+  :post_headers => ["COURIER (SEALED IN WAX).", "DELIVER IN SILENCE."],
+  :post     => ["{header}", "A black-sealed letter for a", "patron at the inn in {place}.", "{days} days. {gold} gold."],
+  :journal  => "Carry the black-sealed letter to our patron at the inn in {place}, then report to the Speaker.",
+  :cleared  => "The letter is delivered. Report to the Speaker.",
+  :spot_lines => [["They see the black seal and go pale.", "The letter vanishes into their coat."],
+                  ["\"So the Brotherhood answered.\" They take", "the letter without meeting your eyes."]],
+  :reports  => [
+    ["Our patron confirms receipt. Discretion", "pays well in our trade. Your fee."],
+    ["No word spoken, none needed. The Sanctuary", "pays. Take it and go."],
+  ],
+  :gold_base => 40, :gold_rank => 15, :done_rep => 3, :fail_rep => -2)
+
+# --- Templates (Knights of the Rose, faction 409) ------------------------------
+
+DF::QuestGen.template(
+  :kind => :slay, :min_rank => 0, :guilds => [409],
+  :titles   => ["The Rose's Charge in {place}", "A Menace near {place}"],
+  :post_headers => ["BY THE ORDER OF THE ROSE.", "FOR WAYREST."],
+  :post     => ["{header} {Target}", "preys on the roads near {place}.", "End it. {days} days. {gold} gold."],
+  :journal  => "The Order of the Rose charges you to slay {target} near {place}. Report to the Knight Commander.",
+  :cleared  => "The road is safe again. Report to the Knight Commander.",
+  :reports  => [
+    ["The roads are the safer for it. The Rose", "honors courage. Your reward."],
+    ["Bravely done. Wayrest is in your debt — and", "so is the Order. Here."],
+  ],
+  :gold_base => 55, :gold_rank => 25, :done_rep => 5, :fail_rep => -3)
+
+DF::QuestGen.template(
+  :kind => :rescue, :min_rank => 0, :guilds => [409],
+  :titles   => ["A Life to Save in {place}", "The Rose Answers: {place}"],
+  :post_headers => ["RESCUE DETAIL.", "BY THE ORDER OF THE ROSE."],
+  :post     => ["{header} {Target}", "is held in {place}.", "Bring them out. {days} days. {gold} gold."],
+  :journal  => "The Order sends you to free {target} held in {place}. Report to the Knight Commander.",
+  :cleared  => "{Target} is free. Report to the Knight Commander.",
+  :spot_lines => [["\"A knight of the Rose? Thank the Eight.\"", "{Target} is free."],
+                  ["You cut {target} loose. \"Lead on, ser. I'll follow.\""]],
+  :reports  => [
+    ["Freed and unharmed. That is chivalry made", "real. Your reward, with honor."],
+    ["A life saved outweighs any coin — but take", "this as well. Well done."],
+  ],
+  :gold_base => 55, :gold_rank => 20, :done_rep => 6, :fail_rep => -3)
+
+DF::QuestGen.template(
+  :kind => :escort, :min_rank => 0, :guilds => [409],
+  :titles   => ["Safe Passage from {place}", "The Rose's Escort: {place}"],
+  :post_headers => ["ESCORT, BY THE ROSE.", "PROTECTION DETAIL."],
+  :post     => ["{header} Bring {target}", "safely out of {place}", "to the order hall.", "{days} days. {gold} gold."],
+  :journal  => "{Target} is stranded in {place}. Reach them and escort them in person to the order hall. Report to the Knight Commander.",
+  :cleared  => "{Target} is with you. Get them safely to the order hall.",
+  :spot_lines => [["\"A knight came for me? Praise the Eight.\"", "{Target} falls in behind you."],
+                  ["\"Stay close, ser. I'll keep pace.\"", "{Target} follows you out."]],
+  :reports  => [
+    ["Delivered safe under the Rose's banner.", "That is honor. Your reward."],
+    ["Whole and grateful. An escort worthy of", "the Order. Take your pay."],
   ],
   :gold_base => 60, :gold_rank => 25, :done_rep => 6, :fail_rep => -3)

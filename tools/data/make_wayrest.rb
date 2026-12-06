@@ -22,7 +22,8 @@ unless city_id
 end
 
 INTERIORS = ["Castle Wayrest", "Castle Queen's Chamber",
-             "Wayrest Inn", "Wayrest General Store", "Wayrest Smithy"]
+             "Wayrest Inn", "Wayrest General Store", "Wayrest Smithy",
+             "Wayrest Dark Brotherhood", "Wayrest Temple of Mara", "Wayrest Knights of the Rose"]
 interior_ids = {}
 INTERIORS.each do |name|
   id = infos.keys.find { |k| infos[k].name == name }
@@ -214,16 +215,80 @@ interiors["Wayrest Smithy"] = {
     "    #####X######    ",
   ] }
 
+interiors["Wayrest Dark Brotherhood"] = {
+  :walls => :stone,
+  :floors => { "." => [STONE_FLOOR, :stone] },
+  :display => "Sanctuary",
+  :plan => [
+    "####################",
+    "####################",
+    "####################",
+    "#w.....N..G.......x#",
+    "#.................b#",
+    "#..tt..........D...#",
+    "#.stts.............#",
+    "#..tt.....M........#",
+    "#..................#",
+    "#b.................#",
+    "#..................#",
+    "#########X##########",
+  ],
+}
+
+interiors["Wayrest Temple of Mara"] = {
+  :walls => :stone,
+  :floors => { "." => [STONE_FLOOR, :stone], "," => [[:auto, RUG], :stone] },
+  :display => "Temple of Mara",
+  :plan => [
+    "  ################  ",
+    "  ################  ",
+    "  ################  ",
+    "  #p.....gg.....p#  ",
+    "  #......K.......#  ",
+    "  #.....de.......#  ",
+    "  #......,.......#  ",
+    "  #.ttt..,...ttt.#  ",
+    "  #......,.......#  ",
+    "  #.ttt..,...ttt.#  ",
+    "  #......,....A..#  ",
+    "  #p.....,......p#  ",
+    "  #######X########  ",
+  ],
+}
+
+interiors["Wayrest Knights of the Rose"] = {
+  :walls => :stone,
+  :floors => { "." => [STONE_FLOOR, :stone] },
+  :display => "Knights of the Rose",
+  :plan => [
+    "####################",
+    "####################",
+    "####################",
+    "#x.....N..G.......w#",
+    "#b.................b#",
+    "#..tt..........D...#",
+    "#.stts.............#",
+    "#..tt.....M........#",
+    "#..................#",
+    "#b.................#",
+    "#..................#",
+    "#########X##########",
+  ],
+}
+
 WALL_HUNG = {
   "Castle Wayrest" => [[8, 2, 35], [9, 2, 35], [4, 2, 162], [15, 2, 193]],
   "Wayrest Inn" => [[3, 2, 166], [9, 2, 160]],
   "Wayrest Smithy" => [[6, 2, 193]],
+  "Wayrest Dark Brotherhood" => [[4, 2, 192], [15, 2, 193]],
+  "Wayrest Temple of Mara" => [[8, 2, 35], [9, 2, 35]],
+  "Wayrest Knights of the Rose" => [[7, 2, 162], [3, 2, 192], [4, 2, 193], [14, 2, 193], [15, 2, 192]],
 }
 
 #=============================================================================
 # City exterior (tileset 2: Outside_A1-A5/B/C)
 #=============================================================================
-CW, CH = 50, 40
+CW, CH = 64, 40
 GRASS  = a5_id(16)
 ROAD   = 18
 COBBLE = 19
@@ -238,10 +303,10 @@ grid = Array.new(CH) { Array.new(CW, ".") }
 fill = lambda { |x0, y0, x1, y1, ch| (y0..y1).each { |y| (x0..x1).each { |x| grid[y][x] = ch } } }
 
 # Hedge walls (2 thick)
-fill.call(3, 3, 46, 4, "#"); fill.call(3, 35, 46, 36, "#")
-fill.call(3, 3, 4, 36, "#"); fill.call(45, 3, 46, 36, "#")
+fill.call(3, 3, CW - 4, 4, "#"); fill.call(3, 35, CW - 4, 36, "#")
+fill.call(3, 3, 4, 36, "#"); fill.call(CW - 5, 3, CW - 4, 36, "#")
 # Roads (south gate: N-S road punches through the bottom hedge)
-fill.call(5, 19, 44, 20, "=")
+fill.call(5, 19, CW - 6, 20, "=")
 fill.call(24, 11, 25, CH - 1, "=")
 # Market square
 fill.call(20, 16, 29, 23, ":")
@@ -253,6 +318,9 @@ BUILDINGS = [
   ["Wayrest Smithy",           35, 24,  7, 3, 2, 54, 58, 3,   2, { :hours => :default }],
   ["Guard Barracks",            7, 8,   7, 3, 2, 51, 59, 3,  nil, { :locked => "The barracks is closed to civilians." }],
   ["House (Windel)",           38, 14,  5, 3, 2, 48, 56, 2,  nil, { :locked => "The door is locked." }],
+  ["Wayrest Dark Brotherhood",    46, 6,  6, 3, 2, 48, 56, 2,  nil, {}],
+  ["Wayrest Knights of the Rose", 53, 6,  6, 3, 2, 54, 58, 3,  nil, {}],
+  ["Wayrest Temple of Mara",      49, 24, 8, 3, 2, 68, 76, 4,  nil, {}],
 ]
 BUILDINGS.each do |name, x, y, w, rh, wh, *_|
   fill.call(x, y, x + w - 1, y + rh + wh - 1, " ")
@@ -508,6 +576,86 @@ iadd.call(smithy, "Blacksmith", "K", :char => "People5", :index => 4) do |e|
   shop(e, ["Iron Shortsword", "Iron Longsword", "Iron Broadsword", "Iron Axe", "Iron Mace", "Iron Warhammer",
            "Steel Dagger", "Steel Shortsword", "Steel Longsword", "Steel Axe", "Steel Mace"].map { |n| [:weapon, find_id.call(weapons, n)] } +
           ["Chain Helm", "Chain Curiass", "Iron Helm", "Iron Cuirass", "Iron Buckler", "Iron Round Shield", "Steel Buckler"].map { |n| [:armor, find_id.call(armors, n)] })
+end
+
+#--- Wayrest Dark Brotherhood ---
+brotherhood = "Wayrest Dark Brotherhood"
+iadd.call(brotherhood, "The Speaker", "G", :char => "Actor1", :index => 7, :dir => 2) do |e|
+  e.text("A hooded figure speaks without turning.", "\"The Night Mother sends you. Sit. Listen.\"")
+  e.script("df_contract_report(108) || df_guildmaster(108)")
+end
+iadd.call(brotherhood, "Sanctuary assassin", "M", :char => "People4", :index => 5, :dir => 2) do |e|
+  e.text("We do not murder. We fulfill contracts.", "The Night Mother hears every prayer for death.")
+end
+iadd.call(brotherhood, "Contract wall", "N") do |e|
+  e.script("df_contract_board(108)")
+end
+iadd.call(brotherhood, "Practice dummy", "D", :char => "!Other1", :index => 0, :pattern => 0, :fix => true) do |e|
+  e.text("A straw dummy, worn where the blade goes in.", "Practice the killing blow for two hours?")
+  e.choices(["Practice", "Leave"]) do |i|
+    next unless i == 0
+    e.script("a = $game_party.leader\n" \
+             "DF.tally(\"Backstabbing\", a, 10)\n" \
+             "DF.cal.advance(120)\n" \
+             "df_say(\"You practice the quiet work until dusk.\")")
+  end
+end
+
+#--- Wayrest Temple of Mara ---
+temple = "Wayrest Temple of Mara"
+iadd.call(temple, "Priestess of Mara", "K", :char => "People1", :index => 6) do |e|
+  e.text("Mara is the mother, goddess of love and", "compassion. How may the temple help you?")
+  e.choices(["Healing", "Donate 50 gold", "Joining the temple", "Leave"]) do |i|
+    case i
+    when 0
+      e.if_script("DF.member?(24)", lambda {
+        e.if_script("$game_party.gold >= 20", lambda { e.text("Healing asks a donation of 20 gold.", "Come back when you can give it.") }) do
+          e.gold(-20)
+          e.se("Saint4")
+          e.recover_all
+          e.text("Mara's warmth closes your wounds.")
+        end
+      }) do
+        e.se("Saint4")
+        e.recover_all
+        e.text("For one of our own, no charge. Go in love.")
+      end
+    when 1
+      e.if_script("$game_party.gold >= 50", lambda { e.text("Give what you can, when you can.") }) do
+        e.gold(-50)
+        e.script("DF.change_rep(24, 2, true)")
+        e.text("Mara blesses a loving gift. Thank you.")
+      end
+    when 2
+      e.script("df_guildmaster(24)")
+    end
+  end
+end
+iadd.call(temple, "Acolyte", "A", :char => "People2", :index => 6) do |e|
+  e.text("We bless marriages and tend the grieving.", "Mara's door is open to all who come in love.")
+end
+
+#--- Wayrest Knights of the Rose ---
+knights = "Wayrest Knights of the Rose"
+iadd.call(knights, "Knight Commander", "G", :char => "Actor3", :index => 6, :dir => 2) do |e|
+  e.text("Knight Commander Elspeth, in rose-chased mail,", "inclines her head. \"Honor before all, ser.\"")
+  e.script("df_contract_report(409) || df_guildmaster(409)")
+end
+iadd.call(knights, "Knight of the Rose", "M", :char => "People4", :index => 2, :dir => 2) do |e|
+  e.text("We serve Wayrest and the code of chivalry.", "Earn your spurs on the board, then wear the rose.")
+end
+iadd.call(knights, "Duty board", "N") do |e|
+  e.script("df_contract_board(409)")
+end
+iadd.call(knights, "Training yard", "D", :char => "!Other1", :index => 0, :pattern => 0, :fix => true) do |e|
+  e.text("A pell and a rack of practice blades.", "Drill the long blade for two hours?")
+  e.choices(["Drill", "Leave"]) do |i|
+    next unless i == 0
+    e.script("a = $game_party.leader\n" \
+             "DF.tally(\"Long Blade\", a, 10)\n" \
+             "DF.cal.advance(120)\n" \
+             "df_say(\"You drill the forms until your arms ache.\")")
+  end
 end
 
 #--- checks ---------------------------------------------------------------------
