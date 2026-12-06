@@ -51,6 +51,7 @@ dev/qgen_test.rb
 dev/companions_test.rb
 dev/topics_test.rb
 dev/crime_test.rb
+dev/items_test.rb
 dev/character_test.rb
 dev/room_test.rb
 dev/route_test.rb

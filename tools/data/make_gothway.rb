@@ -515,7 +515,7 @@ iadd.call(smithy, "Blacksmith", "K", :char => "People5", :index => 4) do |e|
   e.text("Iron's honest. Steel's better.", "What do you need?")
   shop(e, ["Iron Shortsword", "Iron Longsword", "Iron Broadsword", "Iron Axe", "Iron Mace", "Iron Warhammer",
            "Steel Dagger", "Steel Shortsword", "Steel Longsword", "Steel Axe", "Steel Mace"].map { |n| [:weapon, find_id.call(weapons, n)] } +
-          ["Chain Helm", "Chain Curiass", "Iron Helm", "Iron Cuirass", "Iron Buckler", "Iron Round Shield", "Steel Buckler"].map { |n| [:armor, find_id.call(armors, n)] })
+          ["Chain Helm", "Chain Cuirass", "Iron Helm", "Iron Cuirass", "Iron Buckler", "Iron Round Shield", "Steel Buckler"].map { |n| [:armor, find_id.call(armors, n)] })
 end
 
 temple = "Gothway Temple of Arkay"

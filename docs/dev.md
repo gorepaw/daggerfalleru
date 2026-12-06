@@ -53,6 +53,17 @@ python -X utf8 tools/bake_monsters.py "<...>/ARENA2" path/to/EnemyBasics.cs
 bash tools/datatool.sh tools/data/make_monsters.rb
 ```
 
+## tools/data/make_items.rb
+Builds the weapon / armour / consumable roster across the full material ladder (iron→daedric): 12 weapon types ×
+10 materials, helm/cuirass/shields per material, and a healing/magicka potion ladder. Rerunnable; finds entries by
+name so reruns reuse slots. Iron/Steel are the templates, silver→daedric are derived. Combat reads dice + material
+from item names, so no note tags are needed (except battleaxes, which get `<df_damage: 2-16>`). Standalone — not
+part of the location-generator chain below. Guarded by `src/dev/items_test.rb`.
+
+```
+bash tools/datatool.sh tools/data/make_items.rb
+```
+
 ## tools/bake_careers.py
 Regenerates `src/data/df_careers.rb` (the 18 Daggerfall careers: skills, HP per level,
 advancement multiplier, attributes) from `CLASS*.CFG` in your Daggerfall install.

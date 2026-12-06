@@ -18,7 +18,9 @@ module DF
         check("Iron material mod", c::WEAPON_MATERIAL_MOD[c.weapon_material(x)], -1)
       end
       if (x = w.call("Steel Battleaxe"))
-        check("Steel Battleaxe dice", c.weapon_damage_range(x), [2, 12])
+        # make_items.rb tags every battleaxe <df_damage: 2-16> (Daggerfall's
+        # War Axe) so it hits harder than a plain Axe (which shares its keyword).
+        check("Steel Battleaxe dice", c.weapon_damage_range(x), [2, 16])
         check("Steel material mod", c::WEAPON_MATERIAL_MOD[c.weapon_material(x)], 0)
       end
       x = a.call("Leather Cuirass"); check("Leather Cuirass", c.armor_coverage(x), [3, [1, 2, 3, 5, 6]]) if x

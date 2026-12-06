@@ -83,6 +83,9 @@ Generators find these by name, so reruns reuse the same slot. Don't rename them 
 | Enemy | 100 | City Guard (`<df_class: Knight>`, scales to the player) | `tools/data/make_crime.rb` |
 | Troop | 56 | CRIME: City Guards (two guards; the Resist fight) | `tools/data/make_crime.rb` |
 | Common event | 1 | CRIME: Guard Battle (reserved by `df_arrest` on Resist) | `tools/data/make_crime.rb` |
+| Weapons | 1–120 | 12 types × 10 materials (iron 1–12, steel 13–24, silver→daedric 25–120) | `tools/data/make_items.rb` |
+| Armors | 1–59 | clothes/robes + helm/cuirass/shields across the material ladder | `tools/data/make_items.rb` |
+| Items | 1, 6–10 | Potion of Minor/…/Major Health, Minor/… Magicka, Elixir | `tools/data/make_items.rb` |
 
 The hold's events track their state with self switches (and the key item), so they use no global switches or variables.
 Contract switches (401–403) are turned on and off by the quest system (`:switch` in `DF.quest_start`); don't set them in events.

@@ -3,6 +3,17 @@
 Record each system decision here with the date, so the spec stays the source of truth.
 
 ## Decided
+- **2026-12-06 — Item roster across the full material ladder** (`tools/data/make_items.rb`, rerunnable).
+  Combat reads a weapon's dice from a keyword in its name and its material from a material word, so the roster is
+  just "`<Material> <Type>`" names: 12 weapon types × 10 materials (iron→daedric) = 120 weapons. This closes the
+  gap where only iron/steel existed, so nothing could harm silver-gated monsters (ghosts, vampires) or the mithril
+  final boss (Daedra Lord). Iron/Steel are the hand-made templates; silver→daedric are cloned from them with scaled
+  attack (+6/tier, display only) and price (×material: iron 1 … daedric 20). Armour (helm/cuirass, atype Plate so the
+  material word in the name sets the combat value; plus buckler/round/tower shields) spans the same ladder; defence
+  and price scale by tier. The two broken Steel pieces (type unset) are fixed here, the misspelled "Chain Curiass" is
+  renamed "Chain Cuirass" (shops reference the baked id, so no city rerun needed), and every battleaxe gets
+  `<df_damage: 2-16>` (Daggerfall's War Axe) so it out-hits a plain Axe. A small healing/magicka potion ladder
+  (+ Elixir) rounds out stock for the economy pass. Guarded by `src/dev/items_test.rb`.
 - **2026-12-04 — Battle view: front view.** Yanfly Ace Battle Engine (front-view mode). No animated actor battlers needed; enemy battler art only.
 - **2026-12-04 — Battle party size: 4** (hero + up to 3 companions/hirelings). Yanfly Party System handles reserve members.
 - **2026-12-04 — Script stack:** Yanfly Core, Battle, Message, Menu, Save, Party System (see `credits.md`).
