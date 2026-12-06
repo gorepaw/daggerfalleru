@@ -33,22 +33,26 @@ WBHALL_ID   = find_map.call("Woodborne Hall")
 LLUGWYCH_ID = find_map.call("Castle Llugwych")
 CRUX_ID     = find_map.call("Mantellan Crux")
 
-# Overworld coordinates (near Daggerfall coast)
-HOLD_OW    = [35, 50]   # existing event 20
-TOWN_OW    = [37, 50]   # 2 tiles east of hold
-ORCHARD_OW = [39, 50]   # 2 more tiles east (hills)
-DAGGER_OW  = [30, 44]   # north-west of hold (the capital)
-SHED_OW    = [25, 36]   # Wrothgarian Mountains, north of Daggerfall
-SENT_OW    = [55, 65]   # Sentinel, south-east across the Bay
-UCRYPT_OW  = [62, 63]   # Underking's Crypt, east of Sentinel
-WAYREST_OW  = [45, 55]   # Wayrest, between Daggerfall and Sentinel
-DIRENNI_OW  = [20, 42]   # Isle of Balfiera, west of Daggerfall
-ORSINIUM_OW = [50, 38]   # Wrothgarian Mountains, north-east of Daggerfall
-SCOURG_OW   = [35, 70]   # Dragontail Mountains, far south
-LTOMB_OW    = [40, 48]   # near Cryngaine battlefield, east of Daggerfall
-WBHALL_OW   = [48, 52]   # near Wayrest, north-east
-LLUGWYCH_OW = [28, 60]   # Castle Llugwych, south-west coast
-CRUX_OW     = [15, 30]   # Mantellan Crux, far north-west mountains
+# Overworld coordinates — canonical positions on WorldMap2 from
+# docs/main_quest_locations.md and docs/worldmap_capitals.md (Daggerfall
+# province at 320x160). The Iliac Bay separates the northern High Rock
+# continent (Hold, Daggerfall, Wayrest, ...) from Sentinel and the Isle of
+# Balfiera; those are reached by boat (see the main-quest boat beat).
+HOLD_OW    = [34, 50]    # Privateer's Hold, Daggerfall coast
+TOWN_OW    = [40, 52]    # Gothway Garden, coastal hamlet by the hold
+ORCHARD_OW = [43, 52]    # Gothway Orchard, just east of town
+DAGGER_OW  = [66, 68]    # Daggerfall city, south coast of High Rock
+SHED_OW    = [309, 16]   # Shedungent, Wrothgarian Mountains (NE)
+SENT_OW    = [127, 109]  # Sentinel, across the Bay in Hammerfell (island)
+UCRYPT_OW  = [122, 110]  # Underking's Crypt, Sentinel's southern landmass
+WAYREST_OW  = [274, 78]  # Wayrest, east High Rock coast
+DIRENNI_OW  = [229, 65]  # Direnni Tower, Isle of Balfiera (island)
+ORSINIUM_OW = [285, 46]  # Orsinium, Wrothgarian Mountains (E)
+SCOURG_OW   = [306, 144] # Scourg Barrow, Dragontail Mountains (far SE)
+LTOMB_OW    = [254, 67]  # Lysandus' Tomb, Menevia coast (E)
+WBHALL_OW   = [274, 62]  # Woodborne Hall, near Wayrest
+LLUGWYCH_OW = [108, 8]   # Castle Llugwych, Ykalon (N)
+CRUX_OW     = [15, 30]   # Mantellan Crux marker (lore: reached by teleport)
 
 # Arrival spots inside the locations
 TOWN_ARRIVAL    = [5, 18]   # west gate, facing east

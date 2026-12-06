@@ -124,9 +124,9 @@ enemy = lambda do |name, letter, troop, char, index, wander|
   e
 end
 
-enemy.call("Skeletal Warrior (west)", "A", SKEL_TROOP, "Monster4", 2, true)
-enemy.call("Skeletal Warrior (south)", "B", SKEL_TROOP, "Monster4", 2, true)
-enemy.call("Zombie", "C", ZOMBIE_TROOP, "Monster4", 0, false)
+enemy.call("Skeletal Warrior (west)", "A", SKEL_TROOP, "Monster3", 2, true)
+enemy.call("Skeletal Warrior (south)", "B", SKEL_TROOP, "Monster3", 2, true)
+enemy.call("Zombie", "C", ZOMBIE_TROOP, "Monster3", 0, false)
 
 # Chests
 chest = lambda do |name, letter, &blk|

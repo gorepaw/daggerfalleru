@@ -73,7 +73,9 @@ module DF
       check("local place: no travel", q.round_trip_days(home, nil), 0)
       dag  = q.round_trip_days(home, "OW: Daggerfall City")
       sent = q.round_trip_days(home, "OW: Sentinel City")
-      check("Daggerfall round trip 2-20 days", dag.between?(2, 20), true)
+      # Gothway -> Daggerfall is an all-overland leg on the full-scale map
+      # (~42 tiles each way); Sentinel lies across the Iliac Bay.
+      check("Daggerfall round trip 2-30 days", dag.between?(2, 30), true)
       check("Sentinel further than Daggerfall", sent > dag, true)
     end
 

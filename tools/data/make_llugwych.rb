@@ -150,10 +150,10 @@ enemy = lambda do |name, letter, troop, char, index, wander|
   e
 end
 
-enemy.call("Skeletal Warrior (NW)", "A", SKEL_TROOP, "Monster4", 2, true)
-enemy.call("Ghost (NE)", "B", GHOST_TROOP, "Monster4", 4, true)
-enemy.call("Wraith (SW)", "C", WRAITH_TROOP, "Monster4", 4, false)
-enemy.call("Skeletal Warrior (SE)", "D", SKEL_TROOP, "Monster4", 2, true)
+enemy.call("Skeletal Warrior (NW)", "A", SKEL_TROOP, "Monster3", 2, true)
+enemy.call("Ghost (NE)", "B", GHOST_TROOP, "Monster3", 4, true)
+enemy.call("Wraith (SW)", "C", WRAITH_TROOP, "Monster3", 4, false)
+enemy.call("Skeletal Warrior (SE)", "D", SKEL_TROOP, "Monster3", 2, true)
 
 # Supply chest
 chest_ev = add.call("Supply chest", "H",

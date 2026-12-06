@@ -61,5 +61,6 @@ dev/route_test.rb
 dev/hold_test.rb
 dev/town_test.rb
 dev/guild_test.rb
+dev/world_test.rb
 dev/walk_test.rb
 dev/autotest.rb

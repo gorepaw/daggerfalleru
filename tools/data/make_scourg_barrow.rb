@@ -154,10 +154,10 @@ enemy = lambda do |name, letter, troop, char, index, wander|
   e
 end
 
-enemy.call("Zombie (NW)", "A", ZOMBIE_TROOP, "Monster4", 0, false)
-enemy.call("Ghost (NE)", "B", GHOST_TROOP, "Monster4", 4, true)
-enemy.call("Skeletal Warrior (SW)", "C", SKEL_TROOP, "Monster4", 2, true)
-enemy.call("Zombie (SE)", "D", ZOMBIE_TROOP, "Monster4", 0, false)
+enemy.call("Zombie (NW)", "A", ZOMBIE_TROOP, "Monster3", 0, false)
+enemy.call("Ghost (NE)", "B", GHOST_TROOP, "Monster3", 4, true)
+enemy.call("Skeletal Warrior (SW)", "C", SKEL_TROOP, "Monster3", 2, true)
+enemy.call("Zombie (SE)", "D", ZOMBIE_TROOP, "Monster3", 0, false)
 
 # Supply chest
 chest = lambda do |name, letter, &blk|

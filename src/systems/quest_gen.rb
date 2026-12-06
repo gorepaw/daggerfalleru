@@ -184,8 +184,9 @@ module DF
     end
 
     #--------------------------------------------------------------------------
-    # Travel: walk the straight line between two overworld events, adding up
-    # the on-foot minutes of each tile's climate (DF::Travel).  Whole days,
+    # Travel: trace the straight line between two overworld events, adding up
+    # each tile's minutes (DF::Travel): on foot over land, by boat over the
+    # open sea (the player never walks across the Iliac Bay).  Whole days,
     # there and back.
     #--------------------------------------------------------------------------
     def self.round_trip_days(from, to)
@@ -204,7 +205,8 @@ module DF
         x = (a[0] + (b[0] - a[0]) * t).round
         y = (a[1] + (b[1] - a[1]) * t).round
         climate = DF::Travel.climate_at(x, y, w, h)
-        total += DF::Travel.minutes_per_pixel(climate, :foot, false, false) * scale
+        ship    = climate == DF::Travel::OCEAN   # cross open water by boat, not on foot
+        total += DF::Travel.minutes_per_pixel(climate, :foot, ship, false) * scale
       end
       total
     end

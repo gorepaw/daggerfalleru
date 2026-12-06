@@ -142,8 +142,8 @@ enemy = lambda do |name, letter, troop, char, index, wander|
   e
 end
 
-enemy.call("Wraith", "A", WRAITH_TROOP, "Monster4", 4, true)
-enemy.call("Ghost", "B", GHOST_TROOP, "Monster4", 4, true)
+enemy.call("Wraith", "A", WRAITH_TROOP, "Monster3", 4, true)
+enemy.call("Ghost", "B", GHOST_TROOP, "Monster3", 4, true)
 
 # Supply chest
 chest_ev = add.call("Supply chest", "H",
