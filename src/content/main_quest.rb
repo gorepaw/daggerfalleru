@@ -565,6 +565,12 @@ module DF
     # --- Medora Direnni (Direnni Tower) ---
     TALKS[:medora] = Proc.new {
       mq = DF::MainQuest
+      # The dust takes about a month to prepare; advance once that time has
+      # passed (Gortwog stamped the ready day when he revealed its location).
+      if mq.past?(:dust_obtained) && !mq.past?(:dust_prepared) &&
+         DF.cal.day_count >= (mq.data[:dust_ready_day] || 0)
+        mq.advance(:dust_prepared)
+      end
       if mq.past?(:dust_prepared)
         df_say("The powder is ready.  All you need to do is\n" \
                "sprinkle it on his true corpse.  It will not\n" \
@@ -575,14 +581,19 @@ module DF
                "they erected that monument to him.")
         df_say("If you do speak to him... could you tell him\n" \
                "I still love him?")
-        DF.quest_start("mq_tomb", "Lysandus' Revelation",
-                       :giver => "Medora Direnni",
-                       :text => "Medora has given me the Dust of Restful " \
-                                "Death.  I need to find Lysandus' true " \
-                                "tomb and use it.")
+        unless DF.quest_active?("mq_tomb") || DF.quest_done?("mq_tomb")
+          DF.quest_done("mq_dust") if DF.quest_active?("mq_dust")
+          DF.quest_start("mq_tomb", "Lysandus' Revelation",
+                         :giver => "Medora Direnni",
+                         :text => "Medora has given me the Dust of Restful " \
+                                  "Death.  I need to find Lysandus' true " \
+                                  "tomb and use it.")
+        end
       elsif mq.past?(:dust_obtained)
-        df_say("I thought I told you it would take a month.\n" \
-               "The powder is not ready yet.  Come back later.")
+        left = (mq.data[:dust_ready_day] || 0) - DF.cal.day_count
+        df_say("The powder is not ready yet.  Preparing it\n" \
+               "properly takes about a month.  Come back in\n" \
+               "roughly #{left} more day#{left == 1 ? '' : 's'}.")
       elsif mq.past?(:medora_horn)
         # After horn delivered, Medora tells you about the Dust
         if !DF.quest_active?("mq_dust")
@@ -739,6 +750,8 @@ module DF
                         "Gortwog says the Dust is in a crypt on Balfiera.  " \
                         "His price: Medora must support his claim.")
           mq.advance(:dust_obtained)
+          # Medora needs about a month to prepare the dust (see her talk).
+          mq.data[:dust_ready_day] = DF.cal.day_count + 30
         else
           df_say("I told you where the Dust is.  Balfiera.  Now\n" \
                  "go, before my warriors lose their patience.")
@@ -835,12 +848,12 @@ module DF
     # --- The Underking's Agent ---
     TALKS[:underking_agent] = Proc.new {
       mq = DF::MainQuest
-      if mq.past?(:underking_truth)
+      if DF.quest_done?("mq_underking")
         df_say("The Underking has kept his part of the bargain.\n" \
                "You have earned his gratitude.")
       elsif mq.past?(:brisienna_met)
         stage = DF.quest_stage("mq_underking")
-        if !DF.quest_active?("mq_underking") && !mq.past?(:underking_quest)
+        if !DF.quest_active?("mq_underking")
           df_say("My name is not important.  Are you perhaps able\n" \
                  "to help the Underking in an endeavor against the\n" \
                  "Necromancers?  We will reward you liberally.")
@@ -855,6 +868,7 @@ module DF
                            :text => "An agent of the Underking has asked me " \
                                     "to retrieve a cursed relic from Castle " \
                                     "Llugwych.")
+            mq.advance(:underking_quest)
           else
             df_say("No.  I see.  Very well.")
           end
@@ -880,14 +894,14 @@ module DF
     # --- Queen Barenziah (Castle Wayrest) ---
     TALKS[:barenziah] = Proc.new {
       mq = DF::MainQuest
-      if mq.past?(:barenziah_quest)
+      if DF.quest_done?("mq_barenziah")
         df_say("Thank Boethiah you found it.  Here is your pay.\n" \
                "You may not know this, but Gortwog holds the\n" \
                "Emperor's letter AND is contending for the Totem\n" \
                "of Tiber Septim.")
       elsif mq.past?(:brisienna_met)
         stage = DF.quest_stage("mq_barenziah")
-        if !DF.quest_active?("mq_barenziah") && !mq.past?(:barenziah_quest)
+        if !DF.quest_active?("mq_barenziah")
           df_say("Thank you for responding to my letter.  A\n" \
                  "sensitive situation is brewing.  Some years ago,\n" \
                  "a disgruntled scribe wrote a biography of me\n" \

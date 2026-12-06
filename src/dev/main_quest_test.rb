@@ -21,7 +21,7 @@ module DF
     def self.run
       @lines = []
       saved = [Marshal.dump($game_party), Marshal.dump($game_switches),
-               Marshal.dump($game_variables)]
+               Marshal.dump($game_variables), DF.cal.instance_variable_get(:@total)]
       begin
         reset
         prologue
@@ -32,13 +32,19 @@ module DF
         aubki_nulfaga
         medora
         mynisera
-        finale
+        act1_finale
+        underking
+        barenziah
+        dust_spine
+        act2_finale
       rescue => e
         check("no exception", "#{e.class}: #{e.message} #{e.backtrace[0]}", nil)
       end
       $game_party     = Marshal.load(saved[0])
       $game_switches  = Marshal.load(saved[1])
       $game_variables = Marshal.load(saved[2])
+      DF.cal.instance_variable_set(:@total, saved[3])
+      DF.cal.sync
       MQ.sync
       @lines
     end
@@ -144,11 +150,62 @@ module DF
       check("recover-letter not yet taken", DF.quest_active?("mq_recover_letter"), false)
     end
 
-    def self.finale
+    def self.act1_finale
       check("Act 1 high-water at :mynisera_met", MQ.stage, :mynisera_met)
       check("stage variable mirror", $game_variables[MQ::VAR_STAGE], MQ::STAGE_INDEX[:mynisera_met])
       done = %w(mq_brisienna mq_lhotun mq_morgiah mq_nulfaga mq_medora)
       check("every Act 1 quest completed", done.all? { |k| DF.quest_done?(k) }, true)
+    end
+
+    #--- Act 2: the murder -----------------------------------------------------
+    # Underking's agent: optional investigation that reveals Lysandus was slain
+    # before Cryngaine.  Guard fix means it's startable even past its stage.
+    def self.underking
+      talk(:underking_agent, 0)                      # "I will help"
+      check("Underking quest started", DF.quest_active?("mq_underking"), true)
+      DF.quest_set_stage("mq_underking", 1)          # relic recovered at Castle Llugwych
+      talk(:underking_agent)
+      check("Underking quest done", DF.quest_done?("mq_underking"), true)
+      check("learned the murder truth", MQ.past?(:underking_truth), true)
+    end
+
+    # Barenziah: optional errand that confirms Gortwog holds the lost letter.
+    def self.barenziah
+      talk(:barenziah, 0)                            # "Yes"
+      check("Barenziah quest started", DF.quest_active?("mq_barenziah"), true)
+      DF.quest_set_stage("mq_barenziah", 1)          # chapter recovered in Orsinium
+      talk(:barenziah)
+      check("Barenziah quest done", DF.quest_done?("mq_barenziah"), true)
+    end
+
+    # The spine: dust (Gortwog) -> month wait -> Medora -> Lysandus -> Woodborne.
+    def self.dust_spine
+      talk(:medora, 0)                               # post-horn: start the dust quest
+      check("Dust quest started", DF.quest_active?("mq_dust"), true)
+      talk(:gortwog)                                 # he reveals where the Dust is
+      check("Dust located (stage 16)", MQ.past?(:dust_obtained), true)
+
+      # Before the month is up, Medora stalls and hands over nothing.
+      talk(:medora)
+      check("dust not prepared early", MQ.past?(:dust_prepared), false)
+      check("tomb quest not yet given", DF.quest_active?("mq_tomb"), false)
+
+      DF.cal.advance(31 * 24 * 60)                   # a month passes
+      talk(:medora)                                  # now she gives the Dust
+      check("dust prepared after a month", MQ.past?(:dust_prepared), true)
+      check("tomb quest given", DF.quest_active?("mq_tomb"), true)
+
+      talk(:lysandus)                                # sprinkle dust at the true tomb
+      check("spoke with Lysandus' ghost", MQ.past?(:lysandus_spoken), true)
+      check("ghost named the murderer (mq_woodborne)", DF.quest_active?("mq_woodborne"), true)
+
+      MQ.advance(:woodborne_dead)                    # the kill is the Woodborne Hall battle
+    end
+
+    def self.act2_finale
+      check("Act 2 reaches :woodborne_dead", MQ.stage, :woodborne_dead)
+      done = %w(mq_underking mq_barenziah mq_dust mq_tomb)
+      check("every Act 2 quest resolved", done.all? { |k| DF.quest_done?(k) }, true)
     end
 
     def self.check(name, got, want)

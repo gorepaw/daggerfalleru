@@ -197,7 +197,7 @@ These multiply content, so they matter most for a game like this.
 
 ### Phase 5: Region 1 production (L+)
 - [ ] 3–4 towns, overworld, 2–3 guilds/temples, all faction services for Region 1
-- [~] Main quest **Act 1 verified playable** end to end — the NPCs and dungeons already exist (Castle Daggerfall/Sentinel/Wayrest, Shedungent, Direnni Tower); a scripted playthrough test (`src/dev/main_quest_test.rb`) drives the whole chain and caught/fixed an unreachable Lhotun quest. **Still to do:** verify Act 2–3 (the test stops at `:mynisera_met`), and the murder/totem/Mantella beats
+- [~] Main quest **Acts 1–2 verified playable** end to end — the NPCs and dungeons already exist; the scripted playthrough test (`src/dev/main_quest_test.rb`, 44 checks) drives the whole chain. Fixed three real bugs it surfaced: an unreachable Lhotun quest and an unstartable Underking/Barenziah pair (all from the high-water stage pre-empting `past?` guards — now keyed on quest state), and an Act 2 soft-lock where the Dust of Restful Death never finished "preparing" (`:dust_prepared` was never advanced; now a 30-day calendar wait). **Still to do:** (a) place the Underking's agent NPC on a map — the beat is authored and logic-tested but has no in-world location yet (optional lore); (b) verify Act 3 (totem choice, Mantellan Crux, the seven endings)
 - [ ] Custom class builder and personality quiz
 - [ ] Races/backgrounds
 - [ ] Art pass: settle the visual style (RTP vs custom, see §6)
