@@ -65,6 +65,7 @@ Generators find these by name, so reruns reuse the same slot. Don't rename them 
 | Troops | 33–34 | BM: Skeletal Warrior, BM: Zombie | `tools/data/make_barrowmere.rb` |
 | Troops | 35–36 | SH: Imp, SH: Spider | `tools/data/make_shedungent.rb` |
 | Troops | 37–38 | UC: Skeletal Warrior, UC: Zombie | `tools/data/make_underking_crypt.rb` |
+| Troops | 39–40 | DT: Imp, DT: Spider | `tools/data/make_direnni.rb` |
 
 The hold's events track their state with self switches (and the key item), so they use no global switches or variables.
 Contract switches (401–403) are turned on and off by the quest system (`:switch` in `DF.quest_start`); don't set them in events.
