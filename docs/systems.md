@@ -236,7 +236,10 @@ Record each system decision here with the date, so the spec stays the source of 
     places (Lysandus' Tomb, Woodborne Hall, the treasury, the Crux) and Orsinium are left out.
   - **Kinds** (a spot has one; templates are per kind): slay (beat the creature), fetch (open a chest, hand
     the Recovered Goods to the guildmaster), rescue (free a captive), deliver (carry a Sealed Parcel, given
-    on accepting, to a contact in another city's inn). Escort is not built (needs a follower system).
+    on accepting, to a contact in another city's inn), and **escort** (2026-12-05): reach the person at the
+    spot and they join as a follower (a generic escortee actor from the companions pool, renamed to the
+    target and levelled to the leader); walk them back to the guild hall — the guildmaster report is the
+    drop-off, and paying out dismisses them. Reuses the companion/follower system (`systems/companions.rb`).
   - **2026-12-05 — Distance sets deadline and pay.** Round trip = the straight overworld line from the
     guild's town to the place, each tile costed at Daggerfall's on-foot camping rate for its climate,
     there and back, in whole days. Deadline = 3 days + round trip; gold = template base + rank bonus +
@@ -251,7 +254,7 @@ Record each system decision here with the date, so the spec stays the source of 
     `DF::QuestGen.maybe_generate(guild)`. Accepting turns on the spot's switch (shows its event) and clears
     its self-switch A. Slay spots call `DF::QuestGen.spot_kill(key)` after the fight; the others call
     `df_qgen_spot(key)`, which checks the goal (parcel held), credits it and hides the event.
-  - **Switches 404–424** are the 21 spots; see `docs/ids.md`. Self-test: `src/dev/qgen_test.rb` (in autotest).
+  - **Switches 404–427** are the 24 spots (incl. 3 escort); see `docs/ids.md`. Self-test: `src/dev/qgen_test.rb` (in autotest).
 
 ## Open
 - Monster special attacks (poison/disease/paralysis on hit), monster spells, human enemy equipment

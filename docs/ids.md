@@ -32,6 +32,7 @@ so events and scripts never collide. Scripts should read IDs from constants
 | 406 | Quest spot "QS: Crypt skeleton" (Barrowmere Crypt, skeletal warrior) | `content/quest_spots.rb`, `make_quest_spots.rb` |
 | 407 | Quest spot "QS: Crypt undead" (Barrowmere Crypt, zombie) | `content/quest_spots.rb`, `make_quest_spots.rb` |
 | 408–424 | Quest spots: 408 Hold cache, 409 Crypt captive, 410–412 Shedungent, 413–414 Underking's Crypt, 415–416 Direnni Tower, 417–419 Castle Llugwych, 420–421 Scourg Barrow, 422–424 guild contacts in the Daggerfall/Sentinel/Wayrest inns | `content/quest_spots.rb`, `make_quest_spots.rb` |
+| 425–427 | Escort quest spots: 425 Barrowmere Crypt, 426 Shedungent, 427 Castle Llugwych | `content/quest_spots.rb`, `make_quest_spots.rb` |
 
 ### Variables
 Calendar variables are **read-only mirrors** of `DF.cal`. Change time with
@@ -78,6 +79,7 @@ Generators find these by name, so reruns reuse the same slot. Don't rename them 
 | Troops | 54–55 | MC: Iron Atronach, MC: Daedra Lord | `tools/data/make_mantellan_crux.rb` |
 | Actors | 20–60 | Hireling companions (41, 2–3 per class × race) | `tools/data/make_companions.rb` |
 | Actors | 80–82 | Story companions (Edric, Saffir, Vael) | `tools/data/make_companions.rb` |
+| Actors | 90–92 | Escortee pool (renamed per escort quest) | `tools/data/make_companions.rb` |
 
 The hold's events track their state with self switches (and the key item), so they use no global switches or variables.
 Contract switches (401–403) are turned on and off by the quest system (`:switch` in `DF.quest_start`); don't set them in events.

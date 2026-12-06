@@ -127,12 +127,14 @@ module DF
         end
         check("deliver: parcel handed over", $game_party.has_item?(parcel), false) if kind == :deliver
         check("fetch: goods carried", $game_party.has_item?(goods), true) if kind == :fetch
+        check("escort: companion joined", c[:escort_joined] && $game_party.members.any? { |a| a.id == c[:escort_joined] }, true) if kind == :escort
         check("#{kind}: ready to report", DF::Contracts.ready?(c), true)
         gold = $game_party.gold
         DF::Contracts.pay(c)
         check("#{kind}: paid #{c[:gold]}", $game_party.gold - gold, c[:gold])
         check("#{kind}: done, spot hidden", [DF.quest_done?(c[:key]), $game_switches[c[:switch]]], [true, false])
         check("fetch: goods handed in", $game_party.has_item?(goods), false) if kind == :fetch
+        check("escort: companion left", $game_party.members.any? { |a| a.id == c[:escort_joined] }, false) if kind == :escort
       end
     end
 

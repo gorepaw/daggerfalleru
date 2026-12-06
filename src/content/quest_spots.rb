@@ -15,6 +15,8 @@
 #               :rescue  :char, :index (the captive)
 #               :deliver :char, :index (the contact)
 #               :fetch   (a chest)
+#               :escort  :target (the person's name/role), :char, :index. They
+#                        join as a follower; the guild hall is the drop-off.
 #==============================================================================
 
 DF::QuestGen.guild(41, :master => "Guildmaster Brannoc Hale", :ow => "OW: Gothway Garden")
@@ -43,6 +45,8 @@ DF::QuestGen.place(
       :at => [8, 5], :target => "a zombie", :troop => "BM: Zombie", :char => "Monster4", :index => 0 },
     { :key => "bm_qspot_3", :kind => :rescue, :switch => 409, :event_name => "QS: Crypt captive",
       :at => [15, 6], :char => "People2", :index => 2 },
+    { :key => "bm_qspot_4", :kind => :escort, :switch => 425, :event_name => "QS: Crypt stranded",
+      :at => [10, 10], :target => "Brother Fenwick", :char => "People1", :index => 0 },
   ])
 
 # --- Places further out (walked on the overworld) -------------------------------
@@ -57,6 +61,8 @@ DF::QuestGen.place(
       :at => [20, 5] },
     { :key => "sh_qspot_3", :kind => :rescue, :switch => 412, :event_name => "QS: Shedungent captive",
       :at => [18, 9], :char => "People3", :index => 1 },
+    { :key => "sh_qspot_4", :kind => :escort, :switch => 426, :event_name => "QS: Shedungent lost",
+      :at => [14, 7], :target => "the scout Deral", :char => "People2", :index => 1 },
   ])
 
 DF::QuestGen.place(
@@ -89,6 +95,8 @@ DF::QuestGen.place(
       :at => [20, 12] },
     { :key => "cl_qspot_3", :kind => :rescue, :switch => 419, :event_name => "QS: Llugwych captive",
       :at => [12, 14], :char => "People2", :index => 6 },
+    { :key => "cl_qspot_4", :kind => :escort, :switch => 427, :event_name => "QS: Llugwych noble",
+      :at => [14, 8], :target => "Lady Isabeth", :char => "People2", :index => 4 },
   ])
 
 DF::QuestGen.place(
@@ -193,3 +201,18 @@ DF::QuestGen.template(
     ["Delivered and no trouble on the road.", "That's what we pay for. Take it."],
   ],
   :gold_base => 30, :gold_rank => 15, :done_rep => 3, :fail_rep => -2)
+
+DF::QuestGen.template(
+  :kind => :escort, :min_rank => 0, :guilds => [41],
+  :titles   => ["Escort from {place}", "Safe Passage from {place}"],
+  :post_headers => ["ESCORT WANTED.", "PROTECTION DETAIL."],
+  :post     => ["{header} Bring {target}", "safely out of {place}", "to the guild hall.", "{days} days. {gold} gold."],
+  :journal  => "{Target} is stranded in {place}. Reach them, then escort them in person back to the guild hall. Report to the guildmaster.",
+  :cleared  => "{Target} is with you. Get them safely to the guild hall.",
+  :spot_lines => [["\"You came for me? Thank the Eight.\"", "{Target} falls in behind you."],
+                  ["\"Stay close. Don't let them take me.\"", "{Target} follows you out."]],
+  :reports  => [
+    ["Delivered to our door, safe and whole.", "The family will pay — and so will I. Here."],
+    ["In one piece and grateful. That's an", "escort done right. Your gold."],
+  ],
+  :gold_base => 60, :gold_rank => 25, :done_rep => 6, :fail_rep => -3)

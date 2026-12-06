@@ -11,6 +11,9 @@
 #    :fetch    open the chest at the spot, bring the goods to the guildmaster
 #    :rescue   free the captive at the spot
 #    :deliver  carry a sealed parcel to the contact at the spot (a town inn)
+#    :escort   reach the person at the spot; they join as a follower and you
+#              walk them back to the guild hall (the guildmaster report is the
+#              drop-off). Uses the companion/follower system.
 #
 #  Deadlines and pay grow with the round trip from the guild's town to the
 #  spot's place, walked on the overworld at Daggerfall's on-foot rates.
@@ -46,7 +49,7 @@ module DF
     GUILDS    = {}
     PLACES    = {}
     TEMPLATES = []
-    KINDS     = [:slay, :fetch, :rescue, :deliver]
+    KINDS     = [:slay, :fetch, :rescue, :deliver, :escort]
 
     def self.guild(id, g);  GUILDS[id] = g;        end
     def self.place(p);      PLACES[p[:key]] = p;   end
@@ -122,6 +125,10 @@ module DF
     # Drop the guild's finished and failed contracts (the journal keeps their
     # record) and any quest items no open contract needs any more.
     def self.prune(guild)
+      contracts.each do |c|
+        next unless c[:guild] == guild && c[:qgen_kind] == :escort && c[:escort_joined]
+        DF::Companions.release_escortee(c[:escort_joined]) if DF.quest_done?(c[:key]) || DF.quest_failed?(c[:key])
+      end
       contracts.reject! { |c| c[:guild] == guild && (DF.quest_done?(c[:key]) || DF.quest_failed?(c[:key])) }
       [[PARCEL_ITEM, :deliver], [GOODS_ITEM, :fetch]].each do |name, kind|
         next if contracts.any? { |c| c[:qgen_kind] == kind && DF.quest_active?(c[:key]) }
@@ -143,6 +150,12 @@ module DF
       if c[:qgen_kind] == :deliver && (it = item(PARCEL_ITEM)) && !$game_party.has_item?(it)
         $game_party.gain_item(it, 1)
       end
+    end
+
+    # Called by Contracts.pay after a generated contract is paid out. An escort
+    # job ends: the escortee leaves the party.
+    def self.on_pay(c)
+      DF::Companions.release_escortee(c[:escort_joined]) if c[:qgen_kind] == :escort && c[:escort_joined]
     end
 
     # A slay target beaten (or another spot's goal met).  Returns kills so far.
@@ -251,6 +264,10 @@ class Game_Interpreter
     elsif c[:qgen_kind] == :fetch
       goods = q.item(DF::QuestGenConfig::GOODS_ITEM)
       $game_party.gain_item(goods, 1) if goods
+    elsif c[:qgen_kind] == :escort
+      _, spot = q.find_spot(spot_key)
+      aid = DF::Companions.take_escortee(spot && spot[:target])
+      c[:escort_joined] = aid if aid
     end
     df_say(c[:spot_lines].join("\n")) unless c[:spot_lines].empty?
     q.spot_kill(spot_key)

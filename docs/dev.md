@@ -181,7 +181,8 @@ screenshot, or call a proc). All four walkthroughs share their keyboard/battle h
 Premade recruits live in the city inns (`src/systems/companions.rb`, roster `src/content/companions.rb`).
 Each inn has a "Mercenary captain" who shows a rotating hire board, one named standing merc you can hire
 directly, and (in Daggerfall/Sentinel/Wayrest) a free story companion. The three capitals also get a few idle
-townsfolk. All of this — plus the 41 hireling actors (20–60) and 3 story actors (80–82) — is written by
+townsfolk. All of this — plus the 41 hireling actors (20–60), 3 story actors (80–82) and the 3 escortee
+actors (90–92) used by escort quests — is written by
 `tools/data/make_companions.rb`, which must run **after** the town/city generators and `make_overworld.rb`
 (they rebuild the inn and city maps). Rerunnable: it rewrites the companion actors and replaces "CO: " events.
 

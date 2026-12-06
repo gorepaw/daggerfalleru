@@ -59,10 +59,10 @@ def write_actor(actors, e, w_id, a_obj)
 end
 
 backup_once(["Data/Actors.rvdata2"], "before-companions")
-(CO::HIRELINGS + CO::STORY).each { |e| write_actor(actors, e, w_id, a_obj) }
+(CO::HIRELINGS + CO::STORY + CO::ESCORTS).each { |e| write_actor(actors, e, w_id, a_obj) }
 save_data(actors, "Data/Actors.rvdata2")
 L.log("companion actors: #{CO::HIRELINGS.size} hirelings (#{DF::CompanionsConfig::FIRST_HIRELING_ACTOR}..), " \
-      "#{CO::STORY.size} story (#{DF::CompanionsConfig::FIRST_STORY_ACTOR}..)")
+      "#{CO::STORY.size} story (#{DF::CompanionsConfig::FIRST_STORY_ACTOR}..), #{CO::ESCORTS.size} escortees")
 
 #--- inn / city placement ------------------------------------------------------
 # n free passable floor tiles nearest a reference event (the innkeeper), spread

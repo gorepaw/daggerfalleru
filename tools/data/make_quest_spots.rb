@@ -83,7 +83,7 @@ def spot_event(id, spot, x, y, troop, lose)
     add_page(e, chest.merge(:switch => spot[:switch], :self_switch => "A")) do |el|
       el.text("The chest is empty.")
     end
-  when :rescue
+  when :rescue, :escort
     add_page(e, :switch => spot[:switch], :char => spot[:char], :index => spot[:index] || 0,
              :dir => 2, :walk => false) do |el|
       el.script("df_qgen_spot(#{key})")

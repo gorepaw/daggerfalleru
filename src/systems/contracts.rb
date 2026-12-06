@@ -101,6 +101,7 @@ module DF
       $game_party.lose_item(it, 1) if c[:item] && it
       $game_party.gain_gold(c[:gold].to_i)
       DF.quest_done(c[:key], sprintf(ContractConfig::MSG[:paid], c[:gold].to_i))
+      DF::QuestGen.on_pay(c) if c[:qgen] && defined?(DF::QuestGen)
     end
   end
 end

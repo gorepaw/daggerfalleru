@@ -167,5 +167,16 @@ module DF
         :yes => "\"I could use you.\"", :no => "\"Not now.\"",
         :join => "Vael melts from the shadow to your side. \"Good. Pretend I'm not here.\"" },
     ]
+
+    # --- escortees ---------------------------------------------------------------
+    # Generic civilians the escort quests put in your charge. One is pulled from
+    # the pool when an escort begins, renamed to the quest's target, levelled to
+    # the party leader so it survives the trip, and dismissed when the job is
+    # paid out (systems/companions.rb: take_escortee / release_escortee).
+    ESCORTS = [
+      { :actor_id => 90, :name => "Escorted Traveler", :class_name => "Bard", :class_id => CLASS_ID["Bard"], :gfx => "People2", :gidx => 7 },
+      { :actor_id => 91, :name => "Escorted Traveler", :class_name => "Bard", :class_id => CLASS_ID["Bard"], :gfx => "People3", :gidx => 2 },
+      { :actor_id => 92, :name => "Escorted Traveler", :class_name => "Bard", :class_id => CLASS_ID["Bard"], :gfx => "People4", :gidx => 3 },
+    ]
   end
 end

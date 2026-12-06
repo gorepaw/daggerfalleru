@@ -86,6 +86,27 @@ module DF
       DF.hire(e[:actor_id], e[:wage]) ? :ok : :fail
     end
 
+    def escorts; defined?(ESCORTS) ? ESCORTS : []; end
+
+    # Begin an escort: take a free escortee from the pool, name it for the quest
+    # target, level it to the party leader (so it survives), and join it as a
+    # follower. Returns the actor id, or nil if the pool is exhausted.
+    def take_escortee(target_name)
+      e = escorts.find { |x| !in_party?(x[:actor_id]) }
+      return nil unless e
+      a = $game_actors[e[:actor_id]]
+      a.name = target_name if target_name && a.respond_to?(:name=)
+      lead = $game_party.leader
+      a.change_level(lead.level, false) if lead && lead.level > a.level
+      DF.join(e[:actor_id])
+      e[:actor_id]
+    end
+
+    # End an escort: the escortee leaves the party.
+    def release_escortee(aid)
+      DF.dismiss(aid) if aid && in_party?(aid)
+    end
+
     # Story gate: :none always, :guild any guild member, :mainquest switch 21.
     def story_ready?(e)
       case e[:gate]
