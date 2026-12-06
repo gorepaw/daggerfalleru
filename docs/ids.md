@@ -67,6 +67,10 @@ Generators find these by name, so reruns reuse the same slot. Don't rename them 
 | Troops | 37–38 | UC: Skeletal Warrior, UC: Zombie | `tools/data/make_underking_crypt.rb` |
 | Troops | 39–40 | DT: Imp, DT: Spider | `tools/data/make_direnni.rb` |
 | Troops | 41–42 | OR: Orc Sergeant, OR: Orc Shaman | `tools/data/make_orsinium.rb` |
+| Troops | 43–45 | SB: Zombie, SB: Ghost, SB: Skeletal Warrior | `tools/data/make_scourg_barrow.rb` |
+| Troops | 46–47 | LT: Wraith, LT: Ghost | `tools/data/make_lysandus_tomb.rb` |
+| Troops | 48–49 | WH: Guard, WH: Lord Woodborne | `tools/data/make_woodborne_hall.rb` |
+| Enemies | 68 | Lord Woodborne (`<df_class: Knight>`) | `tools/data/make_woodborne_hall.rb` |
 
 The hold's events track their state with self switches (and the key item), so they use no global switches or variables.
 Contract switches (401–403) are turned on and off by the quest system (`:switch` in `DF.quest_start`); don't set them in events.

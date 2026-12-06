@@ -4,7 +4,8 @@
 #   Map003 (Privateer's Hold) — exit stairs → overworld
 #   Map005 (Gothway Garden town) — west road → overworld
 #   Map014 (Gothway Orchard) — east road → overworld
-#   Shedungent, Sentinel City, Underking's Crypt, Wayrest City, Direnni Tower, Orsinium — exits → overworld
+#   Shedungent, Sentinel City, Underking's Crypt, Wayrest City, Direnni Tower,
+#   Orsinium, Scourg Barrow, Lysandus' Tomb, Woodborne Hall — exits → overworld
 # Rerunnable. Editor must be closed.
 #   bash tools/datatool.sh tools/data/make_overworld.rb
 
@@ -25,6 +26,9 @@ UCRYPT_ID  = find_map.call("Underking's Crypt")
 WAYREST_ID  = find_map.call("Wayrest City")
 DIRENNI_ID  = find_map.call("Direnni Tower")
 ORSINIUM_ID = find_map.call("Orsinium")
+SCOURG_ID   = find_map.call("Scourg Barrow")
+LTOMB_ID    = find_map.call("Lysandus' Tomb")
+WBHALL_ID   = find_map.call("Woodborne Hall")
 
 # Overworld coordinates (near Daggerfall coast)
 HOLD_OW    = [35, 50]   # existing event 20
@@ -37,6 +41,9 @@ UCRYPT_OW  = [62, 63]   # Underking's Crypt, east of Sentinel
 WAYREST_OW  = [45, 55]   # Wayrest, between Daggerfall and Sentinel
 DIRENNI_OW  = [20, 42]   # Isle of Balfiera, west of Daggerfall
 ORSINIUM_OW = [50, 38]   # Wrothgarian Mountains, north-east of Daggerfall
+SCOURG_OW   = [35, 70]   # Dragontail Mountains, far south
+LTOMB_OW    = [40, 48]   # near Cryngaine battlefield, east of Daggerfall
+WBHALL_OW   = [48, 52]   # near Wayrest, north-east
 
 # Arrival spots inside the locations
 TOWN_ARRIVAL    = [5, 18]   # west gate, facing east
@@ -48,6 +55,9 @@ UCRYPT_ARRIVAL  = [10, 11]  # inside entrance, facing up
 WAYREST_ARRIVAL  = [25, 34]  # inside south gate, facing up
 DIRENNI_ARRIVAL  = [9, 12]   # inside entrance, facing up
 ORSINIUM_ARRIVAL = [13, 15]  # inside entrance, facing up
+SCOURG_ARRIVAL   = [12, 15]  # inside entrance, facing up
+LTOMB_ARRIVAL    = [9, 11]   # inside entrance, facing up
+WBHALL_ARRIVAL   = [9, 11]   # inside entrance, facing up
 
 ow = load_data(sprintf("Data/Map%03d.rvdata2", OW_ID))
 backup_once(["Data/MapInfos.rvdata2",
@@ -61,7 +71,10 @@ backup_once(["Data/MapInfos.rvdata2",
              sprintf("Data/Map%03d.rvdata2", UCRYPT_ID),
              sprintf("Data/Map%03d.rvdata2", WAYREST_ID),
              sprintf("Data/Map%03d.rvdata2", DIRENNI_ID),
-             sprintf("Data/Map%03d.rvdata2", ORSINIUM_ID)], "before-overworld-wiring")
+             sprintf("Data/Map%03d.rvdata2", ORSINIUM_ID),
+             sprintf("Data/Map%03d.rvdata2", SCOURG_ID),
+             sprintf("Data/Map%03d.rvdata2", LTOMB_ID),
+             sprintf("Data/Map%03d.rvdata2", WBHALL_ID)], "before-overworld-wiring")
 
 #--- overworld entrance events ------------------------------------------------
 
@@ -301,8 +314,89 @@ end
 pg.list = el.list
 ors_ev.pages << pg
 
+# Add or replace Scourg Barrow entrance event.
+scourg_ev = ow.events.values.find { |e| e.name == "OW: Scourg Barrow" }
+unless scourg_ev
+  eid = (ow.events.keys.max || 0) + 1
+  scourg_ev = RPG::Event.new(SCOURG_OW[0], SCOURG_OW[1])
+  scourg_ev.id = eid
+  scourg_ev.name = "OW: Scourg Barrow"
+  ow.events[eid] = scourg_ev
+end
+scourg_ev.x, scourg_ev.y = SCOURG_OW[0], SCOURG_OW[1]
+scourg_ev.pages = []
+pg = RPG::Event::Page.new
+pg.trigger = 0
+pg.graphic.character_name = "!Door2"
+pg.graphic.character_index = 0
+pg.graphic.direction = 2
+pg.priority_type = 1
+el = EventList.new
+el.text("A dark barrow entrance in the mountains.", "This is Scourg Barrow, crypt of the Necromancers.")
+el.choices(["Enter", "Walk on"]) do |i|
+  next unless i == 0
+  el.se("Open1")
+  el.transfer(SCOURG_ID, SCOURG_ARRIVAL[0], SCOURG_ARRIVAL[1], 8, 0)
+end
+pg.list = el.list
+scourg_ev.pages << pg
+
+# Add or replace Lysandus' Tomb entrance event.
+ltomb_ev = ow.events.values.find { |e| e.name == "OW: Lysandus' Tomb" }
+unless ltomb_ev
+  eid = (ow.events.keys.max || 0) + 1
+  ltomb_ev = RPG::Event.new(LTOMB_OW[0], LTOMB_OW[1])
+  ltomb_ev.id = eid
+  ltomb_ev.name = "OW: Lysandus' Tomb"
+  ow.events[eid] = ltomb_ev
+end
+ltomb_ev.x, ltomb_ev.y = LTOMB_OW[0], LTOMB_OW[1]
+ltomb_ev.pages = []
+pg = RPG::Event::Page.new
+pg.trigger = 0
+pg.graphic.character_name = "!Door2"
+pg.graphic.character_index = 0
+pg.graphic.direction = 2
+pg.priority_type = 1
+el = EventList.new
+el.text("A hidden crypt beneath the battlefield of", "Cryngaine. The true tomb of King Lysandus.")
+el.choices(["Enter", "Walk on"]) do |i|
+  next unless i == 0
+  el.se("Open1")
+  el.transfer(LTOMB_ID, LTOMB_ARRIVAL[0], LTOMB_ARRIVAL[1], 8, 0)
+end
+pg.list = el.list
+ltomb_ev.pages << pg
+
+# Add or replace Woodborne Hall entrance event.
+wbhall_ev = ow.events.values.find { |e| e.name == "OW: Woodborne Hall" }
+unless wbhall_ev
+  eid = (ow.events.keys.max || 0) + 1
+  wbhall_ev = RPG::Event.new(WBHALL_OW[0], WBHALL_OW[1])
+  wbhall_ev.id = eid
+  wbhall_ev.name = "OW: Woodborne Hall"
+  ow.events[eid] = wbhall_ev
+end
+wbhall_ev.x, wbhall_ev.y = WBHALL_OW[0], WBHALL_OW[1]
+wbhall_ev.pages = []
+pg = RPG::Event::Page.new
+pg.trigger = 0
+pg.graphic.character_name = "!Door2"
+pg.graphic.character_index = 0
+pg.graphic.direction = 2
+pg.priority_type = 1
+el = EventList.new
+el.text("The private estate of Lord Woodborne,", "a noble of Wayrest.")
+el.choices(["Enter", "Walk on"]) do |i|
+  next unless i == 0
+  el.se("Open1")
+  el.transfer(WBHALL_ID, WBHALL_ARRIVAL[0], WBHALL_ARRIVAL[1], 8, 0)
+end
+pg.list = el.list
+wbhall_ev.pages << pg
+
 save_data(ow, sprintf("Data/Map%03d.rvdata2", OW_ID))
-L.log("overworld: hold #{hold_ev.id}, town #{town_ev.id}, daggerfall #{dag_ev.id}, shedungent #{shed_ev.id}, sentinel #{sent_ev.id}, crypt #{ucrypt_ev.id}, wayrest #{way_ev.id}, direnni #{dir_ev.id}, orsinium #{ors_ev.id}")
+L.log("overworld: ...scourg #{scourg_ev.id}, ltomb #{ltomb_ev.id}, wbhall #{wbhall_ev.id}")
 
 #--- Privateer's Hold: exit stairs → overworld --------------------------------
 hold = load_data(sprintf("Data/Map%03d.rvdata2", HOLD_ID))
@@ -502,4 +596,70 @@ if orsinium_exit
   L.log("orsinium: exit stairs → overworld (#{ORSINIUM_OW[0]},#{ORSINIUM_OW[1] + 1})")
 else
   L.log("WARNING: no exit stairs found in Orsinium")
+end
+
+#--- Scourg Barrow: exit stairs → overworld ------------------------------------
+scourg = load_data(sprintf("Data/Map%03d.rvdata2", SCOURG_ID))
+scourg_exit = scourg.events.values.find { |e| e.name == "SB: Exit stairs" }
+if scourg_exit
+  scourg_exit.pages = [RPG::Event::Page.new]
+  pg = scourg_exit.pages[0]
+  pg.trigger = 1
+  pg.priority_type = 0
+  el = EventList.new
+  el.text("You climb the crumbling stairs and emerge", "into the mountain air.")
+  el.choices(["Leave Scourg Barrow", "Stay"]) do |i|
+    next unless i == 0
+    el.se("Move", 60)
+    el.transfer(OW_ID, SCOURG_OW[0], SCOURG_OW[1] + 1, 2, 0)
+  end
+  pg.list = el.list
+  save_data(scourg, sprintf("Data/Map%03d.rvdata2", SCOURG_ID))
+  L.log("scourg barrow: exit stairs → overworld (#{SCOURG_OW[0]},#{SCOURG_OW[1] + 1})")
+else
+  L.log("WARNING: no exit stairs found in Scourg Barrow")
+end
+
+#--- Lysandus' Tomb: exit stairs → overworld -----------------------------------
+ltomb = load_data(sprintf("Data/Map%03d.rvdata2", LTOMB_ID))
+ltomb_exit = ltomb.events.values.find { |e| e.name == "LT: Exit stairs" }
+if ltomb_exit
+  ltomb_exit.pages = [RPG::Event::Page.new]
+  pg = ltomb_exit.pages[0]
+  pg.trigger = 1
+  pg.priority_type = 0
+  el = EventList.new
+  el.text("You climb the stairs and emerge from the", "hidden crypt.")
+  el.choices(["Leave the Tomb", "Stay"]) do |i|
+    next unless i == 0
+    el.se("Move", 60)
+    el.transfer(OW_ID, LTOMB_OW[0], LTOMB_OW[1] + 1, 2, 0)
+  end
+  pg.list = el.list
+  save_data(ltomb, sprintf("Data/Map%03d.rvdata2", LTOMB_ID))
+  L.log("lysandus tomb: exit stairs → overworld (#{LTOMB_OW[0]},#{LTOMB_OW[1] + 1})")
+else
+  L.log("WARNING: no exit stairs found in Lysandus' Tomb")
+end
+
+#--- Woodborne Hall: exit stairs → overworld -----------------------------------
+wbhall = load_data(sprintf("Data/Map%03d.rvdata2", WBHALL_ID))
+wbhall_exit = wbhall.events.values.find { |e| e.name == "WH: Exit stairs" }
+if wbhall_exit
+  wbhall_exit.pages = [RPG::Event::Page.new]
+  pg = wbhall_exit.pages[0]
+  pg.trigger = 1
+  pg.priority_type = 0
+  el = EventList.new
+  el.text("You leave the hall and step out into the", "cool air.")
+  el.choices(["Leave Woodborne Hall", "Stay"]) do |i|
+    next unless i == 0
+    el.se("Move", 60)
+    el.transfer(OW_ID, WBHALL_OW[0], WBHALL_OW[1] + 1, 2, 0)
+  end
+  pg.list = el.list
+  save_data(wbhall, sprintf("Data/Map%03d.rvdata2", WBHALL_ID))
+  L.log("woodborne hall: exit stairs → overworld (#{WBHALL_OW[0]},#{WBHALL_OW[1] + 1})")
+else
+  L.log("WARNING: no exit stairs found in Woodborne Hall")
 end
